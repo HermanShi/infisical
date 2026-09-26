@@ -15,7 +15,9 @@ i18n
   // init i18next
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
-    lng: "en",
+    // Persisted by the navbar Language switcher (localStorage "infisical_lng").
+    // Upstream hardcodes "en", which silently ignores any mounted translation.
+    lng: localStorage.getItem("infisical_lng") || "en",
     fallbackLng: "en",
     supportedLngs: ["en", "ko", "fr", "es", "pt-BR", "tr", "zh-CN"],
     debug: process.env.NODE_ENV === "development",

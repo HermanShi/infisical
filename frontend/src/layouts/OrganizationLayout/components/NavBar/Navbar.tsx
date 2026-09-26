@@ -3,6 +3,7 @@ import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import {
   Book,
   Check,
@@ -12,6 +13,7 @@ import {
   ExternalLink,
   Github,
   Info,
+  Languages,
   LogOut,
   Mail,
   Monitor,
@@ -156,6 +158,7 @@ export const INFISICAL_SUPPORT_OPTIONS = [
 export const Navbar = () => {
   const { user } = useUser();
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const { i18n } = useTranslation();
   const { subscription } = useSubscription();
   const { currentOrg, isSubOrganization } = useOrganization();
   const { config: serverConfig } = useServerConfig();
@@ -790,6 +793,27 @@ export const Navbar = () => {
               <DropdownMenuRadioItem value="light" className="gap-2">
                 <Sun className="size-4" />
                 Light
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>
+              <span className="flex items-center gap-2">
+                <Languages className="size-4" />
+                Language
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={i18n.resolvedLanguage ?? "en"}
+              onValueChange={(value) => {
+                localStorage.setItem("infisical_lng", value);
+                void i18n.changeLanguage(value);
+              }}
+            >
+              <DropdownMenuRadioItem value="en" className="gap-2">
+                English
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="zh-CN" className="gap-2">
+                简体中文
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
