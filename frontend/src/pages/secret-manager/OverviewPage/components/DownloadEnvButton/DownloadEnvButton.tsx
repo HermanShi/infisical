@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AxiosError } from "axios";
 import { CopyIcon, DownloadIcon } from "lucide-react";
 
@@ -34,6 +35,7 @@ type Props = {
 type ExportAction = "clipboard" | "download";
 
 export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props) => {
+  const { t } = useTranslation();
   const [pendingAction, setPendingAction] = useState<ExportAction>();
   const environment = environments.length === 1 ? environments[0].slug : "";
   const {
@@ -49,13 +51,13 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
   const isEmpty = !isPreflightLoading && !isPreflightError && !hasDownloadableSecrets;
   const isDisabled = environments.length !== 1 || isPreflightLoading || isEmpty;
 
-  let tooltipContent = "Export secrets";
+  let tooltipContent = t("dashboard.export.tooltip");
   if (environments.length !== 1) {
-    tooltipContent = "Select a single environment to export secrets";
+    tooltipContent = t("dashboard.export.select-one-environment");
   } else if (isPreflightLoading) {
-    tooltipContent = "Checking for secrets";
+    tooltipContent = t("dashboard.export.checking");
   } else if (isEmpty) {
-    tooltipContent = "No secrets in this folder";
+    tooltipContent = t("dashboard.export.none-in-folder");
   }
 
   const handleSecretExport = async (action: ExportAction) => {
@@ -74,8 +76,8 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       const file = formatSecretEnvFile(localSecrets, localImportedSecrets);
       if (!file) {
         createNotification({
-          title: "No secrets in this folder",
-          text: "There are no secrets to export.",
+          title: t("dashboard.export.none-in-folder"),
+          text: t("dashboard.export.none-to-export"),
           type: "info"
         });
         return;
@@ -84,8 +86,8 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       if (action === "clipboard") {
         await navigator.clipboard.writeText(file);
         createNotification({
-          title: "Secrets copied to clipboard",
-          text: "The secrets are ready to paste.",
+          title: t("dashboard.export.copied-title"),
+          text: t("dashboard.export.copied-text"),
           type: "success"
         });
       } else {
@@ -97,16 +99,16 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
 
         if (error?.error === ApiErrorTypes.ForbiddenError && error.message.includes("readValue")) {
           createNotification({
-            title: "You don't have permission to export secrets",
-            text: "You don't have permission to view one or more of the secrets in the current folder. Please contact your administrator.",
+            title: t("dashboard.export.no-permission-title"),
+            text: t("dashboard.export.no-permission-text"),
             type: "error"
           });
           return;
         }
       }
       createNotification({
-        title: "Failed to export secrets",
-        text: "Please try again later.",
+        title: t("dashboard.export.failed-title"),
+        text: t("dashboard.export.failed-text"),
         type: "error"
       });
     } finally {
@@ -121,7 +123,7 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
           <span className="inline-flex">
             <DropdownMenuTrigger asChild>
               <IconButton
-                aria-label="Export secrets"
+                aria-label={t("dashboard.export.aria")}
                 variant="outline"
                 size="md"
                 isDisabled={isDisabled}
@@ -137,16 +139,16 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       <DropdownMenuContent align="end">
         {preflightData && (
           <DropdownMenuLabel>
-            {secretCount} {secretCount === 1 ? "secret" : "secrets"}
+            {secretCount} {secretCount === 1 ? t("dashboard.export.secret-count") : t("dashboard.export.secrets-count")}
           </DropdownMenuLabel>
         )}
         <DropdownMenuItem onClick={() => handleSecretExport("clipboard")}>
           <CopyIcon />
-          Copy to clipboard
+          {t("dashboard.export.copy")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleSecretExport("download")}>
           <DownloadIcon />
-          Download as .env
+          {t("dashboard.export.download")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

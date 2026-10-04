@@ -1,4 +1,5 @@
 import { ClipboardEvent, KeyboardEvent, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -145,6 +146,7 @@ export const CreateSecretForm = ({
   onSecretCreated,
   onUploadSecrets
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject, projectId } = useProject();
   const { permission } = useProjectPermission();
   const canReadTags = permission.can(ProjectPermissionActions.Read, ProjectPermissionSub.Tags);
@@ -436,7 +438,7 @@ export const CreateSecretForm = ({
                   name={`secrets.${index}.key`}
                   render={({ field, fieldState: { error } }) => (
                     <Field className="flex-1">
-                      <FieldLabel htmlFor={`create-secret-${index}-key`}>Key</FieldLabel>
+                      <FieldLabel htmlFor={`create-secret-${index}-key`}>{t("dashboard.create.key")}</FieldLabel>
                       <FieldContent>
                         <div className="relative">
                           <Input
@@ -452,7 +454,7 @@ export const CreateSecretForm = ({
                               field.onChange(val);
                             }}
                             onBlur={field.onBlur}
-                            placeholder="Type your secret name"
+                            placeholder={t("dashboard.create.key-placeholder")}
                             onPaste={(event) => handlePaste(event, index)}
                             autoFocus={index === 0}
                             autoComplete="off"
@@ -486,7 +488,7 @@ export const CreateSecretForm = ({
                     variant="ghost"
                     size="xs"
                     className="mt-6.5"
-                    aria-label={`Remove secret ${index + 1}`}
+                    aria-label={t("dashboard.create.remove-secret", { index: index + 1 })}
                     onClick={() => removeSecret(index)}
                   >
                     <TrashIcon className="size-4" />
@@ -526,7 +528,7 @@ export const CreateSecretForm = ({
                             generateButtonRefs.current[index]?.focus();
                           }
                         }}
-                        placeholder="Enter secret value..."
+                        placeholder={t("dashboard.create.value-placeholder")}
                       />
                       <FieldError errors={[errors.secrets?.[index]?.value]} />
                     </FieldContent>
@@ -558,12 +560,12 @@ export const CreateSecretForm = ({
                 name={`secrets.${index}.comment`}
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor={`create-secret-${index}-comment`}>Comment</FieldLabel>
+                    <FieldLabel htmlFor={`create-secret-${index}-comment`}>{t("dashboard.create.comment")}</FieldLabel>
                     <FieldContent>
                       <TextArea
                         {...field}
                         id={`create-secret-${index}-comment`}
-                        placeholder="Add a comment for this secret..."
+                        placeholder={t("dashboard.create.comment-placeholder")}
                         className="max-h-32 min-h-[60px] resize-y"
                       />
                     </FieldContent>
@@ -573,7 +575,7 @@ export const CreateSecretForm = ({
 
               <Accordion type="single" collapsible variant="ghost">
                 <AccordionItem value="advanced" className="border-b-0">
-                  <AccordionTrigger>Advanced Options</AccordionTrigger>
+                  <AccordionTrigger>{t("dashboard.create.advanced")}</AccordionTrigger>
                   <AccordionContent>
                     <div className="flex flex-col gap-4">
                       <Controller
@@ -581,7 +583,7 @@ export const CreateSecretForm = ({
                         name={`secrets.${index}.tags`}
                         render={({ field }) => (
                           <Field>
-                            <FieldLabel htmlFor={`create-secret-${index}-tags`}>Tags</FieldLabel>
+                            <FieldLabel htmlFor={`create-secret-${index}-tags`}>{t("dashboard.create.tags")}</FieldLabel>
                             <FieldContent>
                               {!canReadTags ? (
                                 <FieldDescription>
@@ -607,7 +609,7 @@ export const CreateSecretForm = ({
                                   }
                                   getOptionLabel={(option) => option.label}
                                   getOptionValue={(option) => option.value}
-                                  placeholder="Select tags to assign to secret..."
+                                  placeholder={t("dashboard.create.tags-placeholder")}
                                   searchPlaceholder="Search tags..."
                                   searchAriaLabel="Search tags"
                                   emptyMessage="No tags found."
@@ -648,7 +650,7 @@ export const CreateSecretForm = ({
                                 <TooltipTrigger asChild>
                                   <button
                                     type="button"
-                                    aria-label="About multiline encoding"
+                                    aria-label={t("dashboard.create.about-multiline")}
                                     className="text-muted hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                                   >
                                     <CircleHelpIcon className="size-3.5" />
@@ -672,7 +674,7 @@ export const CreateSecretForm = ({
 
                       <FieldGroup>
                         <Field>
-                          <FieldLabel>Metadata</FieldLabel>
+                          <FieldLabel>{t("dashboard.create.metadata")}</FieldLabel>
                           <FieldContent>
                             <div className="mb-1.5 flex max-h-64 thin-scrollbar flex-col gap-3 overflow-y-auto rounded-md border border-border bg-container/50 p-4">
                               {metadata.length === 0 && (
@@ -698,7 +700,7 @@ export const CreateSecretForm = ({
                                             <Input
                                               {...inputField}
                                               id={`create-secret-${index}-metadata-${metadataIndex}-key`}
-                                              placeholder="Enter key"
+                                              placeholder={t("dashboard.create.metadata-key-placeholder")}
                                               className="h-8"
                                             />
                                             <FieldError errors={[error]} />
@@ -724,7 +726,7 @@ export const CreateSecretForm = ({
                                             <Input
                                               {...inputField}
                                               id={`create-secret-${index}-metadata-${metadataIndex}-value`}
-                                              placeholder="Enter value"
+                                              placeholder={t("dashboard.create.metadata-value-placeholder")}
                                               className="h-8"
                                             />
                                             <FieldError errors={[error]} />
@@ -772,7 +774,7 @@ export const CreateSecretForm = ({
                                     variant="ghost"
                                     size="xs"
                                     type="button"
-                                    aria-label={`Remove metadata entry ${metadataIndex + 1}`}
+                                    aria-label={t("dashboard.create.remove-metadata", { index: metadataIndex + 1 })}
                                     className={twMerge(
                                       metadataIndex === 0 ? "mt-6.5" : "mt-0.5",
                                       "transition-transform hover:text-danger"
@@ -854,7 +856,7 @@ export const CreateSecretForm = ({
           name="environments"
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
-              <FieldLabel htmlFor="create-secret-environments">Environments</FieldLabel>
+              <FieldLabel htmlFor="create-secret-environments">{t("dashboard.create.environments")}</FieldLabel>
               <FieldContent>
                 <Combobox
                   id="create-secret-environments"
@@ -874,7 +876,7 @@ export const CreateSecretForm = ({
                   onValueChange={onChange}
                   isError={Boolean(error)}
                   modal
-                  placeholder="Select environments to create secret in..."
+                  placeholder={t("dashboard.create.environments-placeholder")}
                   searchPlaceholder="Search environments..."
                   searchAriaLabel="Search environments"
                   emptyMessage="No environments found."

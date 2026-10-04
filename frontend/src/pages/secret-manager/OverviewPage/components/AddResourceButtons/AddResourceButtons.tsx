@@ -1,4 +1,5 @@
 import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
   ChevronsLeftRightEllipsisIcon,
@@ -129,6 +130,7 @@ export function AddResourceButtons({
   canCreateHoneyTokens,
   canCreateSecretSyncs
 }: AddResourceButtonsProps) {
+  const { t } = useTranslation();
   const selectAction = (action: SecretsAddResourceAction, callback: () => void) => () => {
     onActionSelect(action, variant);
     callback();
@@ -139,7 +141,7 @@ export function AddResourceButtons({
       <DropdownMenuTrigger asChild>
         {variant === "object-type" ? (
           <IconButton
-            aria-label={isDisabled ? "Secret draft in progress" : "Add another resource type"}
+            aria-label={isDisabled ? t("dashboard.add-menu.draft-in-progress") : t("dashboard.add-menu.add-another")}
             className="mx-auto border-0 [&>svg]:!size-4"
             isDisabled={isDisabled}
             size="2xs"
@@ -150,44 +152,44 @@ export function AddResourceButtons({
         ) : (
           <Button variant="project">
             <ChevronDown />
-            Add New
+            {t("dashboard.add-menu.add-new")}
           </Button>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={variant === "object-type" ? "start" : "end"}>
-        <DropdownMenuLabel>Basic</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("dashboard.add-menu.basic")}</DropdownMenuLabel>
         {variant === "toolbar" && (
-          <MenuItemTooltip isDisabled={!canCreateSecrets} content="Access Restricted">
+          <MenuItemTooltip isDisabled={!canCreateSecrets} content={t("dashboard.add-menu.access-restricted")}>
             <DropdownMenuItem
               onClick={selectAction("secret", onAddSecret)}
               isDisabled={!canCreateSecrets}
             >
               <KeyIcon className="text-secret" />
-              Add Secret
+              {t("dashboard.add-menu.add-secret")}
             </DropdownMenuItem>
           </MenuItemTooltip>
         )}
-        <MenuItemTooltip isDisabled={!canCreateSecrets} content="Access Restricted">
+        <MenuItemTooltip isDisabled={!canCreateSecrets} content={t("dashboard.add-menu.access-restricted")}>
           <DropdownMenuItem
             onClick={selectAction("upload-secrets", onImportSecrets)}
             isDisabled={!canCreateSecrets}
           >
             <UploadIcon className="text-accent" />
-            Upload Secrets
+            {t("dashboard.add-menu.upload-secrets")}
           </DropdownMenuItem>
         </MenuItemTooltip>
-        <MenuItemTooltip isDisabled={!canCreateFolders} content="Access Restricted">
+        <MenuItemTooltip isDisabled={!canCreateFolders} content={t("dashboard.add-menu.access-restricted")}>
           <DropdownMenuItem
             onClick={selectAction("folder", onAddFolder)}
             isDisabled={!canCreateFolders}
           >
             <FolderIcon className="text-folder" />
-            Add Folder
+            {t("dashboard.add-menu.add-folder")}
           </DropdownMenuItem>
         </MenuItemTooltip>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Advanced</DropdownMenuLabel>
-        <MenuItemTooltip isDisabled={!isDyanmicSecretAvailable} content="Access Restricted">
+        <DropdownMenuLabel>{t("dashboard.add-menu.advanced")}</DropdownMenuLabel>
+        <MenuItemTooltip isDisabled={!isDyanmicSecretAvailable} content={t("dashboard.add-menu.access-restricted")}>
           <DropdownMenuItem
             onClick={selectAction("dynamic-secret", onAddDyanamicSecret)}
             isDisabled={!isDyanmicSecretAvailable}
@@ -196,7 +198,7 @@ export function AddResourceButtons({
             Add Dynamic Secret
           </DropdownMenuItem>
         </MenuItemTooltip>
-        <MenuItemTooltip isDisabled={!isSecretRotationAvailable} content="Access Restricted">
+        <MenuItemTooltip isDisabled={!isSecretRotationAvailable} content={t("dashboard.add-menu.access-restricted")}>
           <DropdownMenuItem
             onClick={selectAction("secret-rotation", onAddSecretRotation)}
             isDisabled={!isSecretRotationAvailable}
@@ -207,7 +209,7 @@ export function AddResourceButtons({
         </MenuItemTooltip>
         <MenuItemTooltip
           isDisabled={!isHoneyTokenAvailable || !canCreateHoneyTokens}
-          content="Access Restricted"
+          content={t("dashboard.add-menu.access-restricted")}
         >
           <DropdownMenuItem
             onClick={selectAction("honey-token", onAddHoneyToken)}
@@ -243,7 +245,7 @@ export function AddResourceButtons({
         <DropdownMenuSub onOpenChange={(isOpen) => isOpen && onMenuOpen(variant, "more")}>
           <DropdownMenuSubTrigger>
             <ListPlusIcon />
-            Add More
+            {t("dashboard.add-menu.add-more")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <MenuItemTooltip
@@ -266,8 +268,8 @@ export function AddResourceButtons({
               isDisabled={isCopySecretsDisabled || !canCopySecrets}
               content={
                 !canCopySecrets
-                  ? "Access Restricted"
-                  : (copySecretsDisabledReason ?? "Copy secrets is unavailable")
+                  ? t("dashboard.add-menu.access-restricted")
+                  : (copySecretsDisabledReason ?? t("dashboard.add-menu.copy-unavailable"))
               }
             >
               <DropdownMenuItem
@@ -275,7 +277,7 @@ export function AddResourceButtons({
                 isDisabled={isCopySecretsDisabled || !canCopySecrets}
               >
                 <ClipboardPasteIcon className="text-accent" />
-                Copy Secrets
+                {t("dashboard.add-menu.copy-secrets")}
               </DropdownMenuItem>
             </MenuItemTooltip>
             <MenuItemTooltip

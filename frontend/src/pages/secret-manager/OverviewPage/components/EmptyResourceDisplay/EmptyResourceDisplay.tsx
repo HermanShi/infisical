@@ -1,4 +1,5 @@
 import { FolderPlusIcon, LayersIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { ProjectPermissionCan } from "@app/components/permissions";
 import {
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnvironment }: Props) {
+  const { t } = useTranslation();
   if (variant === "no-environments") {
     return (
       <Empty className="border">
@@ -26,11 +28,8 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
           <EmptyMedia variant="icon">
             <LayersIcon />
           </EmptyMedia>
-          <EmptyTitle>No environments yet</EmptyTitle>
-          <EmptyDescription>
-            Environments isolate secrets by stage. Add one to start managing secrets for this
-            project.
-          </EmptyDescription>
+          <EmptyTitle>{t("dashboard.empty.no-environments-title")}</EmptyTitle>
+          <EmptyDescription>{t("dashboard.empty.no-environments-description")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <ProjectPermissionCan
@@ -40,7 +39,7 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
             {(isAllowed) => (
               <Button size="xs" isDisabled={!isAllowed} onClick={onAddEnvironment}>
                 <PlusIcon />
-                Add Environment
+                {t("dashboard.empty.add-environment")}
               </Button>
             )}
           </ProjectPermissionCan>
@@ -51,12 +50,12 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
 
   const { title, description } = isFiltered
     ? {
-        title: "No resources match your search",
-        description: "Adjust your search and try again"
+        title: t("dashboard.empty.no-match-title"),
+        description: t("dashboard.empty.no-match-description")
       }
     : {
-        title: "This project doesn't have any secrets",
-        description: "Add some secrets to get started"
+        title: t("dashboard.empty.no-secrets-title"),
+        description: t("dashboard.empty.no-secrets-description")
       };
 
   return (

@@ -2944,9 +2944,9 @@ const OverviewPageContent = () => {
                             <button
                               type="button"
                               className="flex h-full w-full cursor-pointer items-center justify-between px-3 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                              aria-label={`Sort secrets. Current order: ${activeSecretSort?.label ?? "Name (A to Z)"}`}
+                              aria-label={t("dashboard.table.sort-aria", { order: activeSecretSort?.label ?? t("dashboard.table.default-order") })}
                             >
-                              <span className="text-foreground">Name</span>
+                              <span className="text-foreground">{t("dashboard.table.name")}</span>
                               <ChevronDownIcon className="size-3.5 shrink-0 text-muted" />
                             </button>
                           </DropdownMenuTrigger>
@@ -2956,7 +2956,7 @@ const OverviewPageContent = () => {
                             onCloseAutoFocus={(event) => event.preventDefault()}
                           >
                             <DropdownMenuLabel>
-                              {visibleEnvs.length > 1 ? "Sort secret names" : "Sort secrets"}
+                              {visibleEnvs.length > 1 ? t("dashboard.table.sort-names") : t("dashboard.table.sort-secrets")}
                             </DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                               value={getSecretSortValue(orderBy, orderDirection)}
@@ -2987,7 +2987,7 @@ const OverviewPageContent = () => {
                                   <button
                                     type="button"
                                     title={name}
-                                    aria-label={`Open ${name} environment menu`}
+                                    aria-label={t("dashboard.table.open-environment-menu", { name })}
                                     className="flex h-full w-full min-w-40 cursor-pointer items-center justify-center gap-x-2 px-3 hover:bg-foreground/5 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                                   >
                                     <span className="whitespace-nowrap">{name}</span>
@@ -3003,12 +3003,12 @@ const OverviewPageContent = () => {
                                       navigator.clipboard.writeText(slug);
                                       createNotification({
                                         type: "info",
-                                        text: "Environment slug copied to clipboard"
+                                        text: t("dashboard.table.slug-copied")
                                       });
                                     }}
                                   >
                                     <CopyIcon />
-                                    Copy Environment Slug
+                                    {t("dashboard.table.copy-environment-slug")}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     onClick={async () => {
@@ -3030,28 +3030,27 @@ const OverviewPageContent = () => {
                                             error.message.includes("readValue")
                                           ) {
                                             createNotification({
-                                              title:
-                                                "You don't have permission to download secrets",
-                                              text: "You don't have permission to view one or more of the secrets in the current folder. Please contact your administrator.",
+                                              title: t("dashboard.export.no-download-permission-title"),
+                                              text: t("dashboard.export.no-permission-text"),
                                               type: "error"
                                             });
                                             return;
                                           }
                                         }
                                         createNotification({
-                                          title: "Failed to download secrets",
-                                          text: "Please try again later.",
+                                          title: t("dashboard.export.failed-download-title"),
+                                          text: t("dashboard.export.failed-text"),
                                           type: "error"
                                         });
                                       }
                                     }}
                                   >
                                     <DownloadIcon />
-                                    Download as .env
+                                    {t("dashboard.export.download")}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={() => handleViewCommitHistory(slug)}>
                                     <GitCommitIcon />
-                                    View Commit History
+                                    {t("dashboard.table.view-commit-history")}
                                   </DropdownMenuItem>
                                   <ProjectPermissionCan
                                     I={ProjectPermissionActions.Delete}
@@ -3072,11 +3071,11 @@ const OverviewPageContent = () => {
                                             }
                                           >
                                             <TrashIcon />
-                                            Delete Environment
+                                            {t("dashboard.table.delete-environment")}
                                           </DropdownMenuItem>
                                         </TooltipTrigger>
                                         <TooltipContent side="left">
-                                          Access Restricted
+                                          {t("dashboard.add-menu.access-restricted")}
                                         </TooltipContent>
                                       </Tooltip>
                                     )}
@@ -3089,19 +3088,19 @@ const OverviewPageContent = () => {
                       ) : (
                         <TableHead className="w-full">
                           <div className="flex w-full items-center justify-between gap-2">
-                            Value
+                            {t("dashboard.table.value")}
                             <div className="flex items-center gap-2">
                               <Badge variant="ghost" asChild>
                                 <button type="button" onClick={setIsSingleEnvSecretsVisible.toggle}>
                                   {isSingleEnvSecretsVisible ? (
                                     <>
                                       <EyeOffIcon />
-                                      Hide Values
+                                      {t("dashboard.table.hide-values")}
                                     </>
                                   ) : (
                                     <>
                                       <EyeIcon />
-                                      Reveal All
+                                      {t("dashboard.table.reveal-all")}
                                     </>
                                   )}
                                 </button>
@@ -3111,12 +3110,13 @@ const OverviewPageContent = () => {
                                   <TooltipTrigger>
                                     <Badge variant="info">
                                       <LockIcon />
-                                      Protected
+                                      {t("dashboard.table.protected")}
                                     </Badge>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Protected
-                                    {boardPolicy?.name ? ` by policy ${boardPolicy.name}` : ""}
+                                    {boardPolicy?.name
+                                      ? t("dashboard.table.protected-by-policy", { name: boardPolicy.name })
+                                      : t("dashboard.table.protected")}
                                   </TooltipContent>
                                 </Tooltip>
                               )}
@@ -3137,9 +3137,9 @@ const OverviewPageContent = () => {
                                   {/* eslint-disable-next-line no-nested-ternary */}
                                   {subscription.pitRecovery
                                     ? isSingleEnvChangesCountLoading
-                                      ? "Loading..."
-                                      : `${singleEnvChangesCount} Commit${singleEnvChangesCount === 1 ? "" : "s"}`
-                                    : "Commit History"}
+                                      ? t("dashboard.table.loading")
+                                      : t(singleEnvChangesCount === 1 ? "dashboard.table.commit-count-one" : "dashboard.table.commit-count", { count: singleEnvChangesCount })
+                                    : t("dashboard.table.commit-history")}
                                 </button>
                               </Badge>
                               <Tooltip>
@@ -3151,14 +3151,14 @@ const OverviewPageContent = () => {
                                   >
                                     <button type="button" onClick={toggleBatchMode}>
                                       <GroupIcon />
-                                      Batch Edit
+                                      {t("dashboard.table.batch-edit")}
                                     </button>
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   {isOverviewBatchMode
-                                    ? "Changes are batched together into a single commit. Click to switch to single edit mode."
-                                    : "Click to enable batch edit mode. Changes will be grouped into a single commit."}
+                                    ? t("dashboard.table.batch-on")
+                                    : t("dashboard.table.batch-off")}
                                 </TooltipContent>
                               </Tooltip>
                               <SecretSyncStatusBadgeOverview
