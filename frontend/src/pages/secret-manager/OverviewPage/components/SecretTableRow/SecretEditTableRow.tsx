@@ -224,6 +224,7 @@ export const SecretEditTableRow = ({
   onCopySecret,
   onExpandedChange
 }: Props) => {
+  const { t } = useTranslation();
   const { handlePopUpOpen, handlePopUpToggle, handlePopUpClose, popUp } = usePopUp([
     "editSecret",
     "accessInsightsUpgrade",
