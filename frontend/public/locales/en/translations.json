@@ -283,7 +283,24 @@
       "members": "Members",
       "integrations": "Integrations",
       "project-settings": "Project Settings"
-    }
+    },
+    "general": "General",
+    "home": "Home",
+    "integrations": "Integrations",
+    "administration": "Administration",
+    "access-control": "Access Control",
+    "usage-billing": "Usage & Billing",
+    "audit-logs": "Audit Logs",
+    "settings": "Settings",
+    "secrets": "Secrets",
+    "approvals": "Approvals",
+    "insights": "Insights",
+    "secrets-management": "Secrets Management",
+    "all-projects": "All Projects",
+    "manage-access": "Manage Access",
+    "add-secret-value": "Add a secret value",
+    "selected": "{{count}} Selected",
+    "delete": "Delete"
   },
   "section": {
     "api-key": {

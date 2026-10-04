@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ActivityIcon, Blocks, BookCheck, FileText, Settings, Shield } from "lucide-react";
 
 import { ProjectIcon, SidebarCollapsibleGroup } from "@app/components/v3";
@@ -12,30 +13,31 @@ export const SecretManagerNav = ({
 }: {
   onSubmenuOpen: (submenu: Submenu) => void;
 }) => {
+  const { t } = useTranslation();
   const { pendingRequestsCount } = useApprovalSubmenu();
 
   const generalItems: NavItem[] = [
     {
-      label: "Secrets",
+      label: t("nav.secrets"),
       icon: ProjectIcon,
       pathSuffix: "overview",
       activeMatch: /\/secrets\//
     },
     {
-      label: "Approvals",
+      label: t("nav.approvals"),
       icon: BookCheck,
       pathSuffix: "approval",
       badgeCount: pendingRequestsCount || undefined
     },
     {
-      label: "Integrations",
+      label: t("nav.integrations"),
       icon: Blocks,
       pathSuffix: "integrations",
       // Keep highlighted on integration detail pages and the standalone app-connections page
       activeMatch: /\/app-connections|\/integrations\//
     },
     {
-      label: "Insights",
+      label: t("nav.insights"),
       icon: ActivityIcon,
       pathSuffix: "insights"
     }
@@ -43,19 +45,24 @@ export const SecretManagerNav = ({
 
   const administrationItems: NavItem[] = [
     {
-      label: "Access Control",
+      label: t("nav.access-control"),
       icon: Shield,
       pathSuffix: "access-management",
       activeMatch: /\/groups\/|\/identities\/|\/members\/|\/roles\//
     },
-    { label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" },
-    { label: "Settings", icon: Settings, pathSuffix: "settings", submenu: SM_SETTINGS_SUBMENU }
+    { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
+    {
+      label: t("nav.settings"),
+      icon: Settings,
+      pathSuffix: "settings",
+      submenu: SM_SETTINGS_SUBMENU
+    }
   ];
 
   return (
     <>
       <ProjectNavList items={generalItems} onSubmenuOpen={onSubmenuOpen} />
-      <SidebarCollapsibleGroup label="Administration">
+      <SidebarCollapsibleGroup label={t("nav.administration")}>
         <ProjectNavList items={administrationItems} onSubmenuOpen={onSubmenuOpen} />
       </SidebarCollapsibleGroup>
     </>

@@ -283,7 +283,24 @@
       "members": "成员",
       "integrations": "集成",
       "project-settings": "项目设置"
-    }
+    },
+    "general": "常规",
+    "home": "首页",
+    "integrations": "集成",
+    "administration": "管理",
+    "access-control": "访问控制",
+    "usage-billing": "用量与计费",
+    "audit-logs": "审计日志",
+    "settings": "设置",
+    "secrets": "密钥",
+    "approvals": "审批",
+    "insights": "洞察",
+    "secrets-management": "密钥管理",
+    "all-projects": "全部项目",
+    "manage-access": "管理访问",
+    "add-secret-value": "添加密钥值",
+    "selected": "已选 {{count}} 项",
+    "delete": "删除"
   },
   "section": {
     "api-key": {
