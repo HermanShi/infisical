@@ -215,12 +215,13 @@ const ProjectTableHeaderRow = ({
         Created
         <ChevronDownIcon className={getSortIconClassName(createdAtSortDirection)} />
       </TableHead>
-      <TableHead className="w-0">{hasStatusColumn ? "Status" : null}</TableHead>
+      <TableHead className="w-0">{hasStatusColumn ? t("projects.status") : null}</TableHead>
     </TableRow>
   );
 };
 
 export const ProjectTypePage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { orgId, type: typeSlug } = useParams({
     from: "/_authenticate/_inject-org-details/_org-layout/organizations/$orgId/projects/$type"
@@ -494,7 +495,7 @@ const MyProjectsForType = ({
       <IconButton
         variant="ghost"
         size="xs"
-        aria-label="Remove from favorites"
+        aria-label={t("projects.remove-favorite")}
         className="text-warning hover:text-warning/75"
         onClick={(e) => {
           e.stopPropagation();
@@ -507,7 +508,7 @@ const MyProjectsForType = ({
       <IconButton
         variant="ghost-muted"
         size="xs"
-        aria-label="Add to favorites"
+        aria-label={t("projects.add-favorite")}
         onClick={(e) => {
           e.stopPropagation();
           addProjectToFavorites(workspace.id);
@@ -555,7 +556,7 @@ const MyProjectsForType = ({
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="line-clamp-2 text-sm leading-relaxed text-accent">
-            {workspace.description || <span className="text-muted italic">No description</span>}
+            {workspace.description || <span className="text-muted italic">{t("projects.no-description")}</span>}
           </p>
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             <span className="flex items-center gap-1.5 text-muted">
@@ -563,12 +564,12 @@ const MyProjectsForType = ({
               <span>
                 <span className="text-xs font-medium text-foreground">{environmentCount}</span>{" "}
                 <span className="text-xs">
-                  {environmentCount === 1 ? "Environment" : "Environments"}
+                  {environmentCount === 1 ? t("projects.environment") : t("projects.environments")}
                 </span>
               </span>
             </span>
             <span className="text-muted">
-              <span className="text-xs">Created </span>
+              <span className="text-xs">{t("projects.created")} </span>
               <span className="text-xs font-medium text-foreground">
                 {format(new Date(workspace.createdAt), "MMM d, yyyy")}
               </span>
@@ -702,7 +703,7 @@ const MyProjectsForType = ({
           <EmptyMedia variant="icon">
             <SearchIcon />
           </EmptyMedia>
-          <EmptyTitle>No projects match your search</EmptyTitle>
+          <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
           <EmptyDescription>Try a different search term.</EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -963,7 +964,7 @@ const AllProjectsForType = ({
                           {joinedBadge}
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              {adminAccessButton("Become Admin")}
+                              {adminAccessButton(t("projects.become-admin"))}
                             </TooltipTrigger>
                             <TooltipContent>
                               You have access through a group. Become a direct admin.
@@ -973,7 +974,7 @@ const AllProjectsForType = ({
                       );
                     }
                     if (canAccessAllProjects) {
-                      return adminAccessButton("Join as Admin");
+                      return adminAccessButton(t("projects.join-as-admin"));
                     }
                     const requestedAt = pendingAccessRequestByProjectId?.get(workspace.id);
                     if (requestedAt) {
@@ -1027,7 +1028,7 @@ const AllProjectsForType = ({
           <EmptyMedia variant="icon">
             <SearchIcon />
           </EmptyMedia>
-          <EmptyTitle>No projects match your search</EmptyTitle>
+          <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
           <EmptyDescription>Try a different search term.</EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -1114,7 +1115,7 @@ const Toolbar = ({
           </InputGroupAddon>
           <InputGroupInput
             ref={searchInputRef}
-            placeholder="Search by project name..."
+            placeholder={t("projects.search-placeholder")}
             value={searchFilter}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -1132,7 +1133,7 @@ const Toolbar = ({
                   <IconButton
                     variant="outline"
                     size="sm"
-                    aria-label="Grid view"
+                    aria-label={t("projects.grid-view")}
                     className="rounded-r-none"
                     isDisabled
                   >
@@ -1146,7 +1147,7 @@ const Toolbar = ({
             <IconButton
               variant={projectsViewMode === ProjectsViewMode.GRID ? "project" : "outline"}
               size="sm"
-              aria-label="Grid view"
+              aria-label={t("projects.grid-view")}
               className={projectsViewMode === ProjectsViewMode.GRID ? "z-10" : ""}
               onClick={() => onViewModeChange(ProjectsViewMode.GRID)}
             >
@@ -1156,7 +1157,7 @@ const Toolbar = ({
           <IconButton
             variant={projectsViewMode === ProjectsViewMode.LIST ? "project" : "outline"}
             size="sm"
-            aria-label="List view"
+            aria-label={t("projects.list-view")}
             onClick={() => onViewModeChange(ProjectsViewMode.LIST)}
           >
             <ListIcon />

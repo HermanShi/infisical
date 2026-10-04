@@ -158,7 +158,7 @@ export const INFISICAL_SUPPORT_OPTIONS = [
 export const Navbar = () => {
   const { user } = useUser();
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { subscription } = useSubscription();
   const { currentOrg, isSubOrganization } = useOrganization();
   const { config: serverConfig } = useServerConfig();
@@ -389,14 +389,14 @@ export const Navbar = () => {
                   <OrgIcon className="size-3.5" />
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="bottom">Back to organization</TooltipContent>
+              <TooltipContent side="bottom">{t("nav-menu.back-to-org")}</TooltipContent>
             </Tooltip>
             <Link
               to="/admin"
               className="group flex cursor-pointer items-center gap-2 pl-4 text-sm text-foreground-inverse transition-all duration-100"
             >
               <InstanceIcon className="size-3.5 text-admin" />
-              <div className="whitespace-nowrap">Server Console</div>
+              <div className="whitespace-nowrap">{t("nav-menu.server-console")}</div>
             </Link>
           </div>
         ) : (
@@ -601,7 +601,7 @@ export const Navbar = () => {
                         onClick={logOutUser}
                       >
                         <LogOut className="size-4" />
-                        <span>Log Out</span>
+                        <span>{t("nav-menu.log-out")}</span>
                       </button>
                     </div>
                   </Command>
@@ -627,7 +627,7 @@ export const Navbar = () => {
         <Button variant="outline" size="xs" className="mt-px mr-2" asChild>
           <Link to="/admin" onClick={handleNavigateToAdminConsole}>
             <InstanceIcon />
-            <span className="hidden md:inline">Server Console</span>
+            <span className="hidden md:inline">{t("nav-menu.server-console")}</span>
           </Link>
         </Button>
       )}
@@ -645,7 +645,7 @@ export const Navbar = () => {
                   }}
                 >
                   <UserPlus />
-                  <span className="hidden md:inline">Invite Users</span>
+                  <span className="hidden md:inline">{t("nav-menu.invite-users")}</span>
                 </Link>
               </Button>
             ) : null
@@ -777,7 +777,7 @@ export const Navbar = () => {
               }
             </OrgPermissionCan>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Theme</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("nav-menu.theme")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={theme}
               onValueChange={(value) => setTheme(value as Theme, "profile-menu")}
@@ -896,8 +896,8 @@ export const Navbar = () => {
       <Dialog open={showAdminsModal} onOpenChange={setShowAdminsModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Server Administrators</DialogTitle>
-            <DialogDescription>View all server administrators</DialogDescription>
+            <DialogTitle>{t("nav-menu.server-admins")}</DialogTitle>
+            <DialogDescription>{t("nav-menu.server-admins-description")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col overflow-visible">
             <ServerAdminsPanel />

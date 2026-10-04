@@ -202,12 +202,12 @@ export const InitialStep = ({ isAdmin }: Props) => {
       {
         method: LoginMethod.GITHUB,
         icon: faGithub,
-        label: "Continue with GitHub"
+        label: t("login.continue-github")
       },
       {
         method: LoginMethod.GITLAB,
         icon: faGitlab,
-        label: "Continue with GitLab"
+        label: t("login.continue-gitlab")
       }
     ] satisfies { method: SocialLoginMethod; icon: typeof faGoogle; label: string }[]
   ).filter(({ method }) => shouldDisplayLoginMethod(method));
@@ -256,7 +256,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
     setLoginError(true);
     const errorMessage = callbackPort
       ? "CLI login unsuccessful. Double-check your credentials and try again."
-      : "Login unsuccessful. Double-check your credentials and try again.";
+      : t("login.unsuccessful");
 
     createNotification({
       text: errorMessage,
@@ -356,7 +356,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
             Welcome back
           </CardTitle>
           <CardDescription className="ml-0.5 text-base">
-            {isAdmin ? "Sign in to the Super Admin console" : "Sign in to your Infisical account"}
+            {isAdmin ? t("login.admin-heading") : t("login.heading")}
           </CardDescription>
           <CardAction>
             <RegionSelect compact />
@@ -437,7 +437,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
             </div>
           )}
           {hasButtonLoginMethod && shouldDisplayLoginMethod(LoginMethod.EMAIL) && (
-            <FieldSeparator>or</FieldSeparator>
+            <FieldSeparator>{t("login.or")}</FieldSeparator>
           )}
           {shouldDisplayLoginMethod(LoginMethod.EMAIL) && (
             <div className="flex w-full flex-col gap-4">
@@ -446,7 +446,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
                 {...register("email", { onChange: () => setLoginError(false) })}
                 type="email"
                 id="email"
-                placeholder="you@company.com"
+                placeholder={t("login.email-placeholder")}
                 autoComplete="username"
                 className="h-10"
                 isError={(showDangerState && Boolean(errors.email)) || loginError}
@@ -465,7 +465,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={showPassword ? t("login.hide-password") : t("login.show-password")}
                     >
                       {showPassword ? <EyeOff /> : <Eye />}
                     </InputGroupButton>
@@ -495,7 +495,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
               >
                 Continue with Email
                 {isLastUsedMethod(LoginMethod.EMAIL) && (
-                  <ButtonBadge variant="project">Last used</ButtonBadge>
+                  <ButtonBadge variant="project">{t("login.last-used")}</ButtonBadge>
                 )}
               </Button>
             </div>
@@ -508,7 +508,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
           shouldDisplayLoginMethod(LoginMethod.GITHUB) ||
           shouldDisplayLoginMethod(LoginMethod.GITLAB)) && (
           <div className="mt-3 flex items-center justify-center gap-1.5 text-sm">
-            <span className="text-label">Don&apos;t have an account?</span>
+            <span className="text-label">{t("login.no-account")}</span>
             <Link
               to="/signup"
               className="text-foreground/95 underline decoration-project/60 underline-offset-2 transition-colors duration-200 hover:decoration-project"

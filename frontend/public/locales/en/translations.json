@@ -214,17 +214,20 @@
     "grant-access-button": "Grant access"
   },
   "login": {
-    "title": "Login",
-    "og-title": "Log In to Infisical",
-    "og-description": "Infisical a simple end-to-end encrypted platform that enables teams to sync and manage their .env files.",
-    "login": "Log In",
-    "need-account": "Need an Infisical account?",
-    "create-account": "Create an account",
-    "forgot-password": "Forgot your password?",
-    "error-login": "Incorrect email or password.",
-    "continue-with-google": "Continue with Google",
-    "continue-with-email": "Continue with Email",
-    "other-option": "Log in with another option"
+    "valid-email": "Please enter a valid email",
+    "email-required": "Email is required",
+    "password-required": "Password is required",
+    "continue-github": "Continue with GitHub",
+    "continue-gitlab": "Continue with GitLab",
+    "unsuccessful": "Login unsuccessful. Double-check your credentials and try again.",
+    "admin-heading": "Sign in to the Super Admin console",
+    "heading": "Sign in to your Infisical account",
+    "or": "or",
+    "email-placeholder": "you@company.com",
+    "hide-password": "Hide password",
+    "show-password": "Show password",
+    "last-used": "Last used",
+    "no-account": "Don't have an account?"
   },
   "mfa": {
     "title": "Sign Up",
@@ -430,5 +433,55 @@
   "admin": {
     "signup-title": "Admin Sign Up",
     "dashboard": "Admin Dashboard"
+  },
+  "nav-menu": {
+    "back-to-org": "Back to organization",
+    "server-console": "Server Console",
+    "log-out": "Log Out",
+    "invite-users": "Invite Users",
+    "theme": "Theme",
+    "server-admins": "Server Administrators",
+    "server-admins-description": "View all server administrators"
+  },
+  "projects": {
+    "status": "Status",
+    "remove-favorite": "Remove from favorites",
+    "add-favorite": "Add to favorites",
+    "no-description": "No description",
+    "environment": "Environment",
+    "environments": "Environments",
+    "created": "Created",
+    "no-match": "No projects match your search",
+    "search-placeholder": "Search by project name...",
+    "grid-view": "Grid view",
+    "list-view": "List view",
+    "become-admin": "Become Admin",
+    "join-as-admin": "Join as Admin"
+  },
+  "row-menu": {
+    "name-exists": "A secret with this name already exists",
+    "copied": "Copied secret to clipboard",
+    "fetch-failed": "Failed to fetch secret value.",
+    "fetch-failed-title": "Failed to fetch secret value",
+    "change-sent": "Requested change has been sent for review",
+    "encoding-failed": "Failed to update multi-line encoding setting.",
+    "has-comment": "Has comment",
+    "has-reminder": "Has reminder",
+    "has-metadata": "Has metadata",
+    "discard": "Discard pending changes",
+    "view-comment": "View Comment",
+    "view-tags": "View Tags",
+    "view-reminder": "View Reminder",
+    "view-metadata": "View Metadata",
+    "actions": "Secret Actions",
+    "access-denied": "Access Denied",
+    "create-to-remind": "Create Secret to Add Reminder",
+    "insights": "Insights",
+    "manage": "Manage",
+    "reference-details": "Secret Reference Details",
+    "version-history": "Version History",
+    "version-history-description": "Audit secret history and rollback changes",
+    "access-insights": "Secret Access Insights",
+    "cancel": "Cancel"
   }
 }

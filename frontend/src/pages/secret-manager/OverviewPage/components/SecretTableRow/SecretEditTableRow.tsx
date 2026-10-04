@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { subject } from "@casl/ability";
@@ -576,7 +577,7 @@ export const SecretEditTableRow = ({
         if (isTaken) {
           createNotification({
             type: "error",
-            text: "A secret with this name already exists"
+            text: t("row-menu.name-exists")
           });
           effectiveKeyDirty = false;
         }
@@ -705,12 +706,12 @@ export const SecretEditTableRow = ({
         await window.navigator.clipboard.writeText(data?.value ?? "");
       }
       setIsCopied(true);
-      createNotification({ type: "success", text: "Copied secret to clipboard" });
+      createNotification({ type: "success", text: t("row-menu.copied") });
     } catch (e) {
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to fetch secret value."
+        text: t("row-menu.fetch-failed")
       });
     }
   };
@@ -744,7 +745,7 @@ export const SecretEditTableRow = ({
       if ("approval" in result) {
         createNotification({
           type: "info",
-          text: "Requested change has been sent for review"
+          text: t("row-menu.change-sent")
         });
       } else {
         createNotification({
@@ -756,7 +757,7 @@ export const SecretEditTableRow = ({
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to update multi-line encoding setting."
+        text: t("row-menu.encoding-failed")
       });
     }
   };
@@ -1071,7 +1072,7 @@ export const SecretEditTableRow = ({
                       <MessageSquareIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has comment</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-comment")}</TooltipContent>
                 </Tooltip>
               )}
               {canReadTags && tags?.length && !isImportedSecret ? (
@@ -1093,7 +1094,7 @@ export const SecretEditTableRow = ({
                       <BellIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has reminder</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-reminder")}</TooltipContent>
                 </Tooltip>
               )}
               {secretMetadata?.length && !isImportedSecret ? (
@@ -1103,7 +1104,7 @@ export const SecretEditTableRow = ({
                       <CodeXmlIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has metadata</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-metadata")}</TooltipContent>
                 </Tooltip>
               ) : null}
               {skipMultilineEncoding && !isImportedSecret && (
@@ -1301,7 +1302,7 @@ export const SecretEditTableRow = ({
                   <Undo2Icon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Discard pending changes</TooltipContent>
+              <TooltipContent>{t("row-menu.discard")}</TooltipContent>
             </Tooltip>
           )}
           {!isImportedSecret &&
@@ -1322,7 +1323,7 @@ export const SecretEditTableRow = ({
                         <MessageSquareIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Comment</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-comment")}</TooltipContent>
                   </Tooltip>
                 )}
                 {canReadTags && tags?.length ? (
@@ -1338,7 +1339,7 @@ export const SecretEditTableRow = ({
                         <TagsIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Tags</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-tags")}</TooltipContent>
                   </Tooltip>
                 ) : null}
                 {reminder && (
@@ -1354,7 +1355,7 @@ export const SecretEditTableRow = ({
                         <BellIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Reminder</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-reminder")}</TooltipContent>
                   </Tooltip>
                 )}
                 {secretMetadata?.length ? (
@@ -1370,7 +1371,7 @@ export const SecretEditTableRow = ({
                         <CodeXmlIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Metadata</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-metadata")}</TooltipContent>
                   </Tooltip>
                 ) : null}
                 <div className="mx-0.5 h-4 w-px bg-border" />
@@ -1451,7 +1452,7 @@ export const SecretEditTableRow = ({
                   </IconButton>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent>Secret Actions</TooltipContent>
+              <TooltipContent>{t("row-menu.actions")}</TooltipContent>
             </Tooltip>
             <DropdownMenuContent
               align="end"
@@ -1502,7 +1503,7 @@ export const SecretEditTableRow = ({
                         {tags?.length ? "View Tags" : "Add Tags"}
                       </DropdownMenuItem>
                     </TooltipTrigger>
-                    <TooltipContent side="left">Access Denied</TooltipContent>
+                    <TooltipContent side="left">{t("row-menu.access-denied")}</TooltipContent>
                   </Tooltip>
                   <Tooltip
                     open={!secretId || isPendingCreate ? undefined : false}
@@ -1518,7 +1519,7 @@ export const SecretEditTableRow = ({
                         {reminder ? "View Reminder" : "Add Reminder"}
                       </DropdownMenuItem>
                     </TooltipTrigger>
-                    <TooltipContent side="left">Create Secret to Add Reminder</TooltipContent>
+                    <TooltipContent side="left">{t("row-menu.create-to-remind")}</TooltipContent>
                   </Tooltip>
                   <DropdownMenuItem
                     className="px-2.5 py-1.5"
@@ -1531,7 +1532,7 @@ export const SecretEditTableRow = ({
               </DropdownMenuSub>
 
               <div className="my-1" />
-              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">Insights</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">{t("row-menu.insights")}</DropdownMenuLabel>
               <Tooltip
                 open={!canReadSecretValue || !secretId || isEmpty ? undefined : false}
                 disableHoverableContent
@@ -1623,7 +1624,7 @@ export const SecretEditTableRow = ({
               </Tooltip>
 
               <div className="my-1" />
-              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">Manage</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">{t("row-menu.manage")}</DropdownMenuLabel>
               <Tooltip
                 open={
                   isPendingDelete || isCreatable || isImportedSecret || !canEditSecretValue
@@ -1736,7 +1737,7 @@ export const SecretEditTableRow = ({
                       } else {
                         createNotification({
                           type: "error",
-                          title: "Failed to fetch secret value",
+                          title: t("row-menu.fetch-failed-title"),
                           text: (error as Error)?.message ?? "Please try again later"
                         });
                       }
@@ -1852,7 +1853,7 @@ export const SecretEditTableRow = ({
       <Dialog open={isSecretReferenceOpen} onOpenChange={setIsSecretReferenceOpen}>
         <DialogContent className="max-w-3xl" onOpenAutoFocus={(e) => e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle>Secret Reference Details</DialogTitle>
+            <DialogTitle>{t("row-menu.reference-details")}</DialogTitle>
             <DialogDescription>
               Visual breakdown of secrets referenced by this secret.
             </DialogDescription>
@@ -1868,8 +1869,8 @@ export const SecretEditTableRow = ({
       <Sheet open={isVersionHistoryOpen} onOpenChange={setIsVersionHistoryOpen}>
         <SheetContent onOpenAutoFocus={(e) => e.preventDefault()} className="gap-y-0" side="right">
           <SheetHeader>
-            <SheetTitle>Version History</SheetTitle>
-            <SheetDescription>Audit secret history and rollback changes</SheetDescription>
+            <SheetTitle>{t("row-menu.version-history")}</SheetTitle>
+            <SheetDescription>{t("row-menu.version-history-description")}</SheetDescription>
           </SheetHeader>
           <div className="bg-container p-4 text-foreground">
             <p className="truncate">{secretName}</p>
@@ -1897,7 +1898,7 @@ export const SecretEditTableRow = ({
           side="right"
         >
           <SheetHeader>
-            <SheetTitle>Secret Access Insights</SheetTitle>
+            <SheetTitle>{t("row-menu.access-insights")}</SheetTitle>
             <SheetDescription>
               View and manage user, group, and machine identity access to this secret
             </SheetDescription>
@@ -1968,7 +1969,7 @@ export const SecretEditTableRow = ({
             </Field>
           </form>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("row-menu.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="project"
               onClick={(e) => {
