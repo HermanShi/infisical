@@ -1,42 +1,42 @@
 {
   "activity": {
-    "title": "Audit Logs",
-    "subtitle": "Event history for this Infisical project.",
+    "title": "审计日志",
+    "subtitle": "这个 Infisical 项目的事件历史。",
     "event": {
-      "readSecrets": "Secrets Viewed",
-      "updateSecrets": "Secrets Updated",
-      "addSecrets": "Secrets Added",
-      "deleteSecrets": "Secrets Deleted"
+      "readSecrets": "查看了密钥",
+      "updateSecrets": "更新了密钥",
+      "addSecrets": "添加了密钥",
+      "deleteSecrets": "删除了密钥"
     },
-    "ip-address": "IP Address"
+    "ip-address": "IP 地址"
   },
   "billing": {
-    "title": "Usage & Billing",
-    "description": "View and manage your organization's subscription here",
-    "subscription": "Subscription",
+    "title": "用量与账单",
+    "description": "在这里查看和管理组织的订阅",
+    "subscription": "订阅",
     "starter": {
-      "name": "Starter",
-      "price-explanation": "up to 5 team members",
-      "text": "Manage up to 3 project with up to 5 team members for free!",
+      "name": "入门版",
+      "price-explanation": "最多 5 名团队成员",
+      "text": "免费管理最多 3 个项目、最多 5 名团队成员！",
       "subtext": ""
     },
     "professional": {
-      "name": "Professional",
-      "price-explanation": "/member/month",
-      "subtext": "Includes unlimited projects & members.",
-      "text": "Keep up with key management as you grow."
+      "name": "专业版",
+      "price-explanation": "/成员/月",
+      "subtext": "包含不限数量的项目和成员。",
+      "text": "随着规模增长，跟上密钥管理的需要。"
     },
     "enterprise": {
-      "name": "Enterprise",
-      "text": "Keep up with key management as you grow."
+      "name": "企业版",
+      "text": "随着规模增长，跟上密钥管理的需要。"
     },
-    "current-usage": "Current Usage",
-    "free": "Free",
-    "downgrade": "Downgrade",
-    "upgrade": "Upgrade",
-    "learn-more": "Learn More",
-    "custom-pricing": "Custom Pricing",
-    "schedule-demo": "Schedule a Demo"
+    "current-usage": "当前用量",
+    "free": "免费",
+    "downgrade": "降级",
+    "upgrade": "升级",
+    "learn-more": "了解更多",
+    "custom-pricing": "定制价格",
+    "schedule-demo": "预约演示"
   },
   "common": {
     "head-title": "{{title}} | Infisical",
@@ -107,25 +107,25 @@
     }
   },
   "approval": {
-    "title": "Admin Panel",
-    "og-title": "Manage your secret change management",
-    "og-description": "Infisical a simple end-to-end encrypted platform that enables teams to sync and manage their .env files."
+    "title": "管理面板",
+    "og-title": "管理你的密钥变更流程",
+    "og-description": "Infisical 是一个简单的端到端加密平台，让团队同步并管理 .env 文件。"
   },
   "integrations": {
-    "title": "Project Integrations",
-    "description": "Manage your integrations of Infisical with third-party services.",
-    "no-integrations1": "You don't have any integrations set up yet. When you do, they will appear here.",
-    "no-integrations2": "To start, click on any of the options below. It takes 5 clicks to set up.",
-    "available": "Platform & Cloud Integrations",
-    "available-text1": "Click on the integration you want to connect. This will let your environment variables flow automatically into selected third-party services.",
-    "available-text2": "Note: during an integration with Heroku, for security reasons, it is impossible to maintain end-to-end encryption. In theory, this lets Infisical decrypt yor environment variables. In practice, we can assure you that this will never be done, and it allows us to protect your secrets from bad actors online. The core Infisical service will always stay end-to-end encrypted. With any questions, reach out support@infisical.com.",
-    "cloud-integrations": "Native Integrations",
-    "framework-integrations": "Framework Integrations",
-    "click-to-start": "Click on an integration to begin syncing secrets to it.",
-    "click-to-setup": "Click on a framework to get the setup instructions.",
-    "grant-access-to-secrets": "Grant Infisical access to your secrets",
-    "why-infisical-needs-access": "Most cloud integrations require Infisical to be able to decrypt your secrets so they can be forwarded over.",
-    "grant-access-button": "Grant access"
+    "title": "项目集成",
+    "description": "管理 Infisical 与第三方服务的集成。",
+    "no-integrations1": "你还没有配置任何集成。配置之后会显示在这里。",
+    "no-integrations2": "从下面的选项开始，五次点击就能配好。",
+    "available": "平台与云集成",
+    "available-text1": "点击要连接的集成。这样环境变量会自动流入选定的第三方服务。",
+    "available-text2": "注意：与 Heroku 集成时，出于安全原因无法维持端到端加密。理论上这会让 Infisical 能解密你的环境变量。实际上我们保证绝不会这么做，而这让我们能保护你的密钥免受网络上的恶意行为者侵害。Infisical 的核心服务始终保持端到端加密。有任何问题请联系 support@infisical.com。",
+    "cloud-integrations": "原生集成",
+    "framework-integrations": "框架集成",
+    "click-to-start": "点击一个集成，开始把密钥同步到它。",
+    "click-to-setup": "点击一个框架，查看配置步骤。",
+    "grant-access-to-secrets": "授予 Infisical 访问你的密钥的权限",
+    "why-infisical-needs-access": "多数云集成要求 Infisical 能够解密你的密钥，才能把它们转发过去。",
+    "grant-access-button": "授予权限"
   },
   "login": {
     "title": "登录",
@@ -205,14 +205,14 @@
       }
     },
     "incident": {
-      "incident-contacts": "Incident Contacts",
-      "incident-contacts-description": "These contacts will be notified in the unlikely event of a severe incident.",
-      "no-incident-contacts": "No incident contacts found.",
-      "add-contact": "Add Contact",
+      "incident-contacts": "事件联系人",
+      "incident-contacts-description": "万一发生严重事件，会通知这些联系人。",
+      "no-incident-contacts": "没有找到事件联系人。",
+      "add-contact": "添加联系人",
       "add-dialog": {
-        "title": "Add an Incident Contact",
-        "description": "This contact will be notified in the unlikely event of a severe incident.",
-        "add-incident": "Add Incident Contact"
+        "title": "添加事件联系人",
+        "description": "万一发生严重事件，会通知这个联系人。",
+        "add-incident": "添加事件联系人"
       }
     },
     "members": {
@@ -261,8 +261,8 @@
   },
   "settings": {
     "webhooks": {
-      "title": "Webhooks",
-      "description": "Manage webhooks to setup deployment hooks for your various integrations."
+      "title": "Webhook",
+      "description": "管理 webhook，为各个集成配置部署钩子。"
     },
     "members": {
       "title": "项目成员",
@@ -342,7 +342,7 @@
     "step5-skip": "跳过"
   },
   "admin": {
-    "signup-title": "Admin Sign Up",
-    "dashboard": "Admin Dashboard"
+    "signup-title": "管理员注册",
+    "dashboard": "管理后台"
   }
 }
