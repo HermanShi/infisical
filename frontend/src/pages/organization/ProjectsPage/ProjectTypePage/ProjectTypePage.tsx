@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { format } from "date-fns";
 import {
@@ -167,6 +168,7 @@ const ProjectTableHeaderRow = ({
   onSortChange: (column: SearchProjectSortBy, direction: TableSortDirection) => void;
   hasStatusColumn?: boolean;
 }) => {
+  const { t } = useTranslation();
   const nameSortDirection = getProjectSortDirection(
     SearchProjectSortBy.Name,
     orderBy,
@@ -221,7 +223,6 @@ const ProjectTableHeaderRow = ({
 };
 
 export const ProjectTypePage = () => {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const { orgId, type: typeSlug } = useParams({
     from: "/_authenticate/_inject-org-details/_org-layout/organizations/$orgId/projects/$type"
@@ -402,6 +403,7 @@ const MyProjectsForType = ({
   onUpgradePlan,
   isAddingProjectsAllowed
 }: SubViewProps) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const [searchFilter, setSearchFilter] = useState("");
   const [projectsViewMode, setProjectsViewMode] = useState<ProjectsViewMode>(
@@ -761,6 +763,7 @@ const AllProjectsForType = ({
   onUpgradePlan,
   isAddingProjectsAllowed
 }: SubViewProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentOrg } = useOrganization();
   const [searchFilter, setSearchFilter] = useState("");
@@ -1103,6 +1106,7 @@ const Toolbar = ({
   isAddingProjectsAllowed: boolean;
   isGridDisabled?: boolean;
 }) => {
+  const { t } = useTranslation();
   const searchInputRef = useRef<HTMLInputElement>(null);
   useSlashFocusSearch(searchInputRef);
 
