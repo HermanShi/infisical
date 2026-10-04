@@ -1,4 +1,5 @@
 import { CSSProperties, DragEvent, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ClipboardPasteIcon, PlusIcon, UploadIcon } from "lucide-react";
 
 import { ProjectPermissionCan } from "@app/components/permissions";
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export const TableEmptyRow = ({ colSpan, onAddSecret, onImportFile, onImportSecrets }: Props) => {
+  const { t } = useTranslation();
   const [isDragActive, setIsDragActive] = useToggle();
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentStyle, setContentStyle] = useState<CSSProperties>();
@@ -82,8 +84,8 @@ export const TableEmptyRow = ({ colSpan, onAddSecret, onImportFile, onImportSecr
                 className={isAllowed && isDragActive ? "h-full bg-container-hover" : "h-full"}
               >
                 <EmptyHeader>
-                  <EmptyTitle>This table is empty.</EmptyTitle>
-                  <EmptyDescription>Drag and drop a secrets file here</EmptyDescription>
+                  <EmptyTitle>{t("secret-resources.empty.title")}</EmptyTitle>
+                  <EmptyDescription>{t("secret-resources.empty.drop-hint")}</EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent className="max-w-none flex-row flex-wrap justify-center gap-2">
                   <Tooltip open={!isAllowed ? undefined : false}>
@@ -94,10 +96,10 @@ export const TableEmptyRow = ({ colSpan, onAddSecret, onImportFile, onImportSecr
                         onClick={() => onImportSecrets("upload")}
                       >
                         <UploadIcon />
-                        Upload Secrets
+                        {t("secret-resources.empty.upload")}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Access Denied</TooltipContent>
+                    <TooltipContent>{t("secret-resources.common.access-denied")}</TooltipContent>
                   </Tooltip>
                   <Tooltip open={!isAllowed ? undefined : false}>
                     <TooltipTrigger asChild>
@@ -107,19 +109,19 @@ export const TableEmptyRow = ({ colSpan, onAddSecret, onImportFile, onImportSecr
                         onClick={() => onImportSecrets("paste")}
                       >
                         <ClipboardPasteIcon />
-                        Paste Secrets
+                        {t("secret-resources.empty.paste")}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Access Denied</TooltipContent>
+                    <TooltipContent>{t("secret-resources.common.access-denied")}</TooltipContent>
                   </Tooltip>
                   <Tooltip open={!isAllowed ? undefined : false}>
                     <TooltipTrigger asChild>
                       <Button variant="project" isDisabled={!isAllowed} onClick={onAddSecret}>
                         <PlusIcon />
-                        Add a New Secret
+                        {t("secret-resources.empty.add-secret")}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Access Denied</TooltipContent>
+                    <TooltipContent>{t("secret-resources.common.access-denied")}</TooltipContent>
                   </Tooltip>
                 </EmptyContent>
               </Empty>

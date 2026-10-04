@@ -1,5 +1,7 @@
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
+import slugify from "@sindresorhus/slugify";
 import { z } from "zod";
 
 import { createNotification } from "@app/components/notifications";
@@ -20,13 +22,22 @@ import {
 import { useProject } from "@app/context";
 import { useCreateWsTag } from "@app/hooks/api";
 import { UsePopUpState } from "@app/hooks/usePopUp";
-import { slugSchema } from "@app/lib/schemas";
 
-const schema = z.object({
-  slug: slugSchema({ min: 1, field: "Tag Slug" })
-});
+const createSchema = (t: (key: string, options?: Record<string, unknown>) => string) => {
+  const field = t("settings-tabs.tags.slug-field");
+  return z.object({
+    slug: z
+      .string()
+      .trim()
+      .min(1, { message: t("settings-tabs.tags.slug-min", { field, min: 1 }) })
+      .max(64, { message: t("settings-tabs.tags.slug-max-plural", { field, max: 64 }) })
+      .refine((value) => slugify(value, { lowercase: true }) === value, {
+        message: t("settings-tabs.tags.slug-chars", { field })
+      })
+  });
+};
 
-export type FormData = z.infer<typeof schema>;
+export type FormData = z.infer<ReturnType<typeof createSchema>>;
 
 type Props = {
   popUp: UsePopUpState<["CreateSecretTag", "deleteTagConfirmation"]>;
@@ -40,6 +51,7 @@ type Props = {
 };
 
 export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const createWsTag = useCreateWsTag();
   const {
@@ -48,7 +60,7 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
     handleSubmit,
     formState: { isSubmitting }
   } = useForm<FormData>({
-    resolver: zodResolver(schema)
+    resolver: zodResolver(createSchema(t))
   });
 
   const onFormSubmit = async ({ slug }: FormData) => {
@@ -63,7 +75,7 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
     handlePopUpClose("CreateSecretTag");
 
     createNotification({
-      text: "Successfully created a tag",
+      text: t("settings-tabs.tags.created"),
       type: "success"
     });
     reset();
@@ -79,10 +91,10 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add a Tag for {currentProject?.name ?? ""}</DialogTitle>
-          <DialogDescription>
-            Specify your tag name, and the slug will be created automatically.
-          </DialogDescription>
+          <DialogTitle>
+            {t("settings-tabs.tags.add-title", { project: currentProject?.name ?? "" })}
+          </DialogTitle>
+          <DialogDescription>{t("settings-tabs.tags.add-desc")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onFormSubmit)} className="flex flex-col gap-6">
           <Controller
@@ -91,10 +103,10 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
             defaultValue=""
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="tagSlug">Tag Slug</FieldLabel>
+                <FieldLabel htmlFor="tagSlug">{t("settings-tabs.tags.slug-field")}</FieldLabel>
                 <Input
                   id="tagSlug"
-                  placeholder="Type your tag slug"
+                  placeholder={t("settings-tabs.tags.slug-placeholder")}
                   isError={Boolean(error)}
                   {...field}
                 />
@@ -105,7 +117,7 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="ghost" type="button">
-                Cancel
+                {t("settings-tabs.tags.cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -114,7 +126,7 @@ export const AddSecretTagModal = ({ popUp, handlePopUpClose, handlePopUpToggle }
               isPending={isSubmitting}
               isDisabled={isSubmitting}
             >
-              Create
+              {t("settings-tabs.tags.create-action")}
             </Button>
           </DialogFooter>
         </form>

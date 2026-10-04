@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import {
   BanIcon,
@@ -105,15 +106,17 @@ import { EditAccessRequestModal } from "@app/pages/secret-manager/SecretApproval
 
 import { getAccessDurationLabel } from "../AccessApprovalRequest.utils";
 
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
+
 // The four basic CRUD actions render with clean labels rather than the role editor's
 // granular secret labels (e.g. "read" maps to "Read (legacy)" there), so existing
 // secret requests keep reading naturally.
-const ACTION_LABEL_OVERRIDES: Record<string, string> = {
-  read: "Read",
-  create: "Create",
-  edit: "Edit",
-  delete: "Delete"
-};
+const actionLabelOverrides = (t: TTranslate): Record<string, string> => ({
+  read: t("approvals-page.review.action-read"),
+  create: t("approvals-page.review.action-create"),
+  edit: t("approvals-page.review.action-edit"),
+  delete: t("approvals-page.review.action-delete")
+});
 
 const humanizeSlug = (slug: string) =>
   slug
@@ -122,34 +125,35 @@ const humanizeSlug = (slug: string) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
-const getSubjectLabel = (subject: string) => {
-  if (subject === "all") return "All Resources";
+const getSubjectLabel = (subject: string, t: TTranslate) => {
+  if (subject === "all") return t("approvals-page.review.all-resources");
   return PROJECT_PERMISSION_OBJECT[subject as ProjectPermissionSub]?.title ?? humanizeSlug(subject);
 };
 
-const getActionLabel = (subject: string, action: string) => {
-  if (ACTION_LABEL_OVERRIDES[action]) return ACTION_LABEL_OVERRIDES[action];
+const getActionLabel = (subject: string, action: string, t: TTranslate) => {
+  const overrides = actionLabelOverrides(t);
+  if (overrides[action]) return overrides[action];
   return getActionLabelsForSubject(subject as ProjectPermissionSub)[action] ?? humanizeSlug(action);
 };
 
-const CONDITION_FIELD_LABELS: Record<string, string> = {
-  environment: "Environment",
-  secretPath: "Secret Path",
-  secretName: "Secret Name",
-  secretTags: "Secret Tags",
-  identityId: "Identity",
-  metadata: "Metadata"
-};
+const conditionFieldLabels = (t: TTranslate): Record<string, string> => ({
+  environment: t("approvals-page.common.environment"),
+  secretPath: t("approvals-page.common.secret-path"),
+  secretName: t("approvals-page.review.field-secret-name"),
+  secretTags: t("approvals-page.review.field-secret-tags"),
+  identityId: t("approvals-page.review.field-identity"),
+  metadata: t("approvals-page.review.field-metadata")
+});
 
-const CONDITION_OPERATOR_LABELS: Record<string, string> = {
-  [PermissionConditionOperators.$EQ]: "is",
-  [PermissionConditionOperators.$NEQ]: "is not",
-  [PermissionConditionOperators.$IN]: "is any of",
-  [PermissionConditionOperators.$ALL]: "includes all of",
-  [PermissionConditionOperators.$GLOB]: "matches",
-  [PermissionConditionOperators.$REGEX]: "matches regex",
-  [PermissionConditionOperators.$ELEMENTMATCH]: "has element matching"
-};
+const conditionOperatorLabels = (t: TTranslate): Record<string, string> => ({
+  [PermissionConditionOperators.$EQ]: t("approvals-page.review.op-is"),
+  [PermissionConditionOperators.$NEQ]: t("approvals-page.review.op-is-not"),
+  [PermissionConditionOperators.$IN]: t("approvals-page.review.op-any-of"),
+  [PermissionConditionOperators.$ALL]: t("approvals-page.review.op-all-of"),
+  [PermissionConditionOperators.$GLOB]: t("approvals-page.review.op-matches"),
+  [PermissionConditionOperators.$REGEX]: t("approvals-page.review.op-regex"),
+  [PermissionConditionOperators.$ELEMENTMATCH]: t("approvals-page.review.op-element")
+});
 
 type FormattedCondition = { field: string; operator: string; value: string };
 
@@ -158,20 +162,32 @@ const formatConditionValue = (value: unknown) =>
 
 // Flatten a CASL conditions object into readable "field operator value" rows. A plain
 // value is treated as equality; an operator object ({ $glob, $in, ... }) expands per operator.
-const formatConditions = (conditions: Record<string, unknown>): FormattedCondition[] =>
-  Object.entries(conditions).flatMap(([field, raw]) => {
-    const fieldLabel = CONDITION_FIELD_LABELS[field] ?? humanizeSlug(field);
+const formatConditions = (
+  conditions: Record<string, unknown>,
+  t: TTranslate
+): FormattedCondition[] => {
+  const fieldLabels = conditionFieldLabels(t);
+  const operatorLabels = conditionOperatorLabels(t);
+  return Object.entries(conditions).flatMap(([field, raw]) => {
+    const fieldLabel = fieldLabels[field] ?? humanizeSlug(field);
 
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-      return [{ field: fieldLabel, operator: "is", value: formatConditionValue(raw) }];
+      return [
+        {
+          field: fieldLabel,
+          operator: t("approvals-page.review.op-is"),
+          value: formatConditionValue(raw)
+        }
+      ];
     }
 
     return Object.entries(raw as Record<string, unknown>).map(([operator, value]) => ({
       field: fieldLabel,
-      operator: CONDITION_OPERATOR_LABELS[operator] ?? operator,
+      operator: operatorLabels[operator] ?? operator,
       value: formatConditionValue(value)
     }));
   });
+};
 
 export const ReviewAccessRequestModal = ({
   isOpen,
@@ -197,6 +213,7 @@ export const ReviewAccessRequestModal = ({
   members: TWorkspaceUser[];
   onUpdate: (request: TAccessApprovalRequest) => void;
 }) => {
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState<"approved" | "rejected" | "revoked" | null>(null);
   const [bypassApproval, setBypassApproval] = useState(false);
 
@@ -296,15 +313,15 @@ export const ReviewAccessRequestModal = ({
 
     return Array.from(groups.values()).map((group) => ({
       key: group.key,
-      label: getSubjectLabel(group.subject),
+      label: getSubjectLabel(group.subject, t),
       inverted: group.inverted,
       actions: Array.from(group.actions).map((action) => ({
         value: action,
-        label: getActionLabel(group.subject, action)
+        label: getActionLabel(group.subject, action, t)
       })),
-      conditions: group.conditions ? formatConditions(group.conditions) : []
+      conditions: group.conditions ? formatConditions(group.conditions, t) : []
     }));
-  }, [request.permissions]);
+  }, [request.permissions, t]);
 
   const reviewAccessRequest = useReviewAccessRequest();
   const revokeAccessRequest = useRevokeAccessRequest();
@@ -313,8 +330,8 @@ export const ReviewAccessRequestModal = ({
     async (status: "approved" | "rejected") => {
       if (bypassApproval && bypassReason.length < 10) {
         createNotification({
-          title: "Failed to bypass approval",
-          text: "Reason must be 10 characters or longer",
+          title: t("approvals-page.review.bypass-failed-title"),
+          text: t("approvals-page.review.bypass-failed-text"),
           type: "error"
         });
         return;
@@ -330,8 +347,16 @@ export const ReviewAccessRequestModal = ({
         });
 
         createNotification({
-          title: `Request ${status}`,
-          text: `The request has been ${status}`,
+          title: t(
+            status === "approved"
+              ? "approvals-page.review.request-approved-title"
+              : "approvals-page.review.request-rejected-title"
+          ),
+          text: t(
+            status === "approved"
+              ? "approvals-page.review.request-approved-text"
+              : "approvals-page.review.request-rejected-text"
+          ),
           type: status === "approved" ? "success" : "info"
         });
       } catch {
@@ -342,7 +367,7 @@ export const ReviewAccessRequestModal = ({
       setIsLoading(null);
       onOpenChange(false);
     },
-    [bypassApproval, bypassReason, reviewAccessRequest, request, onOpenChange]
+    [bypassApproval, bypassReason, reviewAccessRequest, request, onOpenChange, t]
   );
 
   const handleRevoke = useCallback(async () => {
@@ -353,8 +378,8 @@ export const ReviewAccessRequestModal = ({
         projectSlug
       });
       createNotification({
-        title: "Access revoked",
-        text: "The access has been successfully revoked",
+        title: t("approvals-page.review.access-revoked-title"),
+        text: t("approvals-page.review.access-revoked-text"),
         type: "success"
       });
     } catch {
@@ -363,7 +388,7 @@ export const ReviewAccessRequestModal = ({
     }
     setIsLoading(null);
     onOpenChange(false);
-  }, [revokeAccessRequest, request, projectSlug, onOpenChange]);
+  }, [revokeAccessRequest, request, projectSlug, onOpenChange, t]);
 
   const approverSequence = useMemo(() => {
     const policy = policies.find((el) => el.id === request.policy.id);
@@ -451,50 +476,51 @@ export const ReviewAccessRequestModal = ({
     (!approverSequence?.isMyReviewInThisSequence && !canBypass);
 
   const renderCompletedMessages = () => {
-    if (hasExpired) return "This request has expired.";
-    if (hasRejected) return "This request has been rejected.";
+    if (hasExpired) return t("approvals-page.review.msg-expired");
+    if (hasRejected) return t("approvals-page.review.msg-rejected");
     if (hasRevoked) {
       const revokedByEmail = request.revokedByUser?.email;
-      return `This access has been revoked${revokedByEmail ? ` by ${revokedByEmail}` : ""}.`;
+      return revokedByEmail
+        ? t("approvals-page.review.msg-revoked-by", { email: revokedByEmail })
+        : t("approvals-page.review.msg-revoked");
     }
-    if (hasAccessExpired) return "This request's access has expired.";
-    if (hasApproved && request.bypassReason) return "This request was approved via bypass.";
-    if (hasApproved) return "This request has been approved.";
-    if (isReviewedByMe) return "You have reviewed this request.";
-    return "You are not the reviewer in this step.";
+    if (hasAccessExpired) return t("approvals-page.review.msg-access-expired");
+    if (hasApproved && request.bypassReason) return t("approvals-page.review.msg-approved-bypass");
+    if (hasApproved) return t("approvals-page.review.msg-approved");
+    if (isReviewedByMe) return t("approvals-page.review.msg-reviewed");
+    return t("approvals-page.review.msg-not-reviewer");
   };
 
   const renderCompletedDescription = () => {
+    const stamp = (value: string | Date) => format(new Date(value), "MMM d, yyyy h:mm aa");
     if (hasExpired && request.expiresAt)
-      return `Expired on ${format(new Date(request.expiresAt), "MMM d, yyyy h:mm aa")}`;
+      return t("approvals-page.review.expired-on", { time: stamp(request.expiresAt) });
     if (hasRejected)
-      return `Rejected on ${format(new Date(request.updatedAt), "MMM d, yyyy h:mm aa")}`;
+      return t("approvals-page.review.rejected-on", { time: stamp(request.updatedAt) });
     if (hasRevoked) {
       const timestamps = [
         request.approvedAt &&
-          `Approved on ${format(new Date(request.approvedAt), "MMM d, yyyy h:mm aa")}`,
+          t("approvals-page.review.approved-on", { time: stamp(request.approvedAt) }),
         request.revokedAt &&
-          `Revoked on ${format(new Date(request.revokedAt), "MMM d, yyyy h:mm aa")}`
+          t("approvals-page.review.revoked-on", { time: stamp(request.revokedAt) })
       ].filter(Boolean);
       return timestamps.length ? timestamps.join(" · ") : null;
     }
     if (hasAccessExpired) {
-      const approvedAt = format(
-        new Date(request.approvedAt || request.updatedAt),
-        "MMM d, yyyy h:mm aa"
-      );
+      const approvedAt = stamp(request.approvedAt || request.updatedAt);
       const endTime = request.privilege?.temporaryAccessEndTime;
-      const expiredAt = endTime ? format(new Date(endTime), "MMM d, yyyy h:mm aa") : null;
+      const expiredAt = endTime ? stamp(endTime) : null;
       return expiredAt
-        ? `Approved on ${approvedAt} · Expired on ${expiredAt}`
-        : `Approved on ${approvedAt}`;
+        ? t("approvals-page.review.approved-expired-on", {
+            approved: approvedAt,
+            expired: expiredAt
+          })
+        : t("approvals-page.review.approved-on", { time: approvedAt });
     }
     if (hasApproved) {
-      const approvedAt = format(
-        new Date(request.approvedAt || request.updatedAt),
-        "MMM d, yyyy h:mm aa"
-      );
-      return `Approved on ${approvedAt}`;
+      return t("approvals-page.review.approved-on", {
+        time: stamp(request.approvedAt || request.updatedAt)
+      });
     }
     return null;
   };
@@ -542,21 +568,21 @@ export const ReviewAccessRequestModal = ({
       return (
         <Badge variant="danger">
           <BanIcon />
-          Rejected
+          {t("approvals-page.common.rejected")}
         </Badge>
       );
     if (approver.hasApproved)
       return (
         <Badge variant="success">
           <CheckIcon />
-          Approved
+          {t("approvals-page.common.approved")}
         </Badge>
       );
     if (approverSequence?.currentSequence === approver.sequence && !hasExpired)
       return (
         <Badge variant="warning">
           <HourglassIcon />
-          Pending
+          {t("approvals-page.common.pending")}
         </Badge>
       );
     return null;
@@ -567,20 +593,20 @@ export const ReviewAccessRequestModal = ({
       return (
         <Badge variant="success">
           <CheckIcon />
-          Approved
+          {t("approvals-page.common.approved")}
         </Badge>
       );
     if (status === ApprovalStatus.REJECTED)
       return (
         <Badge variant="danger">
           <BanIcon />
-          Rejected
+          {t("approvals-page.common.rejected")}
         </Badge>
       );
     return (
       <Badge variant="warning">
         <HourglassIcon />
-        Pending
+        {t("approvals-page.common.pending")}
       </Badge>
     );
   };
@@ -594,7 +620,7 @@ export const ReviewAccessRequestModal = ({
           <button
             type="button"
             className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`View reviewer progress for approval step ${approver.sequence ?? 1}`}
+            aria-label={t("approvals-page.review.progress-aria", { step: approver.sequence ?? 1 })}
           >
             {badge}
           </button>
@@ -602,15 +628,20 @@ export const ReviewAccessRequestModal = ({
         <PopoverContent
           align="end"
           className="z-[70] max-h-64 thin-scrollbar w-72 overflow-y-auto px-3 py-2.5"
-          aria-label={`Reviewer progress for approval step ${approver.sequence ?? 1}`}
+          aria-label={t("approvals-page.review.progress-label", { step: approver.sequence ?? 1 })}
         >
-          <div className="mb-2 text-sm font-medium text-foreground">Reviewer Progress</div>
+          <div className="mb-2 text-sm font-medium text-foreground">
+            {t("approvals-page.review.progress")}
+          </div>
           <ul className="flex flex-col divide-y divide-border">
             {approver.reviewers.map((reviewer, index) => {
               const reviewerName =
                 reviewer.userId === user.id
-                  ? "You"
-                  : reviewer.username || reviewer.email || reviewer.userId || "Unknown reviewer";
+                  ? t("approvals-page.common.you")
+                  : reviewer.username ||
+                    reviewer.email ||
+                    reviewer.userId ||
+                    t("approvals-page.common.unknown-reviewer");
 
               return (
                 <li
@@ -648,7 +679,7 @@ export const ReviewAccessRequestModal = ({
             return (
               <span className="flex items-center gap-1.5 font-medium text-warning" key={el.id}>
                 <UserIcon className="size-3.5 shrink-0" />
-                You
+                {t("approvals-page.common.you")}
               </span>
             );
           }
@@ -674,12 +705,11 @@ export const ReviewAccessRequestModal = ({
                       <TooltipTrigger asChild>
                         <Badge variant="neutral">
                           <BanIcon />
-                          Inactive
+                          {t("approvals-page.common.inactive")}
                         </Badge>
                       </TooltipTrigger>
                       <TooltipContent>
-                        This user has been deactivated and no longer has an active organization
-                        membership.
+                        {t("approvals-page.common.inactive-membership")}
                       </TooltipContent>
                     </Tooltip>
                   </span>
@@ -702,10 +732,10 @@ export const ReviewAccessRequestModal = ({
                   <TooltipTrigger asChild>
                     <Badge variant="neutral">
                       <BanIcon />
-                      Removed
+                      {t("approvals-page.common.removed")}
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent>This user has been removed from the project.</TooltipContent>
+                  <TooltipContent>{t("approvals-page.common.removed-from-project")}</TooltipContent>
                 </Tooltip>
               </span>
             );
@@ -753,8 +783,8 @@ export const ReviewAccessRequestModal = ({
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <SheetHeader className="border-b">
-            <SheetTitle>Review Request</SheetTitle>
-            <SheetDescription>Review the request and approve or deny access.</SheetDescription>
+            <SheetTitle>{t("approvals-page.review.title")}</SheetTitle>
+            <SheetDescription>{t("approvals-page.review.description")}</SheetDescription>
           </SheetHeader>
           <div className="flex min-h-0 thin-scrollbar flex-1 flex-col gap-4 overflow-y-auto p-4">
             {shouldBlockRequestActions && (
@@ -766,7 +796,10 @@ export const ReviewAccessRequestModal = ({
                 )}
                 {hasApproved && request.bypassReason && (
                   <AlertDescription className="mt-2 break-words">
-                    <span className="font-medium text-warning">Reason:</span> {request.bypassReason}
+                    <span className="font-medium text-warning">
+                      {t("approvals-page.common.reason")}
+                    </span>{" "}
+                    {request.bypassReason}
                   </AlertDescription>
                 )}
               </Alert>
@@ -775,12 +808,9 @@ export const ReviewAccessRequestModal = ({
               <div className="flex items-start gap-2 text-sm text-accent">
                 <ProjectIcon className="mt-0.5 size-4 shrink-0 text-project" />
                 <p>
-                  {requesterDisplay ? (
-                    <span className="font-medium text-foreground">{requesterDisplay}</span>
-                  ) : (
-                    "A user"
-                  )}{" "}
-                  requested access to the following resource:
+                  {requesterDisplay
+                    ? t("approvals-page.review.requested-by", { name: requesterDisplay })
+                    : t("approvals-page.review.requested-by-user")}
                 </p>
               </div>
               <div
@@ -790,20 +820,21 @@ export const ReviewAccessRequestModal = ({
                 )}
               >
                 <Detail className={shouldCollapseDetails ? undefined : "min-w-36 flex-[1_1_0]"}>
-                  <DetailLabel>Environment</DetailLabel>
+                  <DetailLabel>{t("approvals-page.common.environment")}</DetailLabel>
                   <DetailValue className="break-words">{accessDetails.env}</DetailValue>
                 </Detail>
                 <Detail className={shouldCollapseDetails ? undefined : "min-w-36 flex-[1_1_0]"}>
-                  <DetailLabel>Secret Path</DetailLabel>
+                  <DetailLabel>{t("approvals-page.common.secret-path")}</DetailLabel>
                   <DetailValue className="break-words">{accessDetails.secretPath}</DetailValue>
                 </Detail>
                 <Detail className={shouldCollapseDetails ? undefined : "min-w-36 flex-[1_1_0]"}>
-                  <DetailLabel>Access Duration</DetailLabel>
+                  <DetailLabel>{t("approvals-page.review.access-duration")}</DetailLabel>
                   <DetailValue>
                     <div className="flex min-w-0 items-center gap-1">
                       {getAccessDurationLabel(
                         accessDetails.temporaryAccess.isTemporary,
-                        accessDetails.temporaryAccess.temporaryRange
+                        accessDetails.temporaryAccess.temporaryRange,
+                        t
                       )}
                       {request.isApprover && request.status === ApprovalStatus.PENDING && (
                         <>
@@ -821,13 +852,15 @@ export const ReviewAccessRequestModal = ({
                                 variant="ghost"
                                 size="xs"
                                 tabIndex={-1}
-                                aria-label="Edit access duration"
+                                aria-label={t("approvals-page.review.edit-duration-aria")}
                                 className="-my-1"
                               >
                                 <SquarePenIcon />
                               </IconButton>
                             </TooltipTrigger>
-                            <TooltipContent>Edit Access Duration</TooltipContent>
+                            <TooltipContent>
+                              {t("approvals-page.review.edit-duration")}
+                            </TooltipContent>
                           </Tooltip>
                         </>
                       )}
@@ -836,7 +869,7 @@ export const ReviewAccessRequestModal = ({
                 </Detail>
                 {request.note && (
                   <Detail className="w-full flex-none">
-                    <DetailLabel>Note</DetailLabel>
+                    <DetailLabel>{t("approvals-page.common.note")}</DetailLabel>
                     <DetailValue>{request.note}</DetailValue>
                   </Detail>
                 )}
@@ -844,12 +877,13 @@ export const ReviewAccessRequestModal = ({
                   request.status === ApprovalStatus.PENDING &&
                   new Date(request.expiresAt) > new Date() && (
                     <Detail className={shouldCollapseDetails ? undefined : "min-w-36 flex-[1_1_0]"}>
-                      <DetailLabel>Request Expires</DetailLabel>
+                      <DetailLabel>{t("approvals-page.review.request-expires")}</DetailLabel>
                       <DetailValue>
                         <span>
-                          In{" "}
-                          {ms(new Date(request.expiresAt).getTime() - Date.now(), {
-                            long: true
+                          {t("approvals-page.review.in-duration", {
+                            duration: ms(new Date(request.expiresAt).getTime() - Date.now(), {
+                              long: true
+                            })
                           })}
                         </span>
                       </DetailValue>
@@ -859,13 +893,15 @@ export const ReviewAccessRequestModal = ({
             </div>
 
             <section className="flex flex-col gap-3">
-              <h3 className="text-sm font-medium text-foreground">Requested Permissions</h3>
+              <h3 className="text-sm font-medium text-foreground">
+                {t("approvals-page.review.requested-permissions")}
+              </h3>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Resource</TableHead>
-                    <TableHead>Permissions</TableHead>
-                    <TableHead>Conditions</TableHead>
+                    <TableHead>{t("approvals-page.review.col-resource")}</TableHead>
+                    <TableHead>{t("approvals-page.review.col-permissions")}</TableHead>
+                    <TableHead>{t("approvals-page.common.conditions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -878,7 +914,7 @@ export const ReviewAccessRequestModal = ({
                             {group.inverted && (
                               <Badge variant="danger">
                                 <BanIcon />
-                                Deny
+                                {t("approvals-page.common.deny")}
                               </Badge>
                             )}
                           </div>
@@ -901,13 +937,17 @@ export const ReviewAccessRequestModal = ({
                                   className="flex items-center gap-1 text-xs text-accent transition-colors hover:text-foreground"
                                 >
                                   <FilterIcon className="size-3.5 shrink-0" />
-                                  {group.conditions.length}{" "}
-                                  {group.conditions.length === 1 ? "condition" : "conditions"}
+                                  {t(
+                                    group.conditions.length === 1
+                                      ? "approvals-page.common.condition-one"
+                                      : "approvals-page.common.condition-many",
+                                    { count: group.conditions.length }
+                                  )}
                                 </button>
                               </HoverCardTrigger>
                               <HoverCardContent align="end" className="z-[70] w-auto max-w-xs">
                                 <div className="mb-1.5 text-xs font-medium text-foreground">
-                                  Conditions
+                                  {t("approvals-page.common.conditions")}
                                 </div>
                                 <div className="flex flex-col gap-1">
                                   {group.conditions.map((condition, idx) => (
@@ -926,7 +966,9 @@ export const ReviewAccessRequestModal = ({
                               </HoverCardContent>
                             </HoverCard>
                           ) : (
-                            <span className="text-xs text-muted">None</span>
+                            <span className="text-xs text-muted">
+                              {t("approvals-page.common.none")}
+                            </span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -934,7 +976,7 @@ export const ReviewAccessRequestModal = ({
                   ) : (
                     <TableRow>
                       <TableCell colSpan={3} className="text-muted">
-                        No permissions specified
+                        {t("approvals-page.review.no-permissions")}
                       </TableCell>
                     </TableRow>
                   )}
@@ -943,7 +985,9 @@ export const ReviewAccessRequestModal = ({
             </section>
 
             <section className="flex flex-col gap-3">
-              <h3 className="text-sm font-medium text-foreground">Approvers</h3>
+              <h3 className="text-sm font-medium text-foreground">
+                {t("approvals-page.review.approvers")}
+              </h3>
               {approvers.length === 1 ? (
                 <ItemGroup className="gap-0 rounded-lg border border-border bg-container">
                   <Item className="flex-nowrap items-start rounded-none border-0">
@@ -953,8 +997,12 @@ export const ReviewAccessRequestModal = ({
                     <ItemActions className="shrink-0">
                       {renderReviewerProgress(approvers[0], getStatusBadge(approvers[0]))}
                       <span className="text-xs whitespace-nowrap text-muted">
-                        {approvers[0].approvals ?? 1} approval
-                        {(approvers[0].approvals ?? 1) === 1 ? "" : "s"} required
+                        {t(
+                          (approvers[0].approvals ?? 1) === 1
+                            ? "approvals-page.common.approval-required-one"
+                            : "approvals-page.common.approval-required-many",
+                          { count: approvers[0].approvals ?? 1 }
+                        )}
                       </span>
                     </ItemActions>
                   </Item>
@@ -976,7 +1024,9 @@ export const ReviewAccessRequestModal = ({
                           )}
                         >
                           <ItemMedia>
-                            <Badge variant="neutral">Step {index + 1}</Badge>
+                            <Badge variant="neutral">
+                              {t("approvals-page.common.step", { number: index + 1 })}
+                            </Badge>
                           </ItemMedia>
                           <ItemContent className="min-w-0 gap-1.5">
                             {renderApproverMembers(approver)}
@@ -984,8 +1034,12 @@ export const ReviewAccessRequestModal = ({
                           <ItemActions className="shrink-0">
                             {renderReviewerProgress(approver, badge)}
                             <span className="text-xs whitespace-nowrap text-muted">
-                              {approver.approvals ?? 1} approval
-                              {(approver.approvals ?? 1) === 1 ? "" : "s"} required
+                              {t(
+                                (approver.approvals ?? 1) === 1
+                                  ? "approvals-page.common.approval-required-one"
+                                  : "approvals-page.common.approval-required-many",
+                                { count: approver.approvals ?? 1 }
+                              )}
                             </span>
                           </ItemActions>
                         </Item>
@@ -1009,26 +1063,27 @@ export const ReviewAccessRequestModal = ({
                         variant="warning"
                       />
                       <Label htmlFor="byPassApproval" className="text-xs font-normal text-warning">
-                        Approve without waiting for requirements to be met (bypass policy
-                        protection)
+                        {t("approvals-page.review.bypass-label")}
                       </Label>
                     </div>
                     {bypassApproval && (
                       <Field className="mt-2">
                         <FieldLabel htmlFor="bypassReason">
-                          Reason for bypass
+                          {t("approvals-page.review.bypass-reason")}
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <TriangleAlertIcon className="text-warning" />
                             </TooltipTrigger>
-                            <TooltipContent>Enter a reason for bypassing the policy</TooltipContent>
+                            <TooltipContent>
+                              {t("approvals-page.review.bypass-tooltip")}
+                            </TooltipContent>
                           </Tooltip>
                         </FieldLabel>
                         <TextArea
                           id="bypassReason"
                           value={bypassReason}
                           onChange={(e) => setBypassReason(e.currentTarget.value)}
-                          placeholder="Enter reason for bypass (min 10 chars)"
+                          placeholder={t("approvals-page.review.bypass-placeholder")}
                         />
                       </Field>
                     )}
@@ -1050,7 +1105,7 @@ export const ReviewAccessRequestModal = ({
                     variant={!request.isApprover && isSoftEnforcement ? "danger" : "project"}
                   >
                     <CheckIcon />
-                    Approve Request
+                    {t("approvals-page.review.approve")}
                   </Button>
                   <Button
                     isPending={isLoading === "rejected"}
@@ -1060,7 +1115,7 @@ export const ReviewAccessRequestModal = ({
                     variant="danger"
                   >
                     <BanIcon />
-                    Reject Request
+                    {t("approvals-page.review.reject")}
                   </Button>
                 </div>
               </>
@@ -1073,7 +1128,7 @@ export const ReviewAccessRequestModal = ({
                   size="sm"
                   variant="danger"
                 >
-                  Revoke Access
+                  {t("approvals-page.review.revoke")}
                 </Button>
               </div>
             )}
@@ -1089,15 +1144,16 @@ export const ReviewAccessRequestModal = ({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Revoke access?</AlertDialogTitle>
+            <AlertDialogTitle>{t("approvals-page.review.revoke-title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will immediately remove the privilege granted by this access request. This action
-              cannot be undone.
+              {t("approvals-page.review.revoke-desc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex flex-col gap-2">
             <Label htmlFor="revoke-confirm">
-              Type <span className="font-semibold text-foreground">confirm</span> to revoke
+              {t("approvals-page.review.revoke-type-prefix")}{" "}
+              <span className="font-semibold text-foreground">confirm</span>{" "}
+              {t("approvals-page.review.revoke-type-suffix")}
             </Label>
             <Input
               id="revoke-confirm"
@@ -1107,14 +1163,16 @@ export const ReviewAccessRequestModal = ({
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setRevokeConfirmText("")}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setRevokeConfirmText("")}>
+              {t("approvals-page.common.cancel")}
+            </AlertDialogCancel>
             <Button
               variant="danger"
               isPending={isLoading === "revoked"}
               isDisabled={revokeConfirmText !== "confirm" || isLoading === "revoked"}
               onClick={handleRevoke}
             >
-              Revoke Access
+              {t("approvals-page.review.revoke")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -84,24 +84,26 @@ export const SecretApprovalsPage = () => {
       <div className="mx-auto flex h-full w-full max-w-8xl flex-col gap-8 bg-page text-foreground-inverse">
         <PageHeader
           scope={ProjectType.SecretManager}
-          title="Approval Workflows"
-          description="Create approval policies for any modifications to secrets in sensitive environments and folders."
+          title={t("approvals-page.page.title")}
+          description={t("approvals-page.page.description")}
         />
         <Tabs value={selectedTab} onValueChange={updateSelectedTab}>
           <TabsList variant="project">
             <TabsTrigger value={TabSection.SecretApprovalRequests}>
-              Change Requests
+              {t("approvals-page.page.tab-change-requests")}
               {Boolean(secretApprovalReqCount?.open) && (
                 <Badge variant="project">{secretApprovalReqCount?.open}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value={TabSection.ResourceApprovalRequests}>
-              Access Requests
+              {t("approvals-page.page.tab-access-requests")}
               {Boolean(accessApprovalRequestCount?.pendingCount) && (
                 <Badge variant="project">{accessApprovalRequestCount?.pendingCount}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value={TabSection.Policies}>Policies</TabsTrigger>
+            <TabsTrigger value={TabSection.Policies}>
+              {t("approvals-page.page.tab-policies")}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value={TabSection.SecretApprovalRequests}>
             <SecretApprovalRequest

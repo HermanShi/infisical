@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
@@ -36,29 +38,33 @@ type ContentProps = {
   projectSlug: string;
 };
 
-const EditSchema = z.object({
-  temporaryRange: z
-    .string()
-    .nonempty("Required")
-    .transform((val, ctx) => {
-      const parsedMs = ms(val);
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-      if (typeof parsedMs !== "number" || parsedMs <= 0) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message:
-            "Invalid time period format or value. Must be a positive duration (e.g., '1h', '30m', '2d')."
-        });
-        return z.NEVER;
-      }
-      return val;
-    }),
-  editNote: z.string().nonempty("Required")
-});
+const buildEditSchema = (t: TTranslate) =>
+  z.object({
+    temporaryRange: z
+      .string()
+      .nonempty(t("approvals-page.edit.required"))
+      .transform((val, ctx) => {
+        const parsedMs = ms(val);
 
-type FormData = z.infer<typeof EditSchema>;
+        if (typeof parsedMs !== "number" || parsedMs <= 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("approvals-page.edit.duration-invalid")
+          });
+          return z.NEVER;
+        }
+        return val;
+      }),
+    editNote: z.string().nonempty(t("approvals-page.edit.required"))
+  });
+
+type FormData = z.infer<ReturnType<typeof buildEditSchema>>;
 
 const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
+  const { t } = useTranslation();
+  const editSchema = useMemo(() => buildEditSchema(t), [t]);
   const update = useUpdateAccessRequest();
   const queryClient = useQueryClient();
   const {
@@ -66,7 +72,7 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
     control,
     formState: { isSubmitting }
   } = useForm({
-    resolver: zodResolver(EditSchema),
+    resolver: zodResolver(editSchema),
     defaultValues: {
       temporaryRange: accessRequest.temporaryRange ?? "1h",
       editNote: ""
@@ -85,7 +91,7 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
 
     createNotification({
       type: "success",
-      text: "Access request updated successfully."
+      text: t("approvals-page.edit.updated")
     });
     onComplete(request);
   };
@@ -94,10 +100,8 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <Alert variant="warning">
         <TriangleAlertIcon />
-        <AlertTitle>Updating restarts the review process</AlertTitle>
-        <AlertDescription>
-          All approvers will be required to re-approve this access request.
-        </AlertDescription>
+        <AlertTitle>{t("approvals-page.edit.restart-title")}</AlertTitle>
+        <AlertDescription>{t("approvals-page.edit.restart-desc")}</AlertDescription>
       </Alert>
       <Controller
         control={control}
@@ -106,13 +110,16 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
         render={({ field, fieldState: { error } }) => (
           <Field>
             <FieldLabel htmlFor="temporaryRange">
-              <TtlFormLabel label="Access Duration" />
+              <TtlFormLabel label={t("approvals-page.edit.access-duration")} />
             </FieldLabel>
             <Input id="temporaryRange" {...field} isError={Boolean(error?.message)} />
             {!error && (
               <FieldDescription>
-                Must be less than current access duration:{" "}
-                {accessRequest.isTemporary ? accessRequest.temporaryRange : "Permanent"}
+                {t("approvals-page.edit.less-than", {
+                  duration: accessRequest.isTemporary
+                    ? accessRequest.temporaryRange
+                    : t("approvals-page.common.permanent")
+                })}
               </FieldDescription>
             )}
             <FieldError errors={[error]} />
@@ -124,14 +131,14 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
         name="editNote"
         render={({ field, fieldState: { error } }) => (
           <Field>
-            <FieldLabel htmlFor="editNote">Reason for Editing</FieldLabel>
+            <FieldLabel htmlFor="editNote">{t("approvals-page.edit.reason")}</FieldLabel>
             <TextArea
               id="editNote"
               className="resize-none!"
               rows={4}
               {...field}
               isError={Boolean(error?.message)}
-              placeholder="Provide a reason for updating this request..."
+              placeholder={t("approvals-page.edit.reason-placeholder")}
             />
             <FieldError errors={[error]} />
           </Field>
@@ -139,10 +146,10 @@ const Content = ({ accessRequest, onComplete, projectSlug }: ContentProps) => {
       />
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline">Cancel</Button>
+          <Button variant="outline">{t("approvals-page.common.cancel")}</Button>
         </DialogClose>
         <Button type="submit" variant="project" isPending={isSubmitting} isDisabled={isSubmitting}>
-          Update Request
+          {t("approvals-page.edit.update-request")}
         </Button>
       </DialogFooter>
     </form>
@@ -164,14 +171,15 @@ export const EditAccessRequestModal = ({
   onComplete,
   projectSlug
 }: Props) => {
+  const { t } = useTranslation();
   if (!accessRequest) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Access Request</DialogTitle>
-          <DialogDescription>Modify this access request for re-approval.</DialogDescription>
+          <DialogTitle>{t("approvals-page.edit.title")}</DialogTitle>
+          <DialogDescription>{t("approvals-page.edit.description")}</DialogDescription>
         </DialogHeader>
         <Content
           projectSlug={projectSlug}

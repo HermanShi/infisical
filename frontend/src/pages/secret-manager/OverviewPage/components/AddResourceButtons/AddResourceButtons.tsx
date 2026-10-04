@@ -141,7 +141,11 @@ export function AddResourceButtons({
       <DropdownMenuTrigger asChild>
         {variant === "object-type" ? (
           <IconButton
-            aria-label={isDisabled ? t("dashboard.add-menu.draft-in-progress") : t("dashboard.add-menu.add-another")}
+            aria-label={
+              isDisabled
+                ? t("secret-actions.add-menu.draft-in-progress")
+                : t("secret-actions.add-menu.add-another")
+            }
             className="mx-auto border-0 [&>svg]:!size-4"
             isDisabled={isDisabled}
             size="2xs"
@@ -152,71 +156,86 @@ export function AddResourceButtons({
         ) : (
           <Button variant="project">
             <ChevronDown />
-            {t("dashboard.add-menu.add-new")}
+            {t("secret-actions.add-menu.add-new")}
           </Button>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={variant === "object-type" ? "start" : "end"}>
-        <DropdownMenuLabel>{t("dashboard.add-menu.basic")}</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("secret-actions.add-menu.basic")}</DropdownMenuLabel>
         {variant === "toolbar" && (
-          <MenuItemTooltip isDisabled={!canCreateSecrets} content={t("dashboard.add-menu.access-restricted")}>
+          <MenuItemTooltip
+            isDisabled={!canCreateSecrets}
+            content={t("secret-actions.add-menu.access-restricted")}
+          >
             <DropdownMenuItem
               onClick={selectAction("secret", onAddSecret)}
               isDisabled={!canCreateSecrets}
             >
               <KeyIcon className="text-secret" />
-              {t("dashboard.add-menu.add-secret")}
+              {t("secret-actions.add-menu.add-secret")}
             </DropdownMenuItem>
           </MenuItemTooltip>
         )}
-        <MenuItemTooltip isDisabled={!canCreateSecrets} content={t("dashboard.add-menu.access-restricted")}>
+        <MenuItemTooltip
+          isDisabled={!canCreateSecrets}
+          content={t("secret-actions.add-menu.access-restricted")}
+        >
           <DropdownMenuItem
             onClick={selectAction("upload-secrets", onImportSecrets)}
             isDisabled={!canCreateSecrets}
           >
             <UploadIcon className="text-accent" />
-            {t("dashboard.add-menu.upload-secrets")}
+            {t("secret-actions.import.upload-secrets")}
           </DropdownMenuItem>
         </MenuItemTooltip>
-        <MenuItemTooltip isDisabled={!canCreateFolders} content={t("dashboard.add-menu.access-restricted")}>
+        <MenuItemTooltip
+          isDisabled={!canCreateFolders}
+          content={t("secret-actions.add-menu.access-restricted")}
+        >
           <DropdownMenuItem
             onClick={selectAction("folder", onAddFolder)}
             isDisabled={!canCreateFolders}
           >
             <FolderIcon className="text-folder" />
-            {t("dashboard.add-menu.add-folder")}
+            {t("secret-actions.add-menu.add-folder")}
           </DropdownMenuItem>
         </MenuItemTooltip>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("dashboard.add-menu.advanced")}</DropdownMenuLabel>
-        <MenuItemTooltip isDisabled={!isDyanmicSecretAvailable} content={t("dashboard.add-menu.access-restricted")}>
+        <DropdownMenuLabel>{t("secret-actions.add-menu.advanced")}</DropdownMenuLabel>
+        <MenuItemTooltip
+          isDisabled={!isDyanmicSecretAvailable}
+          content={t("secret-actions.add-menu.access-restricted")}
+        >
           <DropdownMenuItem
             onClick={selectAction("dynamic-secret", onAddDyanamicSecret)}
             isDisabled={!isDyanmicSecretAvailable}
           >
             <FingerprintIcon className="text-dynamic-secret" />
-            Add Dynamic Secret
+            {t("secret-actions.add-menu.dynamic-secret")}
           </DropdownMenuItem>
         </MenuItemTooltip>
-        <MenuItemTooltip isDisabled={!isSecretRotationAvailable} content={t("dashboard.add-menu.access-restricted")}>
+        <MenuItemTooltip
+          isDisabled={!isSecretRotationAvailable}
+          content={t("secret-actions.add-menu.access-restricted")}
+        >
           <DropdownMenuItem
             onClick={selectAction("secret-rotation", onAddSecretRotation)}
             isDisabled={!isSecretRotationAvailable}
           >
             <RefreshCwIcon className="text-secret-rotation" />
-            Add Secret Rotation
+            {t("secret-actions.add-menu.secret-rotation")}
           </DropdownMenuItem>
         </MenuItemTooltip>
         <MenuItemTooltip
           isDisabled={!isHoneyTokenAvailable || !canCreateHoneyTokens}
-          content={t("dashboard.add-menu.access-restricted")}
+          content={t("secret-actions.add-menu.access-restricted")}
         >
           <DropdownMenuItem
             onClick={selectAction("honey-token", onAddHoneyToken)}
             isDisabled={!isHoneyTokenAvailable || !canCreateHoneyTokens}
           >
             <HexagonIcon className="text-warning" />
-            Add Honey Token
+            {t("secret-actions.add-menu.honey-token")}
           </DropdownMenuItem>
         </MenuItemTooltip>
         <ProjectPermissionCan
@@ -228,8 +247,8 @@ export function AddResourceButtons({
               isDisabled={!isSingleEnvSelected || !isAllowed}
               content={
                 !isAllowed
-                  ? "Access Restricted"
-                  : "Select a single environment to add a proxied service"
+                  ? t("secret-actions.add-menu.access-restricted")
+                  : t("secret-actions.add-menu.select-proxied")
               }
             >
               <DropdownMenuItem
@@ -237,7 +256,7 @@ export function AddResourceButtons({
                 isDisabled={!isSingleEnvSelected || !isAllowed}
               >
                 <ChevronsLeftRightEllipsisIcon className="text-proxied-service" />
-                Add Proxied Service
+                {t("secret-actions.add-menu.proxied-service")}
               </DropdownMenuItem>
             </MenuItemTooltip>
           )}
@@ -245,15 +264,15 @@ export function AddResourceButtons({
         <DropdownMenuSub onOpenChange={(isOpen) => isOpen && onMenuOpen(variant, "more")}>
           <DropdownMenuSubTrigger>
             <ListPlusIcon />
-            {t("dashboard.add-menu.add-more")}
+            {t("secret-actions.create.add-more")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <MenuItemTooltip
               isDisabled={!isSecretImportAvailable || !isSingleEnvSelected}
               content={
                 !isSecretImportAvailable
-                  ? "Access Restricted"
-                  : "Select a single environment to add a secret import"
+                  ? t("secret-actions.add-menu.access-restricted")
+                  : t("secret-actions.add-menu.select-import")
               }
             >
               <DropdownMenuItem
@@ -261,15 +280,15 @@ export function AddResourceButtons({
                 isDisabled={!isSecretImportAvailable || !isSingleEnvSelected}
               >
                 <ImportIcon className="text-import" />
-                Add Secret Import
+                {t("secret-actions.add-menu.secret-import")}
               </DropdownMenuItem>
             </MenuItemTooltip>
             <MenuItemTooltip
               isDisabled={isCopySecretsDisabled || !canCopySecrets}
               content={
                 !canCopySecrets
-                  ? t("dashboard.add-menu.access-restricted")
-                  : (copySecretsDisabledReason ?? t("dashboard.add-menu.copy-unavailable"))
+                  ? t("secret-actions.add-menu.access-restricted")
+                  : (copySecretsDisabledReason ?? t("secret-actions.add-menu.copy-unavailable"))
               }
             >
               <DropdownMenuItem
@@ -277,15 +296,15 @@ export function AddResourceButtons({
                 isDisabled={isCopySecretsDisabled || !canCopySecrets}
               >
                 <ClipboardPasteIcon className="text-accent" />
-                {t("dashboard.add-menu.copy-secrets")}
+                {t("secret-actions.copy.title")}
               </DropdownMenuItem>
             </MenuItemTooltip>
             <MenuItemTooltip
               isDisabled={!canCreateSecretSyncs || !isSingleEnvSelected}
               content={
                 !canCreateSecretSyncs
-                  ? "Access Restricted"
-                  : "Select a single environment to add a secret sync"
+                  ? t("secret-actions.add-menu.access-restricted")
+                  : t("secret-actions.add-menu.select-sync")
               }
             >
               <DropdownMenuItem
@@ -293,7 +312,7 @@ export function AddResourceButtons({
                 isDisabled={!canCreateSecretSyncs || !isSingleEnvSelected}
               >
                 <RefreshCwIcon className="text-accent" />
-                Add Secret Sync
+                {t("secret-actions.add-menu.secret-sync")}
               </DropdownMenuItem>
             </MenuItemTooltip>
             {(hasVaultConnection || hasDopplerConnection) && <DropdownMenuSeparator />}
@@ -302,8 +321,8 @@ export function AddResourceButtons({
                 isDisabled={!canCreateSecrets || !isSingleEnvSelected}
                 content={
                   isSingleEnvSelected
-                    ? "Access Restricted"
-                    : "Select a single environment to import from Vault"
+                    ? t("secret-actions.add-menu.access-restricted")
+                    : t("secret-actions.add-menu.select-vault")
                 }
               >
                 <DropdownMenuItem
@@ -317,7 +336,7 @@ export function AddResourceButtons({
                       className="mt-0.5 h-4 w-4"
                     />
                   </div>
-                  Add from HashiCorp Vault
+                  {t("secret-actions.add-menu.from-vault")}
                 </DropdownMenuItem>
               </MenuItemTooltip>
             )}
@@ -326,8 +345,8 @@ export function AddResourceButtons({
                 isDisabled={!canCreateSecrets || !isSingleEnvSelected}
                 content={
                   isSingleEnvSelected
-                    ? "Access Restricted"
-                    : "Select a single environment to import from Doppler"
+                    ? t("secret-actions.add-menu.access-restricted")
+                    : t("secret-actions.add-menu.select-doppler")
                 }
               >
                 <DropdownMenuItem
@@ -341,7 +360,7 @@ export function AddResourceButtons({
                       className="mt-0.5 h-4 w-4"
                     />
                   </div>
-                  Add from Doppler
+                  {t("secret-actions.add-menu.from-doppler")}
                 </DropdownMenuItem>
               </MenuItemTooltip>
             )}

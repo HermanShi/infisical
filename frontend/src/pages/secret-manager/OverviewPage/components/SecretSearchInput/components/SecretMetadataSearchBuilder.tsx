@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BracesIcon, InfoIcon, PlusIcon, XIcon, ZapIcon } from "lucide-react";
 
 import {
@@ -54,16 +55,17 @@ export const SecretMetadataSearchBuilder = ({
   onClear,
   onClose
 }: Props) => {
+  const { t } = useTranslation();
   return (
     <div className="mb-5 rounded-lg border border-border bg-popover">
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <BracesIcon className="size-4 text-muted" />
-        <span className="font-medium">Filter by metadata</span>
+        <span className="font-medium">{t("secret-actions.search.filter-metadata")}</span>
         <IconButton
           variant="ghost"
           size="xs"
           className="ml-auto"
-          aria-label="Close metadata filter"
+          aria-label={t("secret-actions.search.close-metadata")}
           onClick={onClose}
         >
           <XIcon />
@@ -72,7 +74,7 @@ export const SecretMetadataSearchBuilder = ({
 
       <div className="p-4">
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <span>Match</span>
+          <span>{t("secret-actions.search.match")}</span>
           <div className="inline-flex rounded-md border border-border p-0.5">
             {(["all", "any"] as const).map((option) => (
               <button
@@ -90,7 +92,7 @@ export const SecretMetadataSearchBuilder = ({
               </button>
             ))}
           </div>
-          <span>of the conditions below</span>
+          <span>{t("secret-actions.search.of-conditions")}</span>
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="cursor-default text-muted">
@@ -98,9 +100,7 @@ export const SecretMetadataSearchBuilder = ({
               </span>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              <span className="font-semibold text-project">ALL</span> returns secrets matching every
-              condition (AND). <span className="font-semibold text-project">ANY</span> returns
-              secrets matching at least one condition (OR).
+              {t("secret-actions.search.match-help")}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -114,18 +114,18 @@ export const SecretMetadataSearchBuilder = ({
                 </InputGroupAddon>
                 <InputGroupInput
                   className="font-mono"
-                  placeholder="Key"
+                  placeholder={t("secret-actions.search.key")}
                   value={condition.key}
                   onChange={(e) => onUpdateCondition(condition.id, { key: e.target.value })}
                 />
               </InputGroup>
               <span className="flex h-9 flex-none items-center rounded-md border border-border px-3 font-mono text-sm text-muted">
-                is
+                {t("secret-actions.search.is")}
               </span>
               <InputGroup className="flex-1">
                 <InputGroupInput
                   className="font-mono"
-                  placeholder="Value"
+                  placeholder={t("secret-actions.search.value")}
                   value={condition.value}
                   onChange={(e) => onUpdateCondition(condition.id, { value: e.target.value })}
                 />
@@ -134,7 +134,7 @@ export const SecretMetadataSearchBuilder = ({
                 variant="ghost"
                 size="sm"
                 className="flex-none text-muted hover:text-danger"
-                aria-label="Remove condition"
+                aria-label={t("secret-actions.search.remove-condition")}
                 onClick={() => onRemoveCondition(condition.id)}
               >
                 <XIcon />
@@ -145,7 +145,7 @@ export const SecretMetadataSearchBuilder = ({
 
         <Button variant="outline" size="sm" onClick={onAddCondition}>
           <PlusIcon />
-          Add condition
+          {t("secret-actions.search.add-condition")}
         </Button>
       </div>
 
@@ -157,15 +157,19 @@ export const SecretMetadataSearchBuilder = ({
               <span className="font-semibold text-foreground">
                 {isPending ? "…" : matchingCount}
               </span>{" "}
-              matching {matchingCount === 1 && !isPending ? "secret" : "secrets"}
+              {t(
+                matchingCount === 1 && !isPending
+                  ? "secret-actions.search.matching-one"
+                  : "secret-actions.search.matching-other"
+              )}
             </span>
           ) : (
-            <span>Add a condition to search</span>
+            <span>{t("secret-actions.search.add-condition-prompt")}</span>
           )}
         </span>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={onClear}>
-            Clear
+            {t("secret-actions.search.clear-conditions")}
           </Button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { Link } from "@tanstack/react-router";
 import {
@@ -118,37 +119,30 @@ type AccessRow = {
   inheritedActions?: Set<string>;
 };
 
-const PERMISSION_COLUMNS = [
-  {
-    action: ProjectPermissionSecretActions.DescribeAndReadValue,
-    label: "Read",
-    isLegacy: true
-  },
-  { action: ProjectPermissionSecretActions.DescribeSecret, label: "Describe", isLegacy: false },
-  { action: ProjectPermissionSecretActions.ReadValue, label: "Read Value", isLegacy: false },
-  { action: ProjectPermissionSecretActions.Create, label: "Create", isLegacy: false },
-  { action: ProjectPermissionSecretActions.Edit, label: "Edit", isLegacy: false },
-  { action: ProjectPermissionSecretActions.Delete, label: "Delete", isLegacy: false }
+const PERMISSION_COLUMN_DEFS = [
+  { action: ProjectPermissionSecretActions.DescribeAndReadValue, labelKey: "read", isLegacy: true },
+  { action: ProjectPermissionSecretActions.DescribeSecret, labelKey: "describe", isLegacy: false },
+  { action: ProjectPermissionSecretActions.ReadValue, labelKey: "read-value", isLegacy: false },
+  { action: ProjectPermissionSecretActions.Create, labelKey: "create", isLegacy: false },
+  { action: ProjectPermissionSecretActions.Edit, labelKey: "edit", isLegacy: false },
+  { action: ProjectPermissionSecretActions.Delete, labelKey: "delete", isLegacy: false }
 ] as const;
 
-const TYPE_CONFIG: Record<AccessRowType, { icon: typeof UserIcon; label: string }> = {
-  user: { icon: UserIcon, label: "User" },
-  identity: { icon: HardDriveIcon, label: "Machine Identity" },
-  group: { icon: UsersIcon, label: "Group" }
+const TYPE_CONFIG: Record<AccessRowType, { icon: typeof UserIcon; labelKey: string }> = {
+  user: { icon: UserIcon, labelKey: "user" },
+  identity: { icon: HardDriveIcon, labelKey: "machine-identity" },
+  group: { icon: UsersIcon, labelKey: "group" }
 };
 
 const ALL_TYPE_FILTERS: AccessRowType[] = ["user", "identity", "group"];
 
-const SECRET_ACTION_OPTIONS = [
-  { action: ProjectPermissionSecretActions.DescribeSecret, label: "Describe" },
-  { action: ProjectPermissionSecretActions.ReadValue, label: "Read Value" },
-  { action: ProjectPermissionSecretActions.Create, label: "Create" },
-  { action: ProjectPermissionSecretActions.Edit, label: "Edit" },
-  { action: ProjectPermissionSecretActions.Delete, label: "Delete" }
-].map((opt) => ({
-  value: opt.action,
-  label: opt.label
-}));
+const SECRET_ACTION_DEFS = [
+  { action: ProjectPermissionSecretActions.DescribeSecret, labelKey: "describe" },
+  { action: ProjectPermissionSecretActions.ReadValue, labelKey: "read-value" },
+  { action: ProjectPermissionSecretActions.Create, labelKey: "create" },
+  { action: ProjectPermissionSecretActions.Edit, labelKey: "edit" },
+  { action: ProjectPermissionSecretActions.Delete, labelKey: "delete" }
+] as const;
 
 function AddMemberPopover({
   secretKey,
@@ -159,6 +153,7 @@ function AddMemberPopover({
   environment: string;
   secretPath: string;
 }) {
+  const { t } = useTranslation();
   const { currentOrg, isSubOrganization } = useOrganization();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
@@ -168,9 +163,9 @@ function AddMemberPopover({
   const [selectedParentOrgUsers, setSelectedParentOrgUsers] = useState<Set<string>>(
     () => new Set()
   );
-  const [selectedActions, setSelectedActions] = useState<{ value: string; label: string }[]>([
-    { value: ProjectPermissionSecretActions.DescribeSecret, label: "Describe" },
-    { value: ProjectPermissionSecretActions.ReadValue, label: "Read Value" }
+  const [selectedActions, setSelectedActions] = useState<{ value: string; label: string }[]>(() => [
+    { value: ProjectPermissionSecretActions.DescribeSecret, label: t("secret-row.describe") },
+    { value: ProjectPermissionSecretActions.ReadValue, label: t("secret-row.read-value") }
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -290,7 +285,12 @@ function AddMemberPopover({
       );
 
       createNotification({
-        text: `Added ${selectedUsers.size} user${selectedUsers.size > 1 ? "s" : ""} with access to this secret`,
+        text: t(
+          selectedUsers.size > 1 ? "secret-row.added-users-plural" : "secret-row.added-users",
+          {
+            count: selectedUsers.size
+          }
+        ),
         type: "success"
       });
       setSelectedUsers(new Set());
@@ -305,13 +305,11 @@ function AddMemberPopover({
     return (
       <Tooltip>
         <TooltipTrigger>
-          <Button variant="project" isDisabled aria-label="Add user to project">
-            <UserPlusIcon /> Grant Organization User Access
+          <Button variant="project" isDisabled aria-label={t("secret-row.add-user-to-project")}>
+            <UserPlusIcon /> {t("secret-row.grant-org-user-access")}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>
-          You do not have permission to add members to this project and manage their permissions
-        </TooltipContent>
+        <TooltipContent>{t("secret-row.cannot-add-members")}</TooltipContent>
       </Tooltip>
     );
   }
@@ -319,18 +317,21 @@ function AddMemberPopover({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="project" aria-label="Add user to project">
-          <UserPlusIcon /> Grant Organization User Access
+        <Button variant="project" aria-label={t("secret-row.add-user-to-project")}>
+          <UserPlusIcon /> {t("secret-row.grant-org-user-access")}
         </Button>
       </PopoverTrigger>
       <PopoverContent onWheel={(e) => e.stopPropagation()} align="end" className="w-lg p-0">
         <Command>
-          <CommandInput aria-label="Search users" placeholder="Search users..." />
+          <CommandInput
+            aria-label={t("secret-row.search-users")}
+            placeholder={t("secret-row.search-users-placeholder")}
+          />
           <CommandList>
-            <CommandEmpty>No users available to add.</CommandEmpty>
+            <CommandEmpty>{t("secret-row.no-users-to-add")}</CommandEmpty>
             {availableOrgUsers.length > 0 && (
               <CommandGroup
-                heading={isSubOrganization ? "Sub-Organization Users" : "Organization Users"}
+                heading={t(isSubOrganization ? "secret-row.sub-org-users" : "secret-row.org-users")}
               >
                 {availableOrgUsers.map((user) => (
                   <CommandItem
@@ -349,7 +350,7 @@ function AddMemberPopover({
               </CommandGroup>
             )}
             {canAddParentOrgUsers && availableParentUsers.length > 0 && (
-              <CommandGroup heading="Organization Users">
+              <CommandGroup heading={t("secret-row.org-users")}>
                 {availableParentUsers.map((user) => (
                   <CommandItem
                     key={`parent-${user.username}`}
@@ -369,23 +370,29 @@ function AddMemberPopover({
           </CommandList>
         </Command>
         <div className="border-t border-border px-3 py-2">
-          <span className="mb-1 block text-xs text-muted">Grant access:</span>
+          <span className="mb-1 block text-xs text-muted">{t("secret-row.grant-access")}</span>
           <FilterableSelect
             isMulti
             value={selectedActions}
             onChange={(opts) =>
               setSelectedActions([...(opts as { value: string; label: string }[])])
             }
-            options={SECRET_ACTION_OPTIONS}
-            placeholder="Select permissions..."
+            options={SECRET_ACTION_DEFS.map((opt) => ({
+              value: opt.action,
+              label: t(`secret-row.${opt.labelKey}`)
+            }))}
+            placeholder={t("secret-row.select-permissions")}
           />
         </div>
         <div className="border-t border-border px-3 py-2">
           {selectedParentOrgUsers.size > 0 && (
             <p className="mb-1 text-xs text-muted">
-              {selectedParentOrgUsers.size} user
-              {selectedParentOrgUsers.size !== 1 ? "s" : ""} will be added to this sub-organization
-              first.
+              {t(
+                selectedParentOrgUsers.size !== 1
+                  ? "secret-row.users-added-to-sub-org-plural"
+                  : "secret-row.users-added-to-sub-org",
+                { count: selectedParentOrgUsers.size }
+              )}
             </p>
           )}
           <Button
@@ -397,8 +404,14 @@ function AddMemberPopover({
             onClick={handleSubmit}
           >
             <UserPlusIcon />
-            Grant {selectedUsers.size > 0 ? selectedUsers.size : ""} User
-            {selectedUsers.size !== 1 ? "s" : ""} Access
+            {selectedUsers.size > 0
+              ? t(
+                  selectedUsers.size !== 1
+                    ? "secret-row.grant-users-access-plural"
+                    : "secret-row.grant-users-access",
+                  { count: selectedUsers.size }
+                )
+              : t("secret-row.grant-user-access-empty")}
           </Button>
         </div>
       </PopoverContent>
@@ -407,6 +420,7 @@ function AddMemberPopover({
 }
 
 export function SecretAccessInsights({ secretKey, environment, secretPath }: Props) {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
@@ -580,9 +594,14 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
     [flatRows, searchFilter, typeFilters]
   );
 
+  const permissionColumns = PERMISSION_COLUMN_DEFS.map((col) => ({
+    ...col,
+    label: t(`secret-row.${col.labelKey}`)
+  }));
+
   const visibleColumns = useMemo(
-    () => PERMISSION_COLUMNS.filter((col) => !col.isLegacy || hasLegacyRead),
-    [hasLegacyRead]
+    () => permissionColumns.filter((col) => !col.isLegacy || hasLegacyRead),
+    [hasLegacyRead, permissionColumns]
   );
 
   const isFilterActive = typeFilters.size > 0;
@@ -598,14 +617,13 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
               checked={showAllEntities}
               onCheckedChange={setShowAllEntities}
             />
-            Show all members
+            {t("secret-row.show-all-members")}
             <Tooltip>
               <TooltipTrigger asChild>
                 <InfoIcon className="size-3.5 text-muted" />
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-60">
-                When enabled, all project members are shown including those without any access to
-                this secret.
+                {t("secret-row.show-all-members-tooltip")}
               </TooltipContent>
             </Tooltip>
           </Label>
@@ -616,21 +634,22 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
             <InputGroupInput
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Search by name..."
+              placeholder={t("secret-row.search-by-name")}
             />
           </InputGroup>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton
                 variant={isFilterActive ? "project" : "outline"}
-                aria-label="Filter by type"
+                aria-label={t("secret-row.filter-by-type")}
               >
                 <FilterIcon />
               </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {ALL_TYPE_FILTERS.map((type) => {
-                const { icon: TypeIcon, label } = TYPE_CONFIG[type];
+                const { icon: TypeIcon, labelKey } = TYPE_CONFIG[type];
+                const label = t(`secret-row.${labelKey}`);
                 return (
                   <DropdownMenuCheckboxItem
                     key={type}
@@ -656,13 +675,15 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Name</TableHead>
-                {PERMISSION_COLUMNS.filter((col) => !col.isLegacy).map((col) => (
-                  <TableHead key={col.action} className="w-[100px] text-center">
-                    {col.label}
-                  </TableHead>
-                ))}
+                <TableHead>{t("secret-row.type")}</TableHead>
+                <TableHead>{t("secret-row.name")}</TableHead>
+                {permissionColumns
+                  .filter((col) => !col.isLegacy)
+                  .map((col) => (
+                    <TableHead key={col.action} className="w-[100px] text-center">
+                      {col.label}
+                    </TableHead>
+                  ))}
                 <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
@@ -675,11 +696,13 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
                   <TableCell>
                     <Skeleton className="h-4 w-24 rounded" />
                   </TableCell>
-                  {PERMISSION_COLUMNS.filter((col) => !col.isLegacy).map((col) => (
-                    <TableCell key={col.action} className="w-[100px] text-center">
-                      <Skeleton className="mx-auto h-4 w-4 rounded" />
-                    </TableCell>
-                  ))}
+                  {permissionColumns
+                    .filter((col) => !col.isLegacy)
+                    .map((col) => (
+                      <TableCell key={col.action} className="w-[100px] text-center">
+                        <Skeleton className="mx-auto h-4 w-4 rounded" />
+                      </TableCell>
+                    ))}
                   <TableCell>
                     <Skeleton className="h-4 w-6 rounded" />
                   </TableCell>
@@ -690,10 +713,8 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
         ) : filteredRows.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyTitle>No Results Found</EmptyTitle>
-              <EmptyDescription>
-                No users, groups, or identities match your search.
-              </EmptyDescription>
+              <EmptyTitle>{t("secret-row.no-results")}</EmptyTitle>
+              <EmptyDescription>{t("secret-row.no-results-description")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -701,10 +722,10 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
             <TableHeader className="sticky -top-px z-20 bg-container [&_tr]:border-b-0">
               <TableRow>
                 <TableHead className="w-48 border-b-0 shadow-[inset_0_-1px_0_var(--color-border)]">
-                  Type
+                  {t("secret-row.type")}
                 </TableHead>
                 <TableHead className="border-b-0 shadow-[inset_0_-1px_0_var(--color-border)]">
-                  Name
+                  {t("secret-row.name")}
                 </TableHead>
                 {visibleColumns.map((col) => (
                   <TableHead
@@ -719,10 +740,7 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
                             <TriangleAlertIcon className="size-3.5 text-warning" />
                           </span>
                         </TooltipTrigger>
-                        <TooltipContent>
-                          This is a legacy permission. Migrate to Describe and Read Value for
-                          finer-grained access control.
-                        </TooltipContent>
+                        <TooltipContent>{t("secret-row.legacy-permission")}</TooltipContent>
                       </Tooltip>
                     ) : (
                       col.label
@@ -734,7 +752,8 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
             </TableHeader>
             <TableBody>
               {filteredRows.map((row) => {
-                const { icon: TypeIcon, label: typeLabel } = TYPE_CONFIG[row.type];
+                const { icon: TypeIcon, labelKey } = TYPE_CONFIG[row.type];
+                const typeLabel = t(`secret-row.${labelKey}`);
                 return (
                   <TableRow key={`${row.type}-${row.entry.id}`}>
                     <TableCell>
@@ -755,10 +774,13 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
                               </span>
                             </TooltipTrigger>
                             <TooltipContent side="bottom">
-                              Access through{" "}
                               {row.inheritedFromGroups.length === 1
-                                ? `group: ${row.inheritedFromGroups[0]}`
-                                : `groups: ${row.inheritedFromGroups.join(", ")}`}
+                                ? t("secret-row.access-through-group", {
+                                    name: row.inheritedFromGroups[0]
+                                  })
+                                : t("secret-row.access-through-groups", {
+                                    names: row.inheritedFromGroups.join(", ")
+                                  })}
                             </TooltipContent>
                           </Tooltip>
                         )}
@@ -777,7 +799,9 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
                               <TooltipTrigger asChild>
                                 <UsersIcon className="mx-auto size-4 text-success" />
                               </TooltipTrigger>
-                              <TooltipContent>Inherited from group</TooltipContent>
+                              <TooltipContent>
+                                {t("secret-row.inherited-from-group")}
+                              </TooltipContent>
                             </Tooltip>
                           ) : (
                             <BanIcon className="mx-auto size-4 text-muted" />
@@ -801,20 +825,22 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
                                   onClick={() => row.onEdit?.()}
                                 >
                                   <PlusIcon />
-                                  Add Additional Privilege
+                                  {t("secret-row.add-additional-privilege")}
                                 </DropdownMenuItem>
                               </TooltipTrigger>
                               <TooltipContent side="left">
                                 {row.isSelf
-                                  ? "You cannot modify your own privileges"
-                                  : "You do not have permission to perform this action"}
+                                  ? t("secret-row.cannot-modify-own")
+                                  : t("secret-row.no-permission-action")}
                               </TooltipContent>
                             </Tooltip>
                           )}
                           <DropdownMenuItem asChild>
                             <Link to={row.linkTo as "."} params={row.linkParams} target="_blank">
                               <ExternalLinkIcon />
-                              {row.isSelf ? "View" : "Manage"} Access
+                              {row.isSelf
+                                ? t("secret-row.view-access")
+                                : t("secret-row.manage-access")}
                             </Link>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -836,9 +862,14 @@ export function SecretAccessInsights({ secretKey, environment, secretPath }: Pro
       >
         <SheetContent ref={sheetContainerRef} className="flex h-full flex-col gap-y-0 sm:max-w-6xl">
           <SheetHeader className="border-b">
-            <SheetTitle>Add Additional Privilege for {editingPrivilege?.name}</SheetTitle>
+            <SheetTitle>
+              {t("secret-row.add-privilege-for", { name: editingPrivilege?.name })}
+            </SheetTitle>
             <SheetDescription>
-              Grant {editingPrivilege?.name} access to the secret {secretKey}
+              {t("secret-row.grant-secret-access", {
+                name: editingPrivilege?.name,
+                secret: secretKey
+              })}
             </SheetDescription>
           </SheetHeader>
           {editingPrivilege?.type === "user" && (

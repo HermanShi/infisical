@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
 
@@ -13,6 +14,7 @@ import { secretInsightsKeys, useGetSecretBlindIndexStatus } from "@app/hooks/api
  * be saved until the project has one. Offers the same backfill the Insights page runs.
  */
 export const BlindIndexAlert = () => {
+  const { t } = useTranslation();
   const { currentProject, projectId } = useProject();
   const queryClient = useQueryClient();
   const [wasTriggered, setWasTriggered] = useState(false);
@@ -65,9 +67,7 @@ export const BlindIndexAlert = () => {
     return (
       <Alert variant="info" className="mt-3">
         <Loader2Icon className="animate-spin" />
-        <AlertDescription>
-          Indexing secrets so duplicate values can be detected. This may take a moment.
-        </AlertDescription>
+        <AlertDescription>{t("settings-tabs.rules.indexing")}</AlertDescription>
       </Alert>
     );
   }
@@ -75,12 +75,14 @@ export const BlindIndexAlert = () => {
   return (
     <Alert variant={hasFailed ? "danger" : "warning"} className="mt-3">
       <AlertTriangleIcon />
-      <AlertTitle>{hasFailed ? "Could not index secrets" : "Secret indexing required"}</AlertTitle>
+      <AlertTitle>
+        {t(hasFailed ? "settings-tabs.rules.index-failed" : "settings-tabs.rules.index-required")}
+      </AlertTitle>
       <AlertDescription>
         <span>
           {hasFailed
-            ? (status?.message ?? "Unknown error")
-            : "This constraint compares values through the project's secret index. Enable it to save the rule."}
+            ? (status?.message ?? t("settings-tabs.rules.unknown-error"))
+            : t("settings-tabs.rules.index-help")}
         </span>
         <AlertAction>
           <ProjectPermissionCan I={ProjectPermissionActions.Edit} a={ProjectPermissionSub.Settings}>
@@ -92,7 +94,7 @@ export const BlindIndexAlert = () => {
                 isDisabled={!isAllowed}
                 isPending={enableBlindIndex.isPending}
               >
-                {hasFailed ? "Retry" : "Enable Indexing"}
+                {t(hasFailed ? "settings-tabs.rules.retry" : "settings-tabs.rules.enable-indexing")}
               </Button>
             )}
           </ProjectPermissionCan>

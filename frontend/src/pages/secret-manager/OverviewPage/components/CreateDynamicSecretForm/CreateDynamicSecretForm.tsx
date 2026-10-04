@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   DynamicSecretProviderForm,
@@ -37,6 +38,7 @@ export const CreateDynamicSecretForm = ({
   secretPath,
   isSingleEnvironmentMode
 }: Props) => {
+  const { t } = useTranslation();
   const [selectedProvider, setSelectedProvider] = useState<DynamicSecretProviders>();
   const [isDirty, setIsDirty] = useState(false);
   const discardActionRef = useRef<"back" | "close">("close");
@@ -71,12 +73,12 @@ export const CreateDynamicSecretForm = ({
   const header = definition ? (
     <SheetHeader className="-mx-4 -mt-5">
       <SheetTitle className="flex items-center gap-2">
-        Add {definition.label} Dynamic Secret
+        {t("secret-resources.dynamic.add-title", { provider: definition.label })}
         <DocumentationLinkBadge
           href={`https://infisical.com/docs/documentation/platform/dynamic-secrets/${dynamicSecretProviderRegistry.getDocsSlug(definition.provider)}`}
         />
       </SheetTitle>
-      <SheetDescription>Configure dynamic secret parameters.</SheetDescription>
+      <SheetDescription>{t("secret-resources.dynamic.configure")}</SheetDescription>
     </SheetHeader>
   ) : undefined;
 
@@ -84,11 +86,9 @@ export const CreateDynamicSecretForm = ({
     <>
       <SheetHeader>
         <SheetTitle className="flex items-center gap-2">
-          Choose a Dynamic Secret Provider
+          {t("secret-resources.dynamic.choose-title")}
         </SheetTitle>
-        <SheetDescription>
-          Select the provider whose credentials Infisical should generate.
-        </SheetDescription>
+        <SheetDescription>{t("secret-resources.dynamic.choose-description")}</SheetDescription>
       </SheetHeader>
       <DynamicSecretProviderSelect onSelect={setSelectedProvider} />
     </>
@@ -136,8 +136,8 @@ export const CreateDynamicSecretForm = ({
         open={isDiscardDialogOpen}
         onOpenChange={setIsDiscardDialogOpen}
         onDiscard={confirmDiscard}
-        title="Discard Dynamic Secret Setup?"
-        description="Your progress configuring this dynamic secret will be lost."
+        title={t("secret-resources.dynamic.discard-setup-title")}
+        description={t("secret-resources.dynamic.discard-setup-description")}
       />
     </>
   );

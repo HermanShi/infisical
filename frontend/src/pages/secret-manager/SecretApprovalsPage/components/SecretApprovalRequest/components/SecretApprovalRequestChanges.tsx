@@ -1,6 +1,8 @@
 /* eslint-disable no-nested-ternary */
 import { Fragment, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
+import { TFunction } from "i18next";
 import {
   BanIcon,
   CheckIcon,
@@ -72,6 +74,7 @@ import { SecretApprovalRequestAction } from "./SecretApprovalRequestAction";
 import { SecretApprovalRequestChangeItem } from "./SecretApprovalRequestChangeItem";
 
 export const generateCommitText = (
+  t: TFunction,
   commits: { op: CommitType }[] = [],
   isReplicated = false,
   showChangeRequestIcon = false
@@ -81,7 +84,12 @@ export const generateCommitText = (
       <span className="flex items-center">
         <Badge variant="info" iconPosition={showChangeRequestIcon ? "left" : undefined}>
           {showChangeRequestIcon && <GitPullRequestIcon />}
-          {commits.length} Secret{commits.length > 1 ? "s" : ""} Pending Import
+          {t(
+            commits.length > 1
+              ? "approvals-page.commit.pending-many"
+              : "approvals-page.commit.pending-one",
+            { count: commits.length }
+          )}
         </Badge>
       </span>
     );
@@ -94,9 +102,21 @@ export const generateCommitText = (
 
   const changeBadges = (
     [
-      { count: score[CommitType.CREATE] ?? 0, label: "Add", variant: "success" },
-      { count: score[CommitType.UPDATE] ?? 0, label: "Update", variant: "warning" },
-      { count: score[CommitType.DELETE] ?? 0, label: "Delete", variant: "danger" }
+      {
+        count: score[CommitType.CREATE] ?? 0,
+        label: t("approvals-page.commit.add"),
+        variant: "success"
+      },
+      {
+        count: score[CommitType.UPDATE] ?? 0,
+        label: t("approvals-page.commit.update"),
+        variant: "warning"
+      },
+      {
+        count: score[CommitType.DELETE] ?? 0,
+        label: t("approvals-page.commit.delete"),
+        variant: "danger"
+      }
     ] as const
   ).filter(({ count }) => count > 0);
 
@@ -116,25 +136,25 @@ export const generateCommitText = (
   );
 };
 
-const getReviewStatusBadge = (status?: ApprovalStatus) => {
+const getReviewStatusBadge = (status: ApprovalStatus | undefined, t: TFunction) => {
   if (status === ApprovalStatus.APPROVED)
     return (
       <Badge variant="success">
         <CheckIcon />
-        Approved
+        {t("approvals-page.common.approved")}
       </Badge>
     );
   if (status === ApprovalStatus.REJECTED)
     return (
       <Badge variant="danger">
         <BanIcon />
-        Rejected
+        {t("approvals-page.common.rejected")}
       </Badge>
     );
   return (
     <Badge variant="warning">
       <HourglassIcon />
-      Pending
+      {t("approvals-page.common.pending")}
     </Badge>
   );
 };
@@ -173,6 +193,7 @@ export const SecretApprovalRequestChanges = ({
   isOpen,
   onOpenChange
 }: Props) => {
+  const { t } = useTranslation();
   const { user: userSession } = useUser();
   const { currentProject, projectId } = useProject();
   const [comment, setComment] = useState("");
@@ -230,7 +251,10 @@ export const SecretApprovalRequestChanges = ({
     if (notify) {
       createNotification({
         type: "success",
-        text: `Successfully ${status} the request`
+        text:
+          status === ApprovalStatus.APPROVED
+            ? t("approvals-page.detail.reviewed-approved")
+            : t("approvals-page.detail.reviewed-rejected")
       });
     }
     setComment("");
@@ -250,7 +274,7 @@ export const SecretApprovalRequestChanges = ({
       });
       createNotification({
         type: "success",
-        text: "Successfully merged the request"
+        text: t("approvals-page.detail.merged")
       });
     } catch {
       // Approval or merge failed, error already shown via mutation
@@ -333,8 +357,8 @@ export const SecretApprovalRequestChanges = ({
         variant: "success" as const,
         icon: <CheckIcon />,
         title: isReplicated
-          ? `These changes were approved and added to the secret import from ${importSource}.`
-          : "These secret changes were approved and applied to the target environment and path."
+          ? t("approvals-page.detail.merged-replicated", { source: importSource })
+          : t("approvals-page.detail.merged-applied")
       };
     }
 
@@ -343,8 +367,8 @@ export const SecretApprovalRequestChanges = ({
         variant: "danger" as const,
         icon: <GitPullRequestClosedIcon />,
         title: isReplicated
-          ? "This change request was closed. These changes were not added to the secret import."
-          : "This change request was closed. These secret changes were not applied to the target environment and path."
+          ? t("approvals-page.detail.closed-replicated")
+          : t("approvals-page.detail.closed-applied")
       };
     }
 
@@ -394,15 +418,17 @@ export const SecretApprovalRequestChanges = ({
   const reviewForm = (
     <div className="flex flex-col gap-3">
       <span className="text-sm font-medium text-foreground">
-        {myReview ? "Update your review" : "Finish your review"}
+        {myReview
+          ? t("approvals-page.detail.update-review")
+          : t("approvals-page.detail.finish-review")}
       </span>
       <Field>
-        <FieldLabel htmlFor="review-comment">Comment (optional)</FieldLabel>
+        <FieldLabel htmlFor="review-comment">{t("approvals-page.detail.comment")}</FieldLabel>
         <TextArea
           id="review-comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Leave a comment..."
+          placeholder={t("approvals-page.detail.comment-placeholder")}
           rows={3}
         />
       </Field>
@@ -418,14 +444,14 @@ export const SecretApprovalRequestChanges = ({
                 onClick={handleApproveAndMerge}
               >
                 <GitMergeIcon />
-                Approve & Merge
+                {t("approvals-page.detail.approve-merge")}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <IconButton
                     variant="project"
                     size="sm"
-                    aria-label="More approval options"
+                    aria-label={t("approvals-page.detail.more-options")}
                     isDisabled={actionInFlight}
                   >
                     <ChevronDownIcon />
@@ -434,7 +460,7 @@ export const SecretApprovalRequestChanges = ({
                 <DropdownMenuContent align="end" className="z-[80]">
                   <DropdownMenuItem onClick={() => handleReview(ApprovalStatus.APPROVED)}>
                     <CheckIcon />
-                    Approve
+                    {t("approvals-page.detail.approve")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -448,7 +474,7 @@ export const SecretApprovalRequestChanges = ({
               onClick={() => handleReview(ApprovalStatus.APPROVED)}
             >
               <CheckIcon />
-              Approve
+              {t("approvals-page.detail.approve")}
             </Button>
           )}
         </ButtonGroup>
@@ -460,7 +486,7 @@ export const SecretApprovalRequestChanges = ({
           onClick={() => handleReview(ApprovalStatus.REJECTED)}
         >
           <BanIcon />
-          Reject
+          {t("approvals-page.detail.reject")}
         </Button>
       </div>
     </div>
@@ -474,7 +500,9 @@ export const SecretApprovalRequestChanges = ({
       <PopoverTrigger asChild>
         <Button variant={myReview ? "outline" : "project"} size="sm" className="shrink-0">
           <GitPullRequestIcon />
-          {myReview ? "Update Review" : "Review Changes"}
+          {myReview
+            ? t("approvals-page.detail.update-review-button")
+            : t("approvals-page.detail.review-changes")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align={myReview ? "end" : "start"} className="z-[70] w-96">
@@ -486,13 +514,15 @@ export const SecretApprovalRequestChanges = ({
   const reviewControls = canReview ? (
     <div className="-mx-4 mt-auto flex shrink-0 flex-col gap-3 border-t border-border px-4 pt-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-foreground">Your review</span>
+        <span className="text-sm font-medium text-foreground">
+          {t("approvals-page.detail.your-review")}
+        </span>
         {myReview && reviewPopover}
       </div>
       {myReview ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            {getReviewStatusBadge(myReview.status)}
+            {getReviewStatusBadge(myReview.status, t)}
             {myReview.createdAt && (
               <span className="text-xs text-muted">
                 {format(new Date(myReview.createdAt), "MMM d, yyyy h:mm aa")}
@@ -505,7 +535,7 @@ export const SecretApprovalRequestChanges = ({
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted">You haven&apos;t reviewed these changes yet.</p>
+          <p className="text-sm text-muted">{t("approvals-page.detail.not-reviewed")}</p>
           <div className="flex">{reviewPopover}</div>
         </>
       )}
@@ -517,7 +547,7 @@ export const SecretApprovalRequestChanges = ({
       <SheetContent className="@container flex h-full w-full flex-col gap-0 overflow-hidden sm:max-w-8xl">
         <SheetHeader className="border-b">
           <SheetTitle className="flex items-center gap-2 pr-8">
-            Change Request
+            {t("approvals-page.detail.title")}
             {secretApprovalRequestDetails && (
               <span className="text-sm font-normal text-muted">
                 #{secretApprovalRequestDetails.slug}
@@ -527,20 +557,22 @@ export const SecretApprovalRequestChanges = ({
           {secretApprovalRequestDetails && (
             <div className="flex flex-wrap items-center gap-2">
               {generateCommitText(
+                t,
                 secretApprovalRequestDetails.commits,
-                secretApprovalRequestDetails.isReplicated
+                secretApprovalRequestDetails.isReplicated,
+                false
               )}
               <SheetDescription>
-                Opened by{" "}
-                {committerUser ? (
-                  <>
-                    {committerUser.firstName} ({committerUser.email})
-                  </>
-                ) : committerIdentity ? (
-                  <>{committerIdentity.name} (Machine Identity)</>
-                ) : (
-                  "Deleted User"
-                )}
+                {committerUser
+                  ? t("approvals-page.detail.opened-by-user", {
+                      name: committerUser.firstName,
+                      email: committerUser.email
+                    })
+                  : committerIdentity
+                    ? t("approvals-page.detail.opened-by-machine", {
+                        name: committerIdentity.name
+                      })
+                    : t("approvals-page.detail.opened-by-deleted")}
               </SheetDescription>
             </div>
           )}
@@ -556,8 +588,8 @@ export const SecretApprovalRequestChanges = ({
           <div className="flex flex-1 items-center justify-center p-4">
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>Failed to load change request</EmptyTitle>
-                <EmptyDescription>Please close this panel and try again.</EmptyDescription>
+                <EmptyTitle>{t("approvals-page.detail.load-failed-title")}</EmptyTitle>
+                <EmptyDescription>{t("approvals-page.detail.load-failed-desc")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           </div>
@@ -566,14 +598,14 @@ export const SecretApprovalRequestChanges = ({
             <div className="flex w-full shrink-0 flex-col gap-6 border-b border-border p-4 @4xl:w-96 @4xl:overflow-hidden @4xl:border-r @4xl:border-b-0">
               <DetailGroup className="shrink-0">
                 <Detail>
-                  <DetailLabel>Status</DetailLabel>
+                  <DetailLabel>{t("approvals-page.common.status")}</DetailLabel>
                   <DetailValue>
                     {" "}
                     {hasMerged ? (
                       <span className="flex flex-wrap items-center gap-1.5">
                         <Badge variant="success">
                           <GitMergeIcon />
-                          Merged
+                          {t("approvals-page.common.merged")}
                         </Badge>
                         {secretApprovalRequestDetails.bypassReason && (
                           <Tooltip>
@@ -581,33 +613,35 @@ export const SecretApprovalRequestChanges = ({
                               <span>
                                 <Badge variant="warning">
                                   <ShieldAlertIcon />
-                                  Bypassed
+                                  {t("approvals-page.detail.bypassed")}
                                 </Badge>
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent>Merged without the required approvals.</TooltipContent>
+                            <TooltipContent>
+                              {t("approvals-page.detail.bypassed-tooltip")}
+                            </TooltipContent>
                           </Tooltip>
                         )}
                       </span>
                     ) : secretApprovalRequestDetails.status === "close" ? (
                       <Badge variant="danger">
                         <GitPullRequestClosedIcon />
-                        Closed
+                        {t("approvals-page.common.closed")}
                       </Badge>
                     ) : (
                       <Badge variant="info">
                         <GitPullRequestIcon />
-                        Open
+                        {t("approvals-page.common.open")}
                       </Badge>
                     )}
                   </DetailValue>
                 </Detail>
                 <Detail>
-                  <DetailLabel>Environment</DetailLabel>
+                  <DetailLabel>{t("approvals-page.common.environment")}</DetailLabel>
                   <DetailValue>{environmentName}</DetailValue>
                 </Detail>
                 <Detail>
-                  <DetailLabel>Secret Path</DetailLabel>
+                  <DetailLabel>{t("approvals-page.common.secret-path")}</DetailLabel>
                   <TruncatedSecretPath
                     value={
                       secretApprovalRequestDetails.isReplicated
@@ -618,7 +652,7 @@ export const SecretApprovalRequestChanges = ({
                 </Detail>
                 {secretApprovalRequestDetails.commitMessage && (
                   <Detail>
-                    <DetailLabel>Message</DetailLabel>
+                    <DetailLabel>{t("approvals-page.detail.message")}</DetailLabel>
                     <DetailValue className="break-words whitespace-pre-wrap">
                       {secretApprovalRequestDetails.commitMessage}
                     </DetailValue>
@@ -628,7 +662,9 @@ export const SecretApprovalRequestChanges = ({
 
               {reviewerRows.length > 0 && (
                 <div className="flex min-h-0 flex-col gap-2">
-                  <span className="shrink-0 text-sm font-medium text-foreground">Reviewers</span>
+                  <span className="shrink-0 text-sm font-medium text-foreground">
+                    {t("approvals-page.detail.reviewers")}
+                  </span>
                   <ItemGroup className="min-h-0 thin-scrollbar gap-0 overflow-y-auto rounded-lg border border-border bg-container">
                     {reviewerRows.map((row, index) => {
                       const reviewer = reviewedUsers?.[row.userId];
@@ -653,8 +689,7 @@ export const SecretApprovalRequestChanges = ({
                                       <UserXIcon className="size-3.5 shrink-0 text-muted" />
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                      This user has been deactivated and no longer has an active
-                                      organization membership.
+                                      {t("approvals-page.common.inactive-membership")}
                                     </TooltipContent>
                                   </Tooltip>
                                 )}
@@ -674,15 +709,19 @@ export const SecretApprovalRequestChanges = ({
                               {reviewer ? (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
-                                    <span>{getReviewStatusBadge(reviewer.status)}</span>
+                                    <span>{getReviewStatusBadge(reviewer.status, t)}</span>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Reviewed{" "}
-                                    {format(new Date(reviewer.createdAt), "MMM d, yyyy h:mm aa")}
+                                    {t("approvals-page.detail.reviewed-at", {
+                                      time: format(
+                                        new Date(reviewer.createdAt),
+                                        "MMM d, yyyy h:mm aa"
+                                      )
+                                    })}
                                   </TooltipContent>
                                 </Tooltip>
                               ) : (
-                                getReviewStatusBadge(undefined)
+                                getReviewStatusBadge(undefined, t)
                               )}
                             </ItemActions>
                           </Item>
@@ -706,7 +745,7 @@ export const SecretApprovalRequestChanges = ({
                 <div className="mb-3 flex items-center gap-2 border-b border-border pb-2">
                   <KeyRoundIcon className="size-4 text-accent" />
                   <span className="flex-1 text-xs font-semibold tracking-wider text-accent uppercase">
-                    Secrets
+                    {t("approvals-page.detail.secrets")}
                   </span>
                   <Badge variant="neutral">{secretApprovalRequestDetails.commits.length}</Badge>
                 </div>

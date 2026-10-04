@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,6 +37,7 @@ export const SecretCommentForm = ({
   isBatchMode,
   onCommentChange
 }: Props) => {
+  const { t } = useTranslation();
   const { projectId } = useProject();
   const { permission } = useProjectPermission();
   const { mutateAsync: updateSecretV3, isPending } = useUpdateSecretV3();
@@ -96,12 +98,12 @@ export const SecretCommentForm = ({
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("secret-row.change-sent")
       });
     } else {
       createNotification({
         type: "success",
-        text: "Successfully updated secret"
+        text: t("secret-row.secret-updated")
       });
     }
     onClose?.();
@@ -115,13 +117,13 @@ export const SecretCommentForm = ({
   if (!canEdit) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium">Comment</p>
+        <p className="text-sm font-medium">{t("secret-row.comment")}</p>
         <p className="max-h-48 min-h-24 thin-scrollbar overflow-y-auto rounded-md border border-border px-3 py-2 text-sm break-words whitespace-pre-wrap opacity-100">
           {comment}
         </p>
         <div className="flex justify-end">
           <Button variant="ghost" size="xs" type="button" onClick={onClose}>
-            Close
+            {t("secret-row.close")}
           </Button>
         </div>
       </div>
@@ -131,7 +133,7 @@ export const SecretCommentForm = ({
   if (isBatchMode) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium">Comment</p>
+        <p className="text-sm font-medium">{t("secret-row.comment")}</p>
         <Controller
           name="comment"
           control={control}
@@ -139,14 +141,14 @@ export const SecretCommentForm = ({
             <TextArea
               {...field}
               autoFocus
-              placeholder="Add a comment..."
+              placeholder={t("secret-row.add-comment")}
               className="max-h-48 min-h-24 resize-none"
             />
           )}
         />
         <div className="flex justify-end">
           <Button variant="ghost" size="xs" type="button" onClick={onClose}>
-            Close
+            {t("secret-row.close")}
           </Button>
         </div>
       </div>
@@ -155,7 +157,7 @@ export const SecretCommentForm = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-      <p className="text-sm font-medium">Comment</p>
+      <p className="text-sm font-medium">{t("secret-row.comment")}</p>
       <Controller
         name="comment"
         control={control}
@@ -163,14 +165,14 @@ export const SecretCommentForm = ({
           <TextArea
             {...field}
             autoFocus
-            placeholder="Add a comment..."
+            placeholder={t("secret-row.add-comment")}
             className="max-h-48 min-h-24 resize-none"
           />
         )}
       />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="xs" type="button" onClick={handleCancel}>
-          Cancel
+          {t("secret-row.cancel")}
         </Button>
         <Button
           variant="project"
@@ -179,7 +181,7 @@ export const SecretCommentForm = ({
           isDisabled={!isDirty || isPending}
           isPending={isPending}
         >
-          Save Comment
+          {t("secret-row.save-comment")}
         </Button>
       </div>
     </form>

@@ -26,47 +26,45 @@ export const SettingsPage = () => {
 
   const tabs = [
     {
-      name: "General",
-      description: "Manage your project's name, audit log retention, and delete protection.",
+      name: t("settings.project-general.name"),
+      description: t("settings.project-general.description"),
       key: "tab-project-general",
       Component: ProjectGeneralTab
     },
     {
-      name: "Environments",
-      description:
-        "Define the environments your secrets live in, such as development, staging, and production.",
+      name: t("settings.project-tabs.environments-name"),
+      description: t("settings.project-tabs.environments-description"),
       key: "tab-secret-environments",
       Component: EnvironmentsTab
     },
     {
-      name: "Tags",
-      description: "Organize secrets with tags to make them easier to find and govern.",
+      name: t("settings.project-tabs.tags-name"),
+      description: t("settings.project-tabs.tags-description"),
       key: "tab-secret-tags",
       Component: TagsTab
     },
     {
-      name: "Policies",
-      description:
-        "Configure validation rules, retention, cross-project sharing, and other behaviors that govern this project's secrets.",
+      name: t("settings.project-tabs.policies-name"),
+      description: t("settings.project-tabs.policies-description"),
       key: "tab-secret-policies",
       Component: PoliciesTab
     },
     {
-      name: "Encryption",
-      description: "Choose the Key Management System used to encrypt this project's data.",
+      name: t("settings.project-tabs.encryption-name"),
+      description: t("settings.project-tabs.encryption-description"),
       key: "tab-project-encryption",
       isHidden: currentProject?.version !== ProjectVersion.V3,
       Component: EncryptionTab
     },
     {
-      name: "Workflow Integrations",
-      description: "Connect Slack and Microsoft Teams for approval and notification workflows.",
+      name: t("settings.project-tabs.workflow-integrations-name"),
+      description: t("settings.project-tabs.workflow-integrations-description"),
       key: "tab-workflow-integrations",
       Component: WorkflowIntegrationTab
     },
     {
-      name: "Webhooks",
-      description: "Manage webhooks that notify external services when your secrets change.",
+      name: t("settings.project-tabs.webhooks-name"),
+      description: t("settings.project-tabs.webhooks-description"),
       key: "tab-project-webhooks",
       Component: WebhooksTab
     }

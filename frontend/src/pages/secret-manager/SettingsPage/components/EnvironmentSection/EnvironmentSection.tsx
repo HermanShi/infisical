@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { addDays, format } from "date-fns";
 import { PlusIcon, TriangleAlertIcon } from "lucide-react";
 
@@ -40,6 +41,7 @@ import { EnvironmentTable } from "./EnvironmentTable";
 import { UpdateEnvironmentModal } from "./UpdateEnvironmentModal";
 
 export const EnvironmentSection = () => {
+  const { t } = useTranslation();
   const { subscription } = useSubscription();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
@@ -92,7 +94,7 @@ export const EnvironmentSection = () => {
       });
 
       createNotification({
-        text: "Environment scheduled for deletion",
+        text: t("settings-tabs.env.scheduled"),
         type: "success"
       });
 
@@ -120,7 +122,7 @@ export const EnvironmentSection = () => {
       });
 
       createNotification({
-        text: "Successfully restored environment",
+        text: t("settings-tabs.env.restored"),
         type: "success"
       });
 
@@ -143,7 +145,7 @@ export const EnvironmentSection = () => {
       });
 
       createNotification({
-        text: "Successfully deleted environment",
+        text: t("settings-tabs.env.deleted"),
         type: "success"
       });
 
@@ -156,11 +158,8 @@ export const EnvironmentSection = () => {
   return (
     <Card id="environments" className="mb-6 scroll-m-6">
       <CardHeader>
-        <CardTitle>Environments</CardTitle>
-        <CardDescription>
-          Choose which environments will show up in your dashboard like development, staging,
-          production.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.env.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.env.description")}</CardDescription>
         <CardAction>
           <ProjectPermissionCan
             I={ProjectPermissionActions.Create}
@@ -181,7 +180,7 @@ export const EnvironmentSection = () => {
                 isDisabled={!isAllowed || isExternalMutationPending || isTableMutationPending}
               >
                 <PlusIcon className="size-4" />
-                Create Environment
+                {t("settings-tabs.env.create-button")}
               </Button>
             )}
           </ProjectPermissionCan>
@@ -217,26 +216,25 @@ export const EnvironmentSection = () => {
         <AlertDialogContent className="sm:max-w-xl!">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Schedule deletion of {deleteEnvData?.name ?? "environment"}?
+              {t("settings-tabs.env.schedule-title", {
+                name: deleteEnvData?.name ?? t("settings-tabs.env.environment-fallback")
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              The {deleteEnvData?.slug ?? ""} environment will be inaccessible immediately, then
-              permanently deleted on{" "}
-              <span className="font-medium text-foreground">
-                {format(addDays(new Date(), 14), "MMM d, yyyy")}
-              </span>
-              .
+              {t("settings-tabs.env.schedule-desc", {
+                slug: deleteEnvData?.slug ?? "",
+                date: format(addDays(new Date(), 14), "MMM d, yyyy")
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ul className="list-disc pl-4 text-sm text-label">
-            <li>Restore anytime within 14 days. Secrets, folders, and history are preserved.</li>
-            <li>After 14 days, all secret data is wiped and cannot be recovered.</li>
+            <li>{t("settings-tabs.env.schedule-restore")}</li>
+            <li>{t("settings-tabs.env.schedule-wipe")}</li>
           </ul>
           <Alert variant="warning">
             <TriangleAlertIcon />
             <AlertDescription>
-              Service tokens and integrations referencing {deleteEnvData?.slug ?? ""} will fail to
-              resolve. Fix or remove them before the grace period ends.
+              {t("settings-tabs.env.schedule-warning", { slug: deleteEnvData?.slug ?? "" })}
             </AlertDescription>
           </Alert>
           <AlertDialogFooter className="sm:justify-between">
@@ -246,10 +244,12 @@ export const EnvironmentSection = () => {
               onClick={onSwitchToHardDelete}
               isDisabled={isDeletePending}
             >
-              Delete Now
+              {t("settings-tabs.env.delete-now")}
             </Button>
             <div className="flex gap-2">
-              <AlertDialogCancel isDisabled={isDeletePending}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel isDisabled={isDeletePending}>
+                {t("settings-tabs.env.cancel")}
+              </AlertDialogCancel>
               <AlertDialogAction
                 variant="project"
                 onClick={(event) => {
@@ -258,7 +258,7 @@ export const EnvironmentSection = () => {
                 }}
                 isPending={isDeletePending}
               >
-                Confirm
+                {t("settings-tabs.env.confirm")}
               </AlertDialogAction>
             </div>
           </AlertDialogFooter>
@@ -273,22 +273,26 @@ export const EnvironmentSection = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore {restoreEnvData?.name ?? "environment"}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("settings-tabs.env.restore-title", {
+                name: restoreEnvData?.name ?? t("settings-tabs.env.environment-fallback")
+              })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              The {restoreEnvData?.slug ?? ""} environment will become accessible again with its
-              secrets, folders, and history preserved. Service tokens and integrations referencing
-              it will begin resolving again.
+              {t("settings-tabs.env.restore-desc", { slug: restoreEnvData?.slug ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={isRestorePending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={isRestorePending}>
+              {t("settings-tabs.env.cancel")}
+            </AlertDialogCancel>
             <Button
               variant="project"
               size="sm"
               onClick={() => onEnvRestoreSubmit().catch(() => undefined)}
               isPending={isRestorePending}
             >
-              Restore Environment
+              {t("settings-tabs.env.restore-button")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -304,19 +308,18 @@ export const EnvironmentSection = () => {
         <AlertDialogContent className="sm:max-w-xl!">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Permanently delete {hardDeleteEnvData?.name ?? "environment"}?
+              {t("settings-tabs.env.hard-delete-title", {
+                name: hardDeleteEnvData?.name ?? t("settings-tabs.env.environment-fallback")
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Bypass the grace period and wipe {hardDeleteEnvData?.slug ?? ""} immediately. All
-              secrets, folders, and history will be lost. This cannot be undone.
+              {t("settings-tabs.env.hard-delete-desc", { slug: hardDeleteEnvData?.slug ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Alert variant="danger">
             <TriangleAlertIcon />
             <AlertDescription>
-              All secrets and folders will be wiped from storage. Any service token or integration
-              referencing {hardDeleteEnvData?.slug ?? ""} will fail immediately and cannot be
-              restored from this UI.
+              {t("settings-tabs.env.hard-delete-warning", { slug: hardDeleteEnvData?.slug ?? "" })}
             </AlertDescription>
           </Alert>
           <AlertDialogConfirmationField
@@ -324,7 +327,9 @@ export const EnvironmentSection = () => {
             onConfirm={() => onEnvHardDeleteSubmit().catch(() => undefined)}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={isDeletePending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={isDeletePending}>
+              {t("settings-tabs.env.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               onClick={(event) => {
@@ -333,7 +338,7 @@ export const EnvironmentSection = () => {
               }}
               isPending={isDeletePending}
             >
-              Delete Now
+              {t("settings-tabs.env.delete-now")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -342,7 +347,7 @@ export const EnvironmentSection = () => {
         paywallKey="secret-manager.environment"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="You have reached the maximum number of environments allowed on the free plan. Upgrade to Infisical Pro plan to add more environments."
+        text={t("settings-tabs.env.upgrade")}
       />
     </Card>
   );

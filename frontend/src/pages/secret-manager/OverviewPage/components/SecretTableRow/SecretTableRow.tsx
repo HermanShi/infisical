@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   BanIcon,
@@ -149,6 +150,7 @@ export const SecretTableRow = ({
   activityId,
   onActivityChange
 }: Props) => {
+  const { t } = useTranslation();
   const [isFormExpanded, setIsFormExpanded] = useToggle();
   const totalCols = environments.length + 2; // secret key row + icon
   const [isSecretVisible, setIsSecretVisible] = useToggle();
@@ -208,9 +210,9 @@ export const SecretTableRow = ({
         type: SecretType.Shared,
         newSecretName: newName
       });
-      createNotification({ type: "success", text: "Successfully renamed the secret" });
+      createNotification({ type: "success", text: t("secret-row.renamed") });
     } catch {
-      createNotification({ type: "error", text: "Error renaming the secret" });
+      createNotification({ type: "error", text: t("secret-row.rename-failed") });
     }
   };
 
@@ -455,7 +457,7 @@ export const SecretTableRow = ({
                 ) && (
                   <Badge variant="danger">
                     <BanIcon className="size-3.5" />
-                    Secret share revoked
+                    {t("secret-row.share-revoked")}
                   </Badge>
                 )}
             </div>
@@ -470,7 +472,7 @@ export const SecretTableRow = ({
               <Tooltip disableHoverableContent>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Copy secret name"
+                    aria-label={t("secret-row.copy-secret-name")}
                     variant="ghost"
                     size="xs"
                     onClick={(e) => {
@@ -483,12 +485,12 @@ export const SecretTableRow = ({
                     {isSecNameCopied ? <ClipboardCheckIcon /> : <CopyIcon />}
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Copy Secret Name</TooltipContent>
+                <TooltipContent>{t("secret-row.copy-secret-name-tooltip")}</TooltipContent>
               </Tooltip>
               <Tooltip disableHoverableContent>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Edit secret name"
+                    aria-label={t("secret-row.edit-secret-name")}
                     variant="ghost"
                     size="xs"
                     onClick={(e) => {
@@ -500,7 +502,7 @@ export const SecretTableRow = ({
                     <EditIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Edit Secret Name</TooltipContent>
+                <TooltipContent>{t("secret-row.edit-secret-name-title")}</TooltipContent>
               </Tooltip>
             </div>
           </TableCell>
@@ -595,7 +597,7 @@ export const SecretTableRow = ({
         <Dialog open={isEditSecretNameOpen} onOpenChange={setIsEditSecretNameOpen}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Edit Secret Name</DialogTitle>
+              <DialogTitle>{t("secret-row.edit-secret-name-title")}</DialogTitle>
             </DialogHeader>
             <SecretRenameForm
               secretKey={secretKey}
@@ -627,26 +629,25 @@ export const SecretTableRow = ({
                         handleExpandedTableSortChange("environment", direction)
                       }
                     >
-                      Environment
+                      {t("secret-row.environment")}
                       <ChevronDownIcon
                         className={getExpandedTableSortIconClassName("environment")}
                       />
                     </TableHead>
-                    <TableHead className="w-full">Value</TableHead>
+                    <TableHead className="w-full">{t("secret-row.value")}</TableHead>
                     <TableHead variant="action" className="w-px">
                       <Button variant="ghost" size="xs" onClick={() => setIsSecretVisible.toggle()}>
                         {isSecretVisible ? (
                           <>
                             <EyeOffIcon />
-                            Hide
+                            {t("secret-row.hide-values")}
                           </>
                         ) : (
                           <>
                             <EyeIcon />
-                            Reveal
+                            {t("secret-row.reveal-values")}
                           </>
-                        )}{" "}
-                        Values
+                        )}
                       </Button>
                     </TableHead>
                   </TableRow>
@@ -695,8 +696,9 @@ export const SecretTableRow = ({
                                     <ImportIcon className="size-4 text-import" />
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Imported from {importedSecret?.environmentInfo?.name}{" "}
-                                    environment
+                                    {t("secret-row.imported-from", {
+                                      name: importedSecret?.environmentInfo?.name
+                                    })}
                                   </TooltipContent>
                                 </Tooltip>
                               )}
@@ -705,7 +707,7 @@ export const SecretTableRow = ({
                                   <TooltipTrigger asChild>
                                     <RefreshCcwIcon className="size-4 text-secret-rotation" />
                                   </TooltipTrigger>
-                                  <TooltipContent>Rotated secret</TooltipContent>
+                                  <TooltipContent>{t("secret-row.rotated-secret")}</TooltipContent>
                                 </Tooltip>
                               )}
                               {secret?.isHoneyTokenSecret && (
@@ -713,7 +715,9 @@ export const SecretTableRow = ({
                                   <TooltipTrigger asChild>
                                     <HexagonIcon className="size-4 text-warning" />
                                   </TooltipTrigger>
-                                  <TooltipContent>Honey Token secret</TooltipContent>
+                                  <TooltipContent>
+                                    {t("secret-row.honey-token-secret")}
+                                  </TooltipContent>
                                 </Tooltip>
                               )}
                             </div>

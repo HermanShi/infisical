@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { CheckIcon, ChevronRightIcon, CopyIcon, KeyIcon, SearchIcon } from "lucide-react";
 
@@ -35,6 +36,7 @@ export const QuickSearchSecretItem = ({
   tags,
   search
 }: Props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate({
     from: "/organizations/$orgId/projects/secret-management/$projectId/overview"
   });
@@ -71,7 +73,7 @@ export const QuickSearchSecretItem = ({
       navigator.clipboard.writeText(data.valueOverride ?? data.value!);
       createNotification({
         type: "info",
-        title: "Secret value copied.",
+        title: t("secret-actions.search.value-copied"),
         text: ""
       });
       setIsUrlCopied(true);
@@ -79,7 +81,7 @@ export const QuickSearchSecretItem = ({
       console.error(error);
       createNotification({
         type: "error",
-        text: "Error fetching secret value"
+        text: t("secret-actions.search.fetch-failed")
       });
     }
   };
@@ -123,7 +125,7 @@ export const QuickSearchSecretItem = ({
                   {tagMatch.slug}
                 </Badge>
               </TooltipTrigger>
-              <TooltipContent>Search matched tag</TooltipContent>
+              <TooltipContent>{t("secret-actions.search.matched-tag")}</TooltipContent>
             </Tooltip>
           )}
           {metadataMatch && !tagMatch && (
@@ -134,7 +136,7 @@ export const QuickSearchSecretItem = ({
                   Metadata
                 </Badge>
               </TooltipTrigger>
-              <TooltipContent>Search matched metadata</TooltipContent>
+              <TooltipContent>{t("secret-actions.search.matched-metadata")}</TooltipContent>
             </Tooltip>
           )}
           <Tooltip>
@@ -144,7 +146,7 @@ export const QuickSearchSecretItem = ({
                 className="mr-2"
                 size="xs"
                 isDisabled={secret.secretValueHidden}
-                aria-label="Copy secret value"
+                aria-label={t("secret-actions.search.copy-value")}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleCopy();
@@ -155,8 +157,8 @@ export const QuickSearchSecretItem = ({
             </TooltipTrigger>
             <TooltipContent>
               {secret.secretValueHidden
-                ? "You do not have permission to view this secret value"
-                : "Copy secret value"}
+                ? t("secret-actions.search.no-permission")
+                : t("secret-actions.search.copy-value")}
             </TooltipContent>
           </Tooltip>
           <ChevronRightIcon className="size-4 text-muted" />

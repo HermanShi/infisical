@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ClipboardCheckIcon, CopyIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -34,6 +35,7 @@ export const SecretImportSecretValueCell = ({
   isEmpty,
   isVisible
 }: Props) => {
+  const { t } = useTranslation();
   const [isFieldFocused, setIsFieldFocused] = useToggle();
   const [isCopied, , setIsCopied] = useTimedReset<boolean>({ initialState: false });
   const { currentProject } = useProject();
@@ -61,7 +63,7 @@ export const SecretImportSecretValueCell = ({
 
   const getValue = () => {
     if (isLoadingSecretValue) return HIDDEN_SECRET_VALUE;
-    if (isErrorFetchingSecretValue) return "Error loading secret value";
+    if (isErrorFetchingSecretValue) return t("secret-resources.import.load-error");
     return secretValue?.value || "";
   };
 
@@ -77,13 +79,13 @@ export const SecretImportSecretValueCell = ({
       setIsCopied(true);
       createNotification({
         type: "success",
-        text: "Copied secret to clipboard"
+        text: t("secret-resources.import.copied-toast")
       });
     } catch (e) {
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to fetch secret value."
+        text: t("secret-resources.import.fetch-failed")
       });
     }
   };
@@ -110,7 +112,7 @@ export const SecretImportSecretValueCell = ({
         <Tooltip>
           <TooltipTrigger>
             <IconButton
-              aria-label={`Copy value for ${secretKey}`}
+              aria-label={t("secret-resources.import.copy-value-aria", { key: secretKey })}
               variant="ghost"
               size="xs"
               className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -119,7 +121,11 @@ export const SecretImportSecretValueCell = ({
               {isCopied ? <ClipboardCheckIcon /> : <CopyIcon />}
             </IconButton>
           </TooltipTrigger>
-          <TooltipContent>{isCopied ? "Copied" : "Copy value"}</TooltipContent>
+          <TooltipContent>
+            {isCopied
+              ? t("secret-resources.common.copied")
+              : t("secret-resources.import.copy-value")}
+          </TooltipContent>
         </Tooltip>
       </div>
     </div>

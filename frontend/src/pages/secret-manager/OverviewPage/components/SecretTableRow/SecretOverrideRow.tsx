@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { CopyIcon, GitBranchIcon, TrashIcon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -74,6 +75,7 @@ export const SecretOverrideRow = ({
   isSingleEnvView,
   onActiveChange
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
   // personal overrides are only visible to their owner, so describe access on the secret suffices to manage them
@@ -138,12 +140,12 @@ export const SecretOverrideRow = ({
     try {
       const { data } = await refetchOverrideValue();
       await window.navigator.clipboard.writeText(data?.valueOverride ?? "");
-      createNotification({ type: "success", text: "Copied override to clipboard" });
+      createNotification({ type: "success", text: t("secret-row.override-copied") });
     } catch (e) {
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to fetch override value."
+        text: t("secret-row.override-fetch-failed")
       });
     }
   };
@@ -233,7 +235,7 @@ export const SecretOverrideRow = ({
               secretPath={secretPath}
               environment={environment}
               containerClassName="[&_[aria-hidden]]:!text-override"
-              placeholder="Enter personal override..."
+              placeholder={t("secret-row.override-placeholder")}
               onFocus={() => {
                 if (canFetchOverrideValue && !overrideValueData) refetchOverrideValue();
               }}
@@ -249,8 +251,12 @@ export const SecretOverrideRow = ({
             className={isSingleEnvView ? "mr-1" : "-mr-1.5"}
             isSaveDisabled={isSubmitting || !canSaveOverride}
             isUndoDisabled={isSubmitting}
-            saveLabel={isCreatingOverride ? "Create override" : "Save override"}
-            undoLabel={isCreatingOverride ? "Cancel override" : "Undo changes"}
+            saveLabel={
+              isCreatingOverride ? t("secret-row.create-override") : t("secret-row.save-override")
+            }
+            undoLabel={
+              isCreatingOverride ? t("secret-row.cancel-override") : t("secret-row.undo-changes")
+            }
             onSave={submitForm}
             onUndo={handleFormReset}
           />
@@ -260,7 +266,7 @@ export const SecretOverrideRow = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton
-                    aria-label="Copy Override"
+                    aria-label={t("secret-row.copy-override")}
                     isDisabled={!canFetchOverrideValue}
                     onClick={handleCopyOverrideToClipboard}
                     variant="ghost-muted"
@@ -269,7 +275,7 @@ export const SecretOverrideRow = ({
                     <CopyIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Copy Override</TooltipContent>
+                <TooltipContent>{t("secret-row.copy-override")}</TooltipContent>
               </Tooltip>
             )}
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
@@ -278,16 +284,15 @@ export const SecretOverrideRow = ({
                   <AlertDialogMedia>
                     <TrashIcon />
                   </AlertDialogMedia>
-                  <AlertDialogTitle>Remove Override</AlertDialogTitle>
+                  <AlertDialogTitle>{t("secret-row.remove-override")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to remove this personal override? The shared secret value
-                    will be used instead.
+                    {t("secret-row.remove-override-description")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t("secret-row.cancel")}</AlertDialogCancel>
                   <AlertDialogAction variant="danger" onClick={handleDeleteOverride}>
-                    Remove
+                    {t("secret-row.remove")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -295,7 +300,11 @@ export const SecretOverrideRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label={isCreatingOverride ? "Cancel Override" : "Remove Override"}
+                  aria-label={
+                    isCreatingOverride
+                      ? t("secret-row.cancel-override-action")
+                      : t("secret-row.remove-override")
+                  }
                   onClick={
                     isCreatingOverride
                       ? () => {
@@ -312,7 +321,9 @@ export const SecretOverrideRow = ({
                 </IconButton>
               </TooltipTrigger>
               <TooltipContent>
-                {isCreatingOverride ? "Cancel Override" : "Remove Override"}
+                {isCreatingOverride
+                  ? t("secret-row.cancel-override-action")
+                  : t("secret-row.remove-override")}
               </TooltipContent>
             </Tooltip>
           </>

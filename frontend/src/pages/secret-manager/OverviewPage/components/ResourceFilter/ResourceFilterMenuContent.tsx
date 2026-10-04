@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BracesIcon, SearchIcon, TagsIcon, XIcon } from "lucide-react";
 
 import {
@@ -44,10 +45,11 @@ export function ResourceFilterMenuContent({
   selectedTagSlugs,
   onToggleTag,
   onClearTags,
-  menuLabel = "Filter by Resource",
+  menuLabel,
   onOpenMetadata,
   metadataCount = 0
 }: Props) {
+  const { t } = useTranslation();
   const [tagSearch, setTagSearch] = useState("");
 
   const tagCount = Object.values(selectedTagSlugs).filter(Boolean).length;
@@ -58,7 +60,7 @@ export function ResourceFilterMenuContent({
 
   return (
     <>
-      <DropdownMenuLabel>{menuLabel}</DropdownMenuLabel>
+      <DropdownMenuLabel>{menuLabel ?? t("secret-actions.filter.by-resource")}</DropdownMenuLabel>
       {resourceTypes.map((rt) => (
         <DropdownMenuCheckboxItem
           key={rt.type}
@@ -76,7 +78,7 @@ export function ResourceFilterMenuContent({
       <DropdownMenuSub onOpenChange={(open) => !open && setTagSearch("")}>
         <DropdownMenuSubTrigger className="gap-2">
           <TagsIcon className="size-4 shrink-0 text-muted" />
-          <span className="flex-1">Tags</span>
+          <span className="flex-1">{t("secret-actions.filter.tags")}</span>
           {tagCount > 0 && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -93,7 +95,7 @@ export function ResourceFilterMenuContent({
                   <XIcon className="size-2.5" />
                 </Badge>
               </TooltipTrigger>
-              <TooltipContent>Clear tag filters</TooltipContent>
+              <TooltipContent>{t("secret-actions.filter.clear-tags")}</TooltipContent>
             </Tooltip>
           )}
         </DropdownMenuSubTrigger>
@@ -105,7 +107,7 @@ export function ResourceFilterMenuContent({
             <SearchIcon className="size-3.5 shrink-0 text-muted" />
             <input
               className="w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
-              placeholder="Search tags..."
+              placeholder={t("secret-actions.filter.search-tags")}
               value={tagSearch}
               onChange={(e) => setTagSearch(e.target.value)}
               onKeyDown={(e) => e.stopPropagation()}
@@ -113,10 +115,12 @@ export function ResourceFilterMenuContent({
           </div>
           <div className="thin-scrollbar overflow-y-auto p-1">
             {!tags?.length && (
-              <p className="px-2 py-1.5 text-sm text-muted">No tags in this project</p>
+              <p className="px-2 py-1.5 text-sm text-muted">
+                {t("secret-actions.filter.no-tags-project")}
+              </p>
             )}
             {Boolean(tags?.length) && !filteredTags?.length && (
-              <p className="px-2 py-1.5 text-sm text-muted">No tags found</p>
+              <p className="px-2 py-1.5 text-sm text-muted">{t("secret-actions.filter.no-tags")}</p>
             )}
             {filteredTags?.map((tag) => (
               <DropdownMenuCheckboxItem
@@ -136,7 +140,7 @@ export function ResourceFilterMenuContent({
       {onOpenMetadata && (
         <DropdownMenuItem className="gap-2" onSelect={onOpenMetadata}>
           <BracesIcon className="size-4 shrink-0 text-muted" />
-          <span className="flex-1">Metadata</span>
+          <span className="flex-1">{t("secret-actions.filter.metadata")}</span>
           {metadataCount > 0 && (
             <Badge variant="project" className="mr-1">
               {metadataCount}

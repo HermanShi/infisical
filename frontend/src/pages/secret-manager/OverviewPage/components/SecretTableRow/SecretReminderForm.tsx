@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -50,55 +51,63 @@ enum ReminderType {
   OneTime = "One Time"
 }
 
-const formSchema = z
-  .object({
-    reminderType: z.enum(["Recurring", "One Time"]),
-    message: z.string().optional().nullable(),
-    recipients: z.array(z.object({ label: z.string(), value: z.string().uuid() })).optional(),
-    repeatDays: z
-      .number()
-      .min(MIN_REPEAT_DAYS, { message: `Must be at least ${MIN_REPEAT_DAYS} day` })
-      .max(MAX_REPEAT_DAYS, { message: `Must be less than ${MAX_REPEAT_DAYS} days` })
-      .nullable()
-      .optional(),
-    nextReminderDate: z.coerce.date().nullable().optional(),
-    fromDate: z.coerce.date().nullable().optional()
-  })
-  .superRefine((data, ctx) => {
-    if (data.reminderType === "One Time") {
-      if (!data.nextReminderDate) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Reminder date is required",
-          path: ["nextReminderDate"]
-        });
-      } else if (data.nextReminderDate <= new Date()) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Reminder date must be in the future",
-          path: ["nextReminderDate"]
-        });
+const buildFormSchema = (messages: {
+  repeatMin: string;
+  repeatMax: string;
+  reminderDateRequired: string;
+  reminderDateFuture: string;
+  startDateRequired: string;
+  startDateFuture: string;
+}) =>
+  z
+    .object({
+      reminderType: z.enum(["Recurring", "One Time"]),
+      message: z.string().optional().nullable(),
+      recipients: z.array(z.object({ label: z.string(), value: z.string().uuid() })).optional(),
+      repeatDays: z
+        .number()
+        .min(MIN_REPEAT_DAYS, { message: messages.repeatMin })
+        .max(MAX_REPEAT_DAYS, { message: messages.repeatMax })
+        .nullable()
+        .optional(),
+      nextReminderDate: z.coerce.date().nullable().optional(),
+      fromDate: z.coerce.date().nullable().optional()
+    })
+    .superRefine((data, ctx) => {
+      if (data.reminderType === "One Time") {
+        if (!data.nextReminderDate) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: messages.reminderDateRequired,
+            path: ["nextReminderDate"]
+          });
+        } else if (data.nextReminderDate <= new Date()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: messages.reminderDateFuture,
+            path: ["nextReminderDate"]
+          });
+        }
       }
-    }
 
-    if (data.reminderType === "Recurring") {
-      if (!data.fromDate) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Start date is required",
-          path: ["fromDate"]
-        });
-      } else if (data.fromDate <= new Date()) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Start date must be in the future",
-          path: ["fromDate"]
-        });
+      if (data.reminderType === "Recurring") {
+        if (!data.fromDate) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: messages.startDateRequired,
+            path: ["fromDate"]
+          });
+        } else if (data.fromDate <= new Date()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: messages.startDateFuture,
+            path: ["fromDate"]
+          });
+        }
       }
-    }
-  });
+    });
 
-type TFormSchema = z.infer<typeof formSchema>;
+type TFormSchema = z.infer<ReturnType<typeof buildFormSchema>>;
 
 type Props = {
   secretId: string;
@@ -118,6 +127,7 @@ export const SecretReminderForm = ({
   reminder,
   onClose
 }: Props) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { projectId, currentProject } = useProject();
   const { permission } = useProjectPermission();
@@ -163,7 +173,16 @@ export const SecretReminderForm = ({
       fromDate: reminder?.fromDate || null,
       recipients: []
     },
-    resolver: zodResolver(formSchema)
+    resolver: zodResolver(
+      buildFormSchema({
+        repeatMin: t("secret-row.repeat-min", { count: MIN_REPEAT_DAYS }),
+        repeatMax: t("secret-row.repeat-max", { count: MAX_REPEAT_DAYS }),
+        reminderDateRequired: t("secret-row.reminder-date-required"),
+        reminderDateFuture: t("secret-row.reminder-date-future"),
+        startDateRequired: t("secret-row.start-date-required"),
+        startDateFuture: t("secret-row.start-date-future")
+      })
+    )
   });
 
   const reminderType = watch("reminderType");
@@ -224,7 +243,7 @@ export const SecretReminderForm = ({
 
     createNotification({
       type: "success",
-      text: `Successfully ${isEditMode ? "updated" : "created"} secret reminder`
+      text: t(isEditMode ? "secret-row.reminder-updated" : "secret-row.reminder-created")
     });
 
     reset();
@@ -239,21 +258,21 @@ export const SecretReminderForm = ({
 
     createNotification({
       type: "success",
-      text: "Successfully deleted reminder"
+      text: t("secret-row.reminder-deleted")
     });
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
       <div>
-        <p className="text-sm font-medium">{isEditMode ? "Update" : "Create"} Reminder</p>
-        <p className="mt-1 text-xs text-accent">
-          Set up a reminder for when this secret should be rotated.
+        <p className="text-sm font-medium">
+          {t(isEditMode ? "secret-row.update-reminder" : "secret-row.create-reminder")}
         </p>
+        <p className="mt-1 text-xs text-accent">{t("secret-row.reminder-hint")}</p>
       </div>
 
       <Field>
-        <FieldLabel className="text-xs">Recurrence</FieldLabel>
+        <FieldLabel className="text-xs">{t("secret-row.recurrence")}</FieldLabel>
         <FieldContent>
           <Controller
             name="reminderType"
@@ -273,7 +292,9 @@ export const SecretReminderForm = ({
                 <SelectContent position="popper">
                   {Object.values(ReminderType).map((type) => (
                     <SelectItem value={type} key={type}>
-                      {type}
+                      {type === ReminderType.Recurring
+                        ? t("secret-row.recurring")
+                        : t("secret-row.one-time")}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -286,7 +307,7 @@ export const SecretReminderForm = ({
       {reminderType === ReminderType.Recurring ? (
         <div className="flex items-start gap-3">
           <Field className="flex-1">
-            <FieldLabel className="text-xs">Interval (days)</FieldLabel>
+            <FieldLabel className="text-xs">{t("secret-row.interval-days")}</FieldLabel>
             <FieldContent>
               <Controller
                 control={control}
@@ -309,8 +330,12 @@ export const SecretReminderForm = ({
                       <FieldError errors={[error]} />
                     ) : (
                       <FieldDescription className={field.value ? "opacity-100" : "opacity-0"}>
-                        Every {field.value && field.value > 1 ? `${field.value} days` : "day"}
-                        {fromDate ? ` from ${format(fromDate, "MM/dd/yy")}` : ""}
+                        {field.value && field.value > 1
+                          ? t("secret-row.every-days", { count: field.value })
+                          : t("secret-row.every-day")}
+                        {fromDate
+                          ? ` ${t("secret-row.from-date", { date: format(fromDate, "MM/dd/yy") })}`
+                          : ""}
                       </FieldDescription>
                     )}
                   </>
@@ -319,7 +344,7 @@ export const SecretReminderForm = ({
             </FieldContent>
           </Field>
           <Field className="flex-1">
-            <FieldLabel className="text-xs">Start Date</FieldLabel>
+            <FieldLabel className="text-xs">{t("secret-row.start-date")}</FieldLabel>
             <FieldContent>
               <Controller
                 control={control}
@@ -335,7 +360,11 @@ export const SecretReminderForm = ({
                           isDisabled={!canEditSecret}
                         >
                           <CalendarIcon className="mr-2 size-4" />
-                          {field.value ? format(field.value, "P") : <span>Pick a date</span>}
+                          {field.value ? (
+                            format(field.value, "P")
+                          ) : (
+                            <span>{t("secret-row.pick-a-date")}</span>
+                          )}
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent align="end" className="w-auto p-0">
@@ -356,7 +385,7 @@ export const SecretReminderForm = ({
         </div>
       ) : (
         <Field>
-          <FieldLabel className="text-xs">Reminder Date</FieldLabel>
+          <FieldLabel className="text-xs">{t("secret-row.reminder-date")}</FieldLabel>
           <FieldContent>
             <Controller
               control={control}
@@ -372,7 +401,11 @@ export const SecretReminderForm = ({
                         isDisabled={!canEditSecret}
                       >
                         <CalendarIcon className="mr-2 size-4" />
-                        {field.value ? format(field.value, "P") : <span>Pick a date</span>}
+                        {field.value ? (
+                          format(field.value, "P")
+                        ) : (
+                          <span>{t("secret-row.pick-a-date")}</span>
+                        )}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="w-auto p-0">
@@ -393,7 +426,7 @@ export const SecretReminderForm = ({
       )}
 
       <Field>
-        <FieldLabel className="text-xs">Note</FieldLabel>
+        <FieldLabel className="text-xs">{t("secret-row.note")}</FieldLabel>
         <FieldContent>
           <Controller
             name="message"
@@ -402,7 +435,7 @@ export const SecretReminderForm = ({
               <TextArea
                 {...field}
                 value={field.value ?? ""}
-                placeholder="Remember to rotate this secret every month."
+                placeholder={t("secret-row.note-placeholder")}
                 className="max-h-32 min-h-16 resize-none"
                 disabled={!canEditSecret}
               />
@@ -412,7 +445,7 @@ export const SecretReminderForm = ({
       </Field>
 
       <Field>
-        <FieldLabel className="text-xs">Recipients</FieldLabel>
+        <FieldLabel className="text-xs">{t("secret-row.recipients")}</FieldLabel>
         <FieldContent>
           <Controller
             control={control}
@@ -421,7 +454,7 @@ export const SecretReminderForm = ({
               <FilterableSelect
                 menuPlacement="top"
                 className="w-full"
-                placeholder="Select recipients..."
+                placeholder={t("secret-row.select-recipients")}
                 isMulti
                 name="recipients"
                 options={memberOptions}
@@ -431,16 +464,12 @@ export const SecretReminderForm = ({
               />
             )}
           />
-          <FieldDescription>
-            If none selected, all project members will be notified.
-          </FieldDescription>
+          <FieldDescription>{t("secret-row.recipients-hint")}</FieldDescription>
         </FieldContent>
       </Field>
 
       {!canEditSecret && (
-        <p className="mt-2 text-xs text-muted">
-          You do not have permission to manage reminders on this secret.
-        </p>
+        <p className="mt-2 text-xs text-muted">{t("secret-row.cannot-manage-reminders")}</p>
       )}
 
       <div className="flex justify-end gap-2">
@@ -454,12 +483,12 @@ export const SecretReminderForm = ({
             isPending={isDeleting}
           >
             <TrashIcon />
-            Delete
+            {t("secret-row.delete")}
           </Button>
         )}
         <div className="flex-1" />
         <Button variant="ghost" size="xs" type="button" onClick={onClose}>
-          Close
+          {t("secret-row.close")}
         </Button>
         {canEditSecret && (
           <Button
@@ -469,7 +498,7 @@ export const SecretReminderForm = ({
             isDisabled={!isDirty || isPending}
             isPending={isCreating}
           >
-            {isEditMode ? "Update" : "Create"} Reminder
+            {t(isEditMode ? "secret-row.update-reminder" : "secret-row.create-reminder")}
           </Button>
         )}
       </div>

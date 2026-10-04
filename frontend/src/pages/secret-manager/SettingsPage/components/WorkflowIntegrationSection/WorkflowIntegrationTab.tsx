@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Plus, Trash2 } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -54,6 +55,7 @@ export const WorkflowIntegrationTab = withProjectPermission(
       "editIntegration"
     ] as const);
 
+    const { t } = useTranslation();
     const { currentProject } = useProject();
     const { data: slackConfig, isPending: isSlackConfigLoading } =
       useGetWorkspaceWorkflowIntegrationConfig({
@@ -77,7 +79,7 @@ export const WorkflowIntegrationTab = withProjectPermission(
       | undefined;
     const removeIntegrationLabel = removeIntegrationData
       ? WORKFLOW_INTEGRATION_PLATFORM_LABELS[removeIntegrationData.integration]
-      : "workflow";
+      : t("settings-tabs.workflow.fallback");
 
     const handleRemoveIntegration = async () => {
       if (!currentProject.id || !removeIntegrationData) {
@@ -93,18 +95,15 @@ export const WorkflowIntegrationTab = withProjectPermission(
       handlePopUpClose("removeIntegration");
       createNotification({
         type: "success",
-        text: `Removed ${removeIntegrationLabel} integration from this project`
+        text: t("settings-tabs.workflow.removed", { platform: removeIntegrationLabel })
       });
     };
 
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Workflow Integrations</CardTitle>
-          <CardDescription>
-            Send notifications for access requests, secret approval requests, and secret sync errors
-            to Slack or Microsoft Teams.
-          </CardDescription>
+          <CardTitle>{t("settings-tabs.workflow.title")}</CardTitle>
+          <CardDescription>{t("settings-tabs.workflow.description")}</CardDescription>
           <CardAction>
             <ProjectPermissionCan
               I={ProjectPermissionActions.Edit}
@@ -118,7 +117,7 @@ export const WorkflowIntegrationTab = withProjectPermission(
                   isDisabled={!isAllowed}
                 >
                   <Plus />
-                  Add integration
+                  {t("settings-tabs.workflow.add")}
                 </Button>
               )}
             </ProjectPermissionCan>
@@ -128,22 +127,24 @@ export const WorkflowIntegrationTab = withProjectPermission(
           {!isConfigLoading && !hasConfiguredIntegration ? (
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>No workflow integrations configured</EmptyTitle>
-                <EmptyDescription>
-                  Add a workflow integration to send this project&apos;s notifications to Slack or
-                  Microsoft Teams.
-                </EmptyDescription>
+                <EmptyTitle>{t("settings-tabs.workflow.empty-title")}</EmptyTitle>
+                <EmptyDescription>{t("settings-tabs.workflow.empty-desc")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-1/5">Provider</TableHead>
-                  <TableHead>Access request notifications</TableHead>
-                  <TableHead>Secret request notifications</TableHead>
-                  <TableHead>Secret sync error notifications</TableHead>
-                  <TableHead className="w-px text-right" aria-label="Actions" />
+                  <TableHead className="w-1/5">
+                    {t("settings-tabs.workflow.col-provider")}
+                  </TableHead>
+                  <TableHead>{t("settings-tabs.workflow.col-access")}</TableHead>
+                  <TableHead>{t("settings-tabs.workflow.col-secret")}</TableHead>
+                  <TableHead>{t("settings-tabs.workflow.col-sync")}</TableHead>
+                  <TableHead
+                    className="w-px text-right"
+                    aria-label={t("settings-tabs.workflow.col-actions")}
+                  />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -188,17 +189,16 @@ export const WorkflowIntegrationTab = withProjectPermission(
                 <Trash2 />
               </AlertDialogMedia>
               <AlertDialogTitle>
-                Remove {removeIntegrationLabel} integration from this project?
+                {t("settings-tabs.workflow.remove-title", { platform: removeIntegrationLabel })}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                This project will stop sending notifications to {removeIntegrationLabel}. You can
-                add the integration again later.
+                {t("settings-tabs.workflow.remove-desc", { platform: removeIntegrationLabel })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("settings-tabs.workflow.cancel")}</AlertDialogCancel>
               <AlertDialogAction variant="danger" onClick={handleRemoveIntegration}>
-                Remove
+                {t("settings-tabs.workflow.remove")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

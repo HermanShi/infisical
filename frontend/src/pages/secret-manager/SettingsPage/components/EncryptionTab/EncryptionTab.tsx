@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FileSaver from "file-saver";
 import { z } from "zod";
@@ -64,6 +65,7 @@ const BackupConfirmationModal = ({
   org?: Organization;
   project?: Project;
 }) => {
+  const { t } = useTranslation();
   const [isGeneratingBackup, setGeneratingBackup] = useToggle();
   const downloadKmsBackup = async () => {
     if (!project || !org) {
@@ -85,7 +87,7 @@ const BackupConfirmationModal = ({
     } catch (err) {
       console.error(err);
       createNotification({
-        text: "Failed to create KMS backup",
+        text: t("settings-tabs.encryption.backup-failed"),
         type: "error"
       });
     }
@@ -97,15 +99,12 @@ const BackupConfirmationModal = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Create KMS Backup</DialogTitle>
-          <DialogDescription>
-            In case of interruptions with your configured external KMS, you can load a backup to set
-            the project&apos;s KMS back to the default Infisical KMS.
-          </DialogDescription>
+          <DialogTitle>{t("settings-tabs.encryption.create-backup")}</DialogTitle>
+          <DialogDescription>{t("settings-tabs.encryption.backup-desc")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("settings-tabs.encryption.cancel")}
           </Button>
           <Button
             variant="project"
@@ -113,7 +112,7 @@ const BackupConfirmationModal = ({
             isPending={isGeneratingBackup}
             isDisabled={isGeneratingBackup}
           >
-            Generate
+            {t("settings-tabs.encryption.generate")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -132,6 +131,7 @@ const LoadBackupModal = ({
   org?: Organization;
   workspace: Project;
 }) => {
+  const { t } = useTranslation();
   const { mutateAsync: loadKmsBackup, isPending } = useLoadProjectKmsBackup(project.id);
   const [backupContent, setBackupContent] = useState("");
   const [backupFiles, setBackupFiles] = useState<File[]>([]);
@@ -153,7 +153,7 @@ const LoadBackupModal = ({
 
     await loadKmsBackup(backupContent);
     createNotification({
-      text: "Successfully loaded KMS backup",
+      text: t("settings-tabs.encryption.backup-loaded"),
       type: "success"
     });
 
@@ -163,7 +163,7 @@ const LoadBackupModal = ({
   const parseFile = (file?: File) => {
     if (!file) {
       createNotification({
-        text: "Failed to parse uploaded file.",
+        text: t("settings-tabs.encryption.parse-failed"),
         type: "error"
       });
       return;
@@ -187,15 +187,12 @@ const LoadBackupModal = ({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Load KMS Backup</DialogTitle>
-          <DialogDescription>
-            By loading a backup, the project&apos;s KMS will be switched to the default Infisical
-            KMS.
-          </DialogDescription>
+          <DialogTitle>{t("settings-tabs.encryption.load-backup")}</DialogTitle>
+          <DialogDescription>{t("settings-tabs.encryption.load-desc")}</DialogDescription>
         </DialogHeader>
         <FileDropzone
           accept=".txt"
-          description=".infisical.txt backup file"
+          description={t("settings-tabs.encryption.backup-file")}
           files={backupFiles}
           accentClassName="text-project"
           activeFrameClassName="text-project"
@@ -212,7 +209,7 @@ const LoadBackupModal = ({
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>
-            Cancel
+            {t("settings-tabs.encryption.cancel")}
           </Button>
           <Button
             variant="project"
@@ -220,7 +217,7 @@ const LoadBackupModal = ({
             isPending={isPending}
             isDisabled={!backupContent || isPending}
           >
-            Continue
+            {t("settings-tabs.encryption.continue")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -229,6 +226,7 @@ const LoadBackupModal = ({
 };
 
 export const EncryptionTab = () => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const { currentProject } = useProject();
 
@@ -263,7 +261,7 @@ export const EncryptionTab = () => {
     );
 
     createNotification({
-      text: "Successfully updated project KMS",
+      text: t("settings-tabs.encryption.updated"),
       type: "success"
     });
   };
@@ -272,17 +270,15 @@ export const EncryptionTab = () => {
     <>
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Key Management</CardTitle>
-          <CardDescription>
-            Select which Key Management System to use for encrypting your project data
-          </CardDescription>
+          <CardTitle>{t("settings-tabs.encryption.title")}</CardTitle>
+          <CardDescription>{t("settings-tabs.encryption.description")}</CardDescription>
           {kmsKeyId !== INTERNAL_KMS_KEY_ID && (
             <CardAction className="flex gap-2">
               <Button variant="outline" onClick={() => handlePopUpOpen("loadBackup")}>
-                Load Backup
+                {t("settings-tabs.encryption.load-backup-button")}
               </Button>
               <Button variant="outline" onClick={() => handlePopUpOpen("createBackupConfirmation")}>
-                Create Backup
+                {t("settings-tabs.encryption.create-backup-button")}
               </Button>
             </CardAction>
           )}
@@ -296,7 +292,9 @@ export const EncryptionTab = () => {
                   name="kmsKeyId"
                   render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Field className="max-w-md">
-                      <FieldLabel htmlFor="kmsKeyId">Key Management System</FieldLabel>
+                      <FieldLabel htmlFor="kmsKeyId">
+                        {t("settings-tabs.encryption.kms")}
+                      </FieldLabel>
                       <Select
                         value={value}
                         onValueChange={onChange}
@@ -305,13 +303,13 @@ export const EncryptionTab = () => {
                         <SelectTrigger
                           id="kmsKeyId"
                           className="w-full"
-                          aria-label="Key Management System"
+                          aria-label={t("settings-tabs.encryption.kms")}
                         >
-                          <SelectValue placeholder="Select a KMS" />
+                          <SelectValue placeholder={t("settings-tabs.encryption.select-kms")} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value={INTERNAL_KMS_KEY_ID} key="kms-internal">
-                            Default Infisical KMS
+                            {t("settings-tabs.encryption.default-kms")}
                           </SelectItem>
                           {externalKmsList?.map((kms) => (
                             <SelectItem value={kms.id} key={`kms-${kms.id}`}>
@@ -338,7 +336,7 @@ export const EncryptionTab = () => {
                   isDisabled={!isAllowed || isSubmitting || !isDirty}
                   isPending={isSubmitting}
                 >
-                  Save
+                  {t("settings-tabs.encryption.save")}
                 </Button>
               )}
             </ProjectPermissionCan>

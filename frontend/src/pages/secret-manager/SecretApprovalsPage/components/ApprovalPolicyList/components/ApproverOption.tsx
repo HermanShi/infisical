@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BanIcon, UserIcon, UsersIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -27,6 +28,7 @@ export const ApproverOption = ({
   option: ApproverOptionData;
   label: string;
 }) => {
+  const { t } = useTranslation();
   const { type, isOrgMembershipActive } = option;
   const isInactive = type === ApproverType.User && isOrgMembershipActive === false;
 
@@ -39,7 +41,7 @@ export const ApproverOption = ({
       {isInactive && (
         <Badge variant="neutral">
           <BanIcon />
-          Inactive
+          {t("approvals-page.common.inactive")}
         </Badge>
       )}
     </div>

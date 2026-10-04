@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BsMicrosoftTeams } from "react-icons/bs";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
@@ -38,6 +39,7 @@ const getChannelNames = (
 ) => (channels?.channelIds ?? []).map((channelId) => channelIdToName[channelId]).filter(Boolean);
 
 export const MicrosoftTeamsConfigRow = ({ handlePopUpOpen, microsoftTeamsConfig }: Props) => {
+  const { t } = useTranslation();
   const { data: microsoftTeamsChannels, isPending: isMicrosoftTeamsChannelsLoading } =
     useGetMicrosoftTeamsIntegrationTeams(microsoftTeamsConfig?.integrationId);
   const microsoftTeamsChannelIdToName = Object.fromEntries(
@@ -75,7 +77,7 @@ export const MicrosoftTeamsConfigRow = ({ handlePopUpOpen, microsoftTeamsConfig 
         )}
       />
       <TableCell>
-        <span className="text-muted">Not supported</span>
+        <span className="text-muted">{t("settings-tabs.workflow.not-supported")}</span>
       </TableCell>
       <TableCell>
         <div className="flex items-center justify-end">
@@ -84,7 +86,7 @@ export const MicrosoftTeamsConfigRow = ({ handlePopUpOpen, microsoftTeamsConfig 
               <IconButton
                 variant="ghost"
                 size="xs"
-                aria-label="Actions for Microsoft Teams integration"
+                aria-label={t("settings-tabs.workflow.teams-actions")}
               >
                 <MoreHorizontal />
               </IconButton>
@@ -104,7 +106,7 @@ export const MicrosoftTeamsConfigRow = ({ handlePopUpOpen, microsoftTeamsConfig 
                     }
                   >
                     <Pencil />
-                    Edit
+                    {t("settings-tabs.workflow.edit")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>
@@ -124,7 +126,7 @@ export const MicrosoftTeamsConfigRow = ({ handlePopUpOpen, microsoftTeamsConfig 
                     }
                   >
                     <Trash2 />
-                    Remove
+                    {t("settings-tabs.workflow.remove")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>

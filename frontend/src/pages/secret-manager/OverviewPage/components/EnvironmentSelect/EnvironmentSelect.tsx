@@ -1,4 +1,5 @@
 import { SetStateAction, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react";
 
@@ -40,6 +41,7 @@ type Props = {
 };
 
 export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }: Props) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
 
@@ -72,9 +74,9 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
   if (selectedEnvs.length === 1) {
     label = selectedEnvs[0].name;
   } else if (selectedEnvs.length > 0 && selectedEnvs.length < projectEnvs.length) {
-    label = `${selectedEnvs.length} Environments`;
+    label = t("secret-resources.env.count", { count: selectedEnvs.length });
   } else {
-    label = "All Environments";
+    label = t("secret-resources.env.all");
   }
 
   const handleSelectAll = () => setSelectedEnvs([]);
@@ -118,7 +120,7 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
         paywallKey="secret-manager.environment-select"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(open) => handlePopUpToggle("upgradePlan", open)}
-        text="Your current plan does not include access to adding custom environments. To unlock this feature, please upgrade to Infisical Pro plan."
+        text={t("secret-resources.env.upgrade-plan")}
       />
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <Tooltip open={isDisabled ? undefined : false}>
@@ -136,7 +138,7 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
-          <TooltipContent>Save or discard pending changes to switch environments</TooltipContent>
+          <TooltipContent>{t("secret-resources.env.pending-changes")}</TooltipContent>
         </Tooltip>
         <PopoverContent
           align="start"
@@ -144,18 +146,18 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
         >
           <Command className="min-w-0">
             <CommandInput
-              aria-label="Filter environments"
+              aria-label={t("secret-resources.env.filter")}
               value={inputValue}
               onValueChange={setInputValue}
-              placeholder="Filter environments"
+              placeholder={t("secret-resources.env.filter")}
             />
             <CommandList>
-              <CommandEmpty>No environment found.</CommandEmpty>
+              <CommandEmpty>{t("secret-resources.env.none-found")}</CommandEmpty>
               {Boolean(projectEnvs.length) && !inputValue && (
                 <>
                   <CommandGroup>
                     <CommandItem forceMount keywords={[]} onSelect={handleSelectAll}>
-                      All Environments
+                      {t("secret-resources.env.all")}
                       <CheckIcon
                         className={cn(
                           "ml-auto h-4 w-4",
@@ -189,14 +191,16 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
                         <span className="ml-auto inline-flex shrink-0">
                           <Checkbox
                             variant="project"
-                            aria-label={`Select ${env.name}`}
+                            aria-label={t("secret-resources.env.select-aria", { name: env.name })}
                             isChecked={selectedEnvs.some((e) => e.id === env.id)}
                             onCheckedChange={() => handleToggleEnv(env.id)}
                             onClick={(e) => e.stopPropagation()}
                           />
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="right">Add/remove from view</TooltipContent>
+                      <TooltipContent side="right">
+                        {t("secret-resources.env.toggle-view")}
+                      </TooltipContent>
                     </Tooltip>
                   </CommandItem>
                 ))}
@@ -216,13 +220,13 @@ export function EnvironmentSelect({ selectedEnvs, setSelectedEnvs, isDisabled }:
                     onSelect={handleAddEnvironment}
                   >
                     <PlusIcon className="h-4 w-4 shrink-0" />
-                    <span>Add Environment</span>
+                    <span>{t("secret-resources.env.add")}</span>
                   </CommandItem>
                 )}
               </ProjectPermissionCan>
             </CommandGroup>
             <div className="border-t border-border px-2 py-1.5 text-[10px] text-muted">
-              Use the checkboxes to select multiple environments.
+              {t("secret-resources.env.multi-hint")}
             </div>
           </Command>
         </PopoverContent>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LockIcon } from "lucide-react";
 
 import {
@@ -17,6 +18,8 @@ type Props = {
 };
 
 export const SecretNoAccessTableRow = ({ environments = [], count }: Props) => {
+  const { t } = useTranslation();
+
   return (
     <>
       {Array.from(Array(count)).map((_, j) => (
@@ -27,7 +30,7 @@ export const SecretNoAccessTableRow = ({ environments = [], count }: Props) => {
                 <TooltipTrigger asChild>
                   <LockIcon className="text-secret/50" />
                 </TooltipTrigger>
-                <TooltipContent>You do not have permission to view this secret</TooltipContent>
+                <TooltipContent>{t("secret-row.cannot-view-secret")}</TooltipContent>
               </Tooltip>
             </div>
           </TableCell>

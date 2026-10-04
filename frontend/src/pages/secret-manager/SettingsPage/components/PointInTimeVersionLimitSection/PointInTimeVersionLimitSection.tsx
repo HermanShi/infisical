@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -19,13 +21,21 @@ import { useProject, useProjectPermission } from "@app/context";
 import { useUpdateProject } from "@app/hooks/api";
 import { ProjectMembershipRole } from "@app/hooks/api/roles/types";
 
-const formSchema = z.object({
-  pitVersionLimit: z.coerce.number().min(1).max(100)
-});
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-type TForm = z.infer<typeof formSchema>;
+const buildFormSchema = (t: TTranslate) =>
+  z.object({
+    pitVersionLimit: z.coerce
+      .number({ invalid_type_error: t("settings-tabs.retention.invalid") })
+      .min(1, { message: t("settings-tabs.retention.min") })
+      .max(100, { message: t("settings-tabs.retention.max") })
+  });
+
+type TForm = z.infer<ReturnType<typeof buildFormSchema>>;
 
 export const PointInTimeVersionLimitSection = () => {
+  const { t } = useTranslation();
+  const formSchema = useMemo(() => buildFormSchema(t), [t]);
   const { mutateAsync: updateProject } = useUpdateProject();
 
   const { currentProject, projectId } = useProject();
@@ -51,7 +61,7 @@ export const PointInTimeVersionLimitSection = () => {
     });
 
     createNotification({
-      text: "Successfully updated version limit",
+      text: t("settings-tabs.retention.updated"),
       type: "success"
     });
   };
@@ -60,11 +70,8 @@ export const PointInTimeVersionLimitSection = () => {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Version Retention</CardTitle>
-        <CardDescription>
-          This defines the maximum number of recent secret versions to keep per folder. Excess
-          versions will be removed at midnight (UTC) each day.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.retention.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.retention.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(handleVersionLimitSubmit)} autoComplete="off">
@@ -74,7 +81,9 @@ export const PointInTimeVersionLimitSection = () => {
             name="pitVersionLimit"
             render={({ field, fieldState: { error } }) => (
               <Field className="max-w-xs">
-                <FieldLabel htmlFor="pitVersionLimit">Recent versions to keep</FieldLabel>
+                <FieldLabel htmlFor="pitVersionLimit">
+                  {t("settings-tabs.retention.label")}
+                </FieldLabel>
                 <Input
                   id="pitVersionLimit"
                   type="number"
@@ -95,7 +104,7 @@ export const PointInTimeVersionLimitSection = () => {
             isPending={isSubmitting}
             isDisabled={!isAdmin || !isDirty}
           >
-            Save
+            {t("settings-tabs.encryption.save")}
           </Button>
         </form>
       </CardContent>

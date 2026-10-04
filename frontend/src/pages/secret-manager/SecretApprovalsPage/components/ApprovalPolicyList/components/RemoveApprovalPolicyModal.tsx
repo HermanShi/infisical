@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CheckIcon, LoaderCircleIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -42,6 +43,7 @@ export const RemoveApprovalPolicyModal = ({
   isOpen,
   onOpenChange
 }: Props) => {
+  const { t } = useTranslation();
   const deleteSecretApprovalPolicy = useDeleteSecretApprovalPolicy();
   const deleteAccessApprovalPolicy = useDeleteAccessApprovalPolicy();
 
@@ -99,10 +101,18 @@ export const RemoveApprovalPolicyModal = ({
     }
     createNotification({
       type: "success",
-      text: "Successfully deleted policy"
+      text: t("approvals-page.remove.deleted")
     });
     onOpenChange(false);
   };
+
+  let openRequestsTitle = t("approvals-page.remove.none");
+  if (hasOpenRequests) {
+    openRequestsTitle =
+      (openCount ?? 0) > 1
+        ? t("approvals-page.remove.open-many", { count: openCount })
+        : t("approvals-page.remove.open-one", { count: openCount });
+  }
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
@@ -111,26 +121,22 @@ export const RemoveApprovalPolicyModal = ({
           <AlertDialogMedia>
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Do you want to remove this policy?</AlertDialogTitle>
-          <AlertDialogDescription>Removing this policy cannot be undone.</AlertDialogDescription>
+          <AlertDialogTitle>{t("approvals-page.remove.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("approvals-page.remove.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         {isCheckingRequests ? (
           <div className="flex w-full items-center gap-2 p-2">
             <LoaderCircleIcon className="size-4 animate-spin text-muted" />
-            <span className="text-sm text-muted">Checking for open requests...</span>
+            <span className="text-sm text-muted">{t("approvals-page.remove.checking")}</span>
           </div>
         ) : (
           <Alert variant={hasOpenRequests ? "warning" : "success"}>
             {hasOpenRequests ? <TriangleAlertIcon /> : <CheckIcon />}
-            <AlertTitle>
-              {hasOpenRequests
-                ? `This policy has ${openCount} open request${(openCount ?? 0) > 1 ? "s" : ""}`
-                : "This policy has no open requests"}
-            </AlertTitle>
+            <AlertTitle>{openRequestsTitle}</AlertTitle>
             <AlertDescription>
               {hasOpenRequests
-                ? "Removing this policy will close all open requests."
-                : "This policy is safe to remove."}
+                ? t("approvals-page.remove.will-close")
+                : t("approvals-page.remove.safe")}
             </AlertDescription>
           </Alert>
         )}
@@ -142,27 +148,28 @@ export const RemoveApprovalPolicyModal = ({
         >
           <Field>
             <FieldLabel>
-              Type <span className="font-bold">remove</span> to confirm
+              {t("approvals-page.remove.type-prefix")} <span className="font-bold">remove</span>{" "}
+              {t("approvals-page.remove.type-suffix")}
             </FieldLabel>
             <FieldContent>
               <Input
                 value={inputData}
                 onChange={(e) => setInputData(e.target.value)}
-                placeholder="Type remove here"
+                placeholder={t("approvals-page.remove.placeholder")}
                 autoComplete="off"
               />
             </FieldContent>
           </Field>
         </form>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("approvals-page.common.cancel")}</AlertDialogCancel>
           <Button
             variant="danger"
             onClick={handleDeletePolicy}
             isPending={isDeleting}
             isDisabled={!isConfirmed || isDeleting || isCheckingRequests}
           >
-            Remove
+            {t("approvals-page.remove.remove")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

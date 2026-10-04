@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,7 +11,7 @@ import {
   AlertDialogTitle
 } from "@app/components/v3";
 
-import { FOLDER_ROLE_TIER_LABELS } from "./folder-access.const";
+import { FOLDER_ROLE_TIER_LABEL_KEYS } from "./folder-access.const";
 import { TFolderAccessActor } from "./folder-access.utils";
 
 type Props = {
@@ -29,22 +31,34 @@ export const RemoveFolderAccessDialog = ({
   folderPath,
   environmentName
 }: Props) => {
+  const { t } = useTranslation();
   const isOpen = Boolean(actor);
 
-  const tierLabel = actor?.access ? FOLDER_ROLE_TIER_LABELS[actor.access.permission] : null;
+  const tierLabel = actor?.access ? t(FOLDER_ROLE_TIER_LABEL_KEYS[actor.access.permission]) : null;
+  const actorKind = t(
+    actor?.type === "identity" ? "secret-resources.folder.identity" : "secret-resources.folder.user"
+  );
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove Folder Access</AlertDialogTitle>
+          <AlertDialogTitle>{t("secret-resources.folder.remove-title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            The {actor?.type === "identity" ? "identity" : "user"}{" "}
-            <span className="font-medium text-foreground">{actor?.name}</span> will fall back to
-            their project role permissions in{" "}
-            <span className="font-mono text-foreground">{folderPath}</span> on {environmentName}.
-            {tierLabel ? ` This ${tierLabel} grant currently replaces` : " This grant replaces"}{" "}
-            those permissions on this folder, so removing it can broaden their access.
+            {tierLabel
+              ? t("secret-resources.folder.remove-description", {
+                  actorKind,
+                  name: actor?.name,
+                  folderPath,
+                  environmentName,
+                  tierLabel
+                })
+              : t("secret-resources.folder.remove-description-no-tier", {
+                  actorKind,
+                  name: actor?.name,
+                  folderPath,
+                  environmentName
+                })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -105,7 +119,7 @@ export const RemoveFolderAccessDialog = ({
         </div> */}
 
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("secret-resources.common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="danger"
             isPending={isPending}
@@ -114,7 +128,7 @@ export const RemoveFolderAccessDialog = ({
               if (actor) onConfirm(actor);
             }}
           >
-            Remove Access
+            {t("secret-resources.folder.remove-access")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

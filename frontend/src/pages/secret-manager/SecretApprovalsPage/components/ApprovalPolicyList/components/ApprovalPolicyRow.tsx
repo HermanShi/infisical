@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { BanIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import {
@@ -58,6 +59,7 @@ export const ApprovalPolicyRow = ({
   onEdit,
   onDelete
 }: Props) => {
+  const { t } = useTranslation();
   const labels = useMemo(() => {
     const entityInSameSequence = groupApproversBySequence(policy.approvers, policy.approvals);
 
@@ -85,8 +87,10 @@ export const ApprovalPolicyRow = ({
 
   return (
     <TableRow>
-      <TableCell title={policy.name || "Unnamed Policy"}>
-        {policy.name || <span className="text-muted">Unnamed Policy</span>}
+      <TableCell title={policy.name || t("approvals-page.common.unnamed-policy")}>
+        {policy.name || (
+          <span className="text-muted">{t("approvals-page.common.unnamed-policy")}</span>
+        )}
       </TableCell>
       <TableCell title={environmentNames}>{environmentNames}</TableCell>
       <TableCell title={policy.secretPath || "*"}>{policy.secretPath || "*"}</TableCell>
@@ -97,17 +101,25 @@ export const ApprovalPolicyRow = ({
               <button
                 type="button"
                 className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`View approvers for ${policy.name || "unnamed policy"}`}
+                aria-label={t("approvals-page.common.view-approvers", {
+                  name: policy.name || t("approvals-page.common.unnamed-policy-lower")
+                })}
               >
                 <Icon />
-                <span>{policyDetails[policy.policyType].name}</span>
+                <span>
+                  {policy.policyType === PolicyType.AccessPolicy
+                    ? t("approvals-page.policies.access-policy")
+                    : t("approvals-page.policies.change-policy")}
+                </span>
               </button>
             </Badge>
           </PopoverTrigger>
           <PopoverContent
             align="end"
             className="max-h-96 thin-scrollbar w-64 overflow-y-auto px-3 py-2.5"
-            aria-label={`Approvers for ${policy.name || "unnamed policy"}`}
+            aria-label={t("approvals-page.common.approvers-for", {
+              name: policy.name || t("approvals-page.common.unnamed-policy-lower")
+            })}
           >
             {labels && labels.length > 0 ? (
               <div className="flex flex-col gap-3">
@@ -117,11 +129,16 @@ export const ApprovalPolicyRow = ({
                     className="border-b border-foreground/10 pb-3 last:border-0 last:pb-0"
                   >
                     <div className="mb-1.5 font-medium text-foreground">
-                      {labels.length > 1 && `Step ${el.sequence} · `}
-                      {el.approvals} {el.approvals === 1 ? "approval" : "approvals"} required
+                      {labels.length > 1 &&
+                        `${t("approvals-page.common.step", { number: el.sequence })} · `}
+                      {el.approvals === 1
+                        ? t("approvals-page.common.approval-required-one", { count: el.approvals })
+                        : t("approvals-page.common.approval-required-many", {
+                            count: el.approvals
+                          })}
                     </div>
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
-                      <dt className="text-muted">Users</dt>
+                      <dt className="text-muted">{t("approvals-page.common.users")}</dt>
                       <dd className="min-w-0 text-foreground">
                         {el.users.length ? (
                           <div className="flex flex-row flex-wrap gap-x-1 gap-y-1">
@@ -135,10 +152,10 @@ export const ApprovalPolicyRow = ({
                                       {approver.name || approver.id}
                                       <Badge variant="neutral">
                                         <BanIcon />
-                                        Removed
+                                        {t("approvals-page.common.removed")}
                                       </Badge>
                                       <span className="sr-only">
-                                        This user has been removed from the project.
+                                        {t("approvals-page.common.removed-from-project")}
                                       </span>
                                     </span>
                                     {!isLast && ","}
@@ -157,11 +174,10 @@ export const ApprovalPolicyRow = ({
                                     {getMemberLabel(member)}
                                     <Badge variant="neutral">
                                       <BanIcon />
-                                      Inactive
+                                      {t("approvals-page.common.inactive")}
                                     </Badge>
                                     <span className="sr-only">
-                                      This user has been deactivated and no longer has an active
-                                      organization membership.
+                                      {t("approvals-page.common.inactive-membership")}
                                     </span>
                                   </span>
                                   {!isLast && ","}
@@ -170,19 +186,21 @@ export const ApprovalPolicyRow = ({
                             })}
                           </div>
                         ) : (
-                          <span className="text-muted">None</span>
+                          <span className="text-muted">{t("approvals-page.common.none")}</span>
                         )}
                       </dd>
-                      <dt className="text-muted">Groups</dt>
+                      <dt className="text-muted">{t("approvals-page.common.groups")}</dt>
                       <dd className="min-w-0 text-foreground">
-                        {el.groupLabels || <span className="text-muted">None</span>}
+                        {el.groupLabels || (
+                          <span className="text-muted">{t("approvals-page.common.none")}</span>
+                        )}
                       </dd>
                     </dl>
                   </div>
                 ))}
               </div>
             ) : (
-              <span className="text-sm text-muted">No approvers configured.</span>
+              <span className="text-sm text-muted">{t("approvals-page.common.no-approvers")}</span>
             )}
           </PopoverContent>
         </Popover>
@@ -190,7 +208,7 @@ export const ApprovalPolicyRow = ({
       <TableCell variant="action">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <IconButton aria-label="Options" variant="ghost" size="xs">
+            <IconButton aria-label={t("approvals-page.common.options")} variant="ghost" size="xs">
               <EllipsisIcon />
             </IconButton>
           </DropdownMenuTrigger>
@@ -198,19 +216,23 @@ export const ApprovalPolicyRow = ({
             <DropdownMenuItem
               onClick={onEdit}
               isDisabled={!canEdit}
-              title={canEdit ? undefined : (editDisabledReason ?? "Access restricted")}
+              title={
+                canEdit
+                  ? undefined
+                  : (editDisabledReason ?? t("approvals-page.common.access-restricted"))
+              }
             >
               <PencilIcon />
-              Edit Policy
+              {t("approvals-page.common.edit-policy")}
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="danger"
               onClick={onDelete}
               isDisabled={!canDelete}
-              title={canDelete ? undefined : "Access restricted"}
+              title={canDelete ? undefined : t("approvals-page.common.access-restricted")}
             >
               <Trash2Icon />
-              Delete Policy
+              {t("approvals-page.common.delete-policy")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

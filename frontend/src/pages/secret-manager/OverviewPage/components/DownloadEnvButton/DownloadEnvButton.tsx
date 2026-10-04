@@ -51,13 +51,13 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
   const isEmpty = !isPreflightLoading && !isPreflightError && !hasDownloadableSecrets;
   const isDisabled = environments.length !== 1 || isPreflightLoading || isEmpty;
 
-  let tooltipContent = t("dashboard.export.tooltip");
+  let tooltipContent = t("secret-actions.export.tooltip");
   if (environments.length !== 1) {
-    tooltipContent = t("dashboard.export.select-one-environment");
+    tooltipContent = t("secret-actions.export.select-one-environment");
   } else if (isPreflightLoading) {
-    tooltipContent = t("dashboard.export.checking");
+    tooltipContent = t("secret-actions.export.checking");
   } else if (isEmpty) {
-    tooltipContent = t("dashboard.export.none-in-folder");
+    tooltipContent = t("secret-actions.export.none-in-folder");
   }
 
   const handleSecretExport = async (action: ExportAction) => {
@@ -76,8 +76,8 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       const file = formatSecretEnvFile(localSecrets, localImportedSecrets);
       if (!file) {
         createNotification({
-          title: t("dashboard.export.none-in-folder"),
-          text: t("dashboard.export.none-to-export"),
+          title: t("secret-actions.export.none-in-folder"),
+          text: t("secret-actions.export.none-to-export"),
           type: "info"
         });
         return;
@@ -86,8 +86,8 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       if (action === "clipboard") {
         await navigator.clipboard.writeText(file);
         createNotification({
-          title: t("dashboard.export.copied-title"),
-          text: t("dashboard.export.copied-text"),
+          title: t("secret-actions.export.copied-title"),
+          text: t("secret-actions.export.copied-text"),
           type: "success"
         });
       } else {
@@ -99,16 +99,16 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
 
         if (error?.error === ApiErrorTypes.ForbiddenError && error.message.includes("readValue")) {
           createNotification({
-            title: t("dashboard.export.no-permission-title"),
-            text: t("dashboard.export.no-permission-text"),
+            title: t("secret-actions.export.no-permission-title"),
+            text: t("secret-actions.export.no-permission-text"),
             type: "error"
           });
           return;
         }
       }
       createNotification({
-        title: t("dashboard.export.failed-title"),
-        text: t("dashboard.export.failed-text"),
+        title: t("secret-actions.export.failed-title"),
+        text: t("secret-actions.export.failed-text"),
         type: "error"
       });
     } finally {
@@ -123,7 +123,7 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
           <span className="inline-flex">
             <DropdownMenuTrigger asChild>
               <IconButton
-                aria-label={t("dashboard.export.aria")}
+                aria-label={t("secret-actions.export.aria")}
                 variant="outline"
                 size="md"
                 isDisabled={isDisabled}
@@ -139,16 +139,19 @@ export const DownloadEnvButton = ({ environments, projectId, secretPath }: Props
       <DropdownMenuContent align="end">
         {preflightData && (
           <DropdownMenuLabel>
-            {secretCount} {secretCount === 1 ? t("dashboard.export.secret-count") : t("dashboard.export.secrets-count")}
+            {secretCount}{" "}
+            {secretCount === 1
+              ? t("secret-actions.export.secret-count")
+              : t("secret-actions.export.secrets-count")}
           </DropdownMenuLabel>
         )}
         <DropdownMenuItem onClick={() => handleSecretExport("clipboard")}>
           <CopyIcon />
-          {t("dashboard.export.copy")}
+          {t("secret-actions.export.copy")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleSecretExport("download")}>
           <DownloadIcon />
-          {t("dashboard.export.download")}
+          {t("secret-actions.export.download")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

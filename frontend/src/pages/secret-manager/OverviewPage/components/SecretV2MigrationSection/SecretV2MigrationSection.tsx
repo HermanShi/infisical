@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleXIcon, TriangleAlertIcon } from "lucide-react";
@@ -46,6 +47,7 @@ const formSchema = z.object({
 });
 
 export const SecretV2MigrationSection = () => {
+  const { t } = useTranslation();
   const { popUp, handlePopUpOpen, handlePopUpToggle } = usePopUp(["migrationInfo"] as const);
   const { currentProject } = useProject();
   const queryClient = useQueryClient();
@@ -75,7 +77,7 @@ export const SecretV2MigrationSection = () => {
 
   useEffect(() => {
     if (isProjectUpgraded && migrateProjectToV3.data) {
-      createNotification({ type: "success", text: "Project upgrade completed successfully" });
+      createNotification({ type: "success", text: t("secret-resources.migration.completed") });
       migrateProjectToV3.reset();
       queryClient.invalidateQueries({
         queryKey: projectKeys.getAllUserProjects()
@@ -93,7 +95,7 @@ export const SecretV2MigrationSection = () => {
     await migrateProjectToV3.mutateAsync({ projectId: currentProject?.id || "" });
     refetch();
     createNotification({
-      text: "Project upgrade started",
+      text: t("secret-resources.migration.started"),
       type: "success"
     });
   };
@@ -103,30 +105,26 @@ export const SecretV2MigrationSection = () => {
     <div className="flex w-full flex-col gap-3">
       {isUpgrading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/80 backdrop-blur-sm">
-          <Spinner size="lg" label="Upgrading secrets engine" />
+          <Spinner size="lg" label={t("secret-resources.migration.upgrading-label")} />
           <div className="ml-4 flex flex-col gap-1 text-foreground">
-            <div className="text-3xl font-medium">Please wait</div>
-            <span>Upgrading secrets engine...</span>
+            <div className="text-3xl font-medium">
+              {t("secret-resources.migration.please-wait")}
+            </div>
+            <span>{t("secret-resources.migration.upgrading")}</span>
           </div>
         </div>
       )}
       <AccessRestrictedDialog
-        title="Upgrade your secrets engine to view your project dashboard."
+        title={t("secret-resources.migration.gate-title")}
         subtitle={null}
         description={
           <>
-            <p>
-              Your existing secret-fetching workflows will continue to work. To view secrets in the
-              UI, upgrade your project’s secrets engine.
-            </p>
-            <p>
-              The upgrade takes 1–2 minutes with no downtime and delivers up to 10× faster
-              performance plus support for your own KMS provider.
-            </p>
+            <p>{t("secret-resources.migration.gate-body-1")}</p>
+            <p>{t("secret-resources.migration.gate-body-2")}</p>
           </>
         }
         badgeIcon={<TriangleAlertIcon />}
-        badgeLabel="Upgrade Required"
+        badgeLabel={t("secret-resources.migration.required")}
         docsUrl={null}
         showGoBack={false}
         action={
@@ -137,17 +135,16 @@ export const SecretV2MigrationSection = () => {
             isPending={migrateProjectToV3.isPending}
             isFullWidth
           >
-            {isAdmin ? "Upgrade Secrets Engine" : "Upgrade requires admin privilege"}
+            {isAdmin
+              ? t("secret-resources.migration.upgrade")
+              : t("secret-resources.migration.admin-required")}
           </Button>
         }
       />
       {didProjectUpgradeFailed && (
         <Alert variant="danger">
           <CircleXIcon />
-          <AlertDescription>
-            Secrets engine upgrade unsuccessful. For assistance, please contact the Infisical
-            support team.
-          </AlertDescription>
+          <AlertDescription>{t("secret-resources.migration.failed")}</AlertDescription>
         </Alert>
       )}
       <Dialog
@@ -156,15 +153,16 @@ export const SecretV2MigrationSection = () => {
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Upgrade Checklist</DialogTitle>
+            <DialogTitle>{t("secret-resources.migration.checklist-title")}</DialogTitle>
             <DialogDescription>
-              To ensure smooth transition, please ensure the following requirements are met before
-              upgrading this project.
+              {t("secret-resources.migration.checklist-description")}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(handleMigrationSecretV2)} className="flex flex-col gap-6">
             <FieldSet>
-              <FieldLegend className="sr-only">Upgrade requirements</FieldLegend>
+              <FieldLegend className="sr-only">
+                {t("secret-resources.migration.requirements-legend")}
+              </FieldLegend>
               <FieldGroup>
                 <Controller
                   control={control}
@@ -182,10 +180,10 @@ export const SecretV2MigrationSection = () => {
                       />
                       <FieldContent>
                         <FieldLabel htmlFor="is-cli-checked" className="cursor-pointer" size="sm">
-                          Infisical CLI version is v0.25.0 or above.
+                          {t("secret-resources.migration.cli-version")}
                         </FieldLabel>
                         <FieldError>
-                          {error && "Confirm this requirement before upgrading."}
+                          {error && t("secret-resources.migration.confirm-requirement")}
                         </FieldError>
                       </FieldContent>
                     </Field>
@@ -211,10 +209,10 @@ export const SecretV2MigrationSection = () => {
                           className="cursor-pointer"
                           size="sm"
                         >
-                          Infisical Kubernetes Operator version is v0.7.0 or above.
+                          {t("secret-resources.migration.operator-version")}
                         </FieldLabel>
                         <FieldError>
-                          {error && "Confirm this requirement before upgrading."}
+                          {error && t("secret-resources.migration.confirm-requirement")}
                         </FieldError>
                       </FieldContent>
                     </Field>
@@ -240,10 +238,10 @@ export const SecretV2MigrationSection = () => {
                           className="cursor-pointer"
                           size="sm"
                         >
-                          Close/merge all open approval/access requests.
+                          {t("secret-resources.migration.close-requests")}
                         </FieldLabel>
                         <FieldError>
-                          {error && "Confirm this requirement before upgrading."}
+                          {error && t("secret-resources.migration.confirm-requirement")}
                         </FieldError>
                       </FieldContent>
                     </Field>
@@ -257,7 +255,7 @@ export const SecretV2MigrationSection = () => {
                 variant="ghost"
                 onClick={() => handlePopUpToggle("migrationInfo")}
               >
-                Cancel
+                {t("secret-resources.common.cancel")}
               </Button>
               <Button
                 type="submit"
@@ -265,7 +263,7 @@ export const SecretV2MigrationSection = () => {
                 isDisabled={!isValid || isSubmitting}
                 isPending={isSubmitting}
               >
-                Confirm Upgrade
+                {t("secret-resources.migration.confirm")}
               </Button>
             </DialogFooter>
           </form>

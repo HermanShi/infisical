@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   CheckIcon,
   CircleXIcon,
@@ -64,6 +65,7 @@ export const SecretApprovalRequestAction = ({
   environment,
   secretPath
 }: Props) => {
+  const { t } = useTranslation();
   const { projectId } = useProject();
   const { hasProjectRole } = useProjectPermission();
   const { mutateAsync: performSecretApprovalMerge, isPending: isMerging } =
@@ -87,7 +89,7 @@ export const SecretApprovalRequestAction = ({
     });
     createNotification({
       type: "success",
-      text: "Successfully merged the request"
+      text: t("approvals-page.detail.merged")
     });
   };
 
@@ -99,7 +101,7 @@ export const SecretApprovalRequestAction = ({
     });
     createNotification({
       type: "success",
-      text: "Successfully updated the request"
+      text: t("approvals-page.action.updated")
     });
   };
 
@@ -123,27 +125,25 @@ export const SecretApprovalRequestAction = ({
                 variant="warning"
               />
               <Label htmlFor="byPassApproval" className="text-xs font-normal text-warning">
-                Merge without waiting for approval (bypass secret change policy)
+                {t("approvals-page.action.bypass-label")}
               </Label>
             </div>
             {byPassApproval && (
               <Field>
                 <FieldLabel htmlFor="bypassReason" className="flex items-center gap-1">
-                  Reason for bypass
+                  {t("approvals-page.review.bypass-reason")}
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <TriangleAlertIcon className="size-3.5 text-warning" />
                     </TooltipTrigger>
-                    <TooltipContent>
-                      Enter a reason for bypassing the secret change policy
-                    </TooltipContent>
+                    <TooltipContent>{t("approvals-page.action.bypass-tooltip")}</TooltipContent>
                   </Tooltip>
                 </FieldLabel>
                 <Input
                   id="bypassReason"
                   value={bypassReasonInput}
                   onChange={(e) => setBypassReasonInput(e.target.value)}
-                  placeholder="Enter reason for bypass (min 10 chars)"
+                  placeholder={t("approvals-page.review.bypass-placeholder")}
                 />
               </Field>
             )}
@@ -158,13 +158,21 @@ export const SecretApprovalRequestAction = ({
             )}
             <div className="flex flex-col">
               <span className="text-sm font-medium text-foreground">
-                {isMergable ? "Good to merge" : "Merging is blocked"}
+                {isMergable
+                  ? t("approvals-page.action.good-to-merge")
+                  : t("approvals-page.action.blocked")}
               </span>
               {!isMergable && (
                 <span className="text-xs text-muted">
-                  At least {approvals} approving review{approvals > 1 ? "s" : ""} required by
-                  eligible reviewers.
-                  {statusChangeByEmail ? ` Reopened by ${statusChangeByEmail}.` : ""}
+                  {t(
+                    approvals > 1
+                      ? "approvals-page.action.reviews-many"
+                      : "approvals-page.action.reviews-one",
+                    { count: approvals }
+                  )}
+                  {statusChangeByEmail
+                    ? ` ${t("approvals-page.action.reopened-by", { email: statusChangeByEmail })}`
+                    : ""}
                 </span>
               )}
             </div>
@@ -178,7 +186,7 @@ export const SecretApprovalRequestAction = ({
                 size="sm"
               >
                 <GitPullRequestClosedIcon />
-                Close Request
+                {t("approvals-page.action.close-request")}
               </Button>
               <Button
                 isDisabled={
@@ -193,13 +201,11 @@ export const SecretApprovalRequestAction = ({
                 size="sm"
               >
                 {isBypassMerge ? <ShieldAlertIcon /> : <GitMergeIcon />}
-                Merge
+                {t("approvals-page.action.merge")}
               </Button>
             </div>
           ) : (
-            <span className="text-sm text-muted">
-              Only approvers, the request author, or project admins can merge
-            </span>
+            <span className="text-sm text-muted">{t("approvals-page.action.only-approvers")}</span>
           )}
         </div>
       </div>
@@ -211,14 +217,16 @@ export const SecretApprovalRequestAction = ({
       return (
         <Alert variant="warning">
           <ShieldAlertIcon />
-          <AlertTitle>Change request merged via bypass</AlertTitle>
+          <AlertTitle>{t("approvals-page.action.merged-bypass-title")}</AlertTitle>
           <AlertDescription>
             <span>
-              {statusChangeByEmail ? `Merged by ${statusChangeByEmail}` : "Merged"} without the
-              required approvals.
+              {statusChangeByEmail
+                ? t("approvals-page.action.merged-by-without", { email: statusChangeByEmail })
+                : t("approvals-page.action.merged-without")}
             </span>
             <span className="break-words">
-              <span className="font-medium text-warning">Reason:</span> {bypassReason}
+              <span className="font-medium text-warning">{t("approvals-page.common.reason")}</span>{" "}
+              {bypassReason}
             </span>
           </AlertDescription>
         </Alert>
@@ -227,9 +235,11 @@ export const SecretApprovalRequestAction = ({
     return (
       <Alert variant="success">
         <CheckIcon />
-        <AlertTitle>Change request merged</AlertTitle>
+        <AlertTitle>{t("approvals-page.action.merged-title")}</AlertTitle>
         {statusChangeByEmail && (
-          <AlertDescription>Merged by {statusChangeByEmail}.</AlertDescription>
+          <AlertDescription>
+            {t("approvals-page.action.merged-by", { email: statusChangeByEmail })}
+          </AlertDescription>
         )}
       </Alert>
     );
@@ -240,9 +250,11 @@ export const SecretApprovalRequestAction = ({
       <LockIcon />
       <div className="col-start-2 flex items-center justify-between gap-3">
         <div>
-          <AlertTitle>Secret approval has been closed</AlertTitle>
+          <AlertTitle>{t("approvals-page.action.closed-title")}</AlertTitle>
           {statusChangeByEmail && (
-            <AlertDescription>Closed by {statusChangeByEmail}.</AlertDescription>
+            <AlertDescription>
+              {t("approvals-page.action.closed-by", { email: statusChangeByEmail })}
+            </AlertDescription>
           )}
         </div>
         <Button
@@ -253,7 +265,7 @@ export const SecretApprovalRequestAction = ({
           className="shrink-0"
         >
           <LockOpenIcon />
-          Reopen request
+          {t("approvals-page.action.reopen")}
         </Button>
       </div>
     </Alert>

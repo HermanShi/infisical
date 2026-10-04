@@ -1,5 +1,6 @@
-import { RefObject, useEffect } from "react";
+import { RefObject, useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Info } from "lucide-react";
@@ -39,17 +40,20 @@ import {
   WorkflowIntegrationPlatform
 } from "@app/hooks/api/workflowIntegrations/types";
 
-const formSchema = z.object({
-  slackIntegrationId: z.string().min(1, "Select a Slack integration"),
-  isSecretRequestNotificationEnabled: z.boolean(),
-  secretRequestChannels: z.string().array(),
-  isAccessRequestNotificationEnabled: z.boolean(),
-  accessRequestChannels: z.string().array(),
-  isSecretSyncErrorNotificationEnabled: z.boolean(),
-  secretSyncErrorChannels: z.string().array()
-});
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-type TSlackConfigForm = z.infer<typeof formSchema>;
+const createSchema = (t: TTranslate) =>
+  z.object({
+    slackIntegrationId: z.string().min(1, t("settings-tabs.workflow.select-slack")),
+    isSecretRequestNotificationEnabled: z.boolean(),
+    secretRequestChannels: z.string().array(),
+    isAccessRequestNotificationEnabled: z.boolean(),
+    accessRequestChannels: z.string().array(),
+    isSecretSyncErrorNotificationEnabled: z.boolean(),
+    secretSyncErrorChannels: z.string().array()
+  });
+
+type TSlackConfigForm = z.infer<ReturnType<typeof createSchema>>;
 
 type Props = {
   onClose: () => void;
@@ -75,33 +79,39 @@ const ChannelsField = ({
   channels,
   isLoading,
   menuContainer
-}: TChannelsFieldProps) => (
-  <Field>
-    <FieldLabel htmlFor={inputId}>Slack channels</FieldLabel>
-    <FilterableSelect
-      isMulti
-      inputId={inputId}
-      options={channels}
-      value={(channels ?? []).filter((channel) => value?.includes(channel.id))}
-      onChange={(selected) =>
-        onChange((selected as readonly SlackIntegrationChannel[]).map((channel) => channel.id))
-      }
-      getOptionValue={(option) => option.id}
-      getOptionLabel={(option) => option.name}
-      placeholder="Select channels..."
-      isLoading={isLoading}
-      isError={Boolean(error)}
-      menuPortalTarget={menuContainer.current}
-      menuPosition="fixed"
-      menuPlacement="bottom"
-      closeMenuOnSelect={false}
-      hideSelectedOptions={false}
-    />
-    <FieldError>{error?.message}</FieldError>
-  </Field>
-);
+}: TChannelsFieldProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={inputId}>{t("settings-tabs.workflow.slack-channels")}</FieldLabel>
+      <FilterableSelect
+        isMulti
+        inputId={inputId}
+        options={channels}
+        value={(channels ?? []).filter((channel) => value?.includes(channel.id))}
+        onChange={(selected) =>
+          onChange((selected as readonly SlackIntegrationChannel[]).map((channel) => channel.id))
+        }
+        getOptionValue={(option) => option.id}
+        getOptionLabel={(option) => option.name}
+        placeholder={t("settings-tabs.workflow.select-channels")}
+        isLoading={isLoading}
+        isError={Boolean(error)}
+        menuPortalTarget={menuContainer.current}
+        menuPosition="fixed"
+        menuPlacement="bottom"
+        closeMenuOnSelect={false}
+        hideSelectedOptions={false}
+      />
+      <FieldError>{error?.message}</FieldError>
+    </Field>
+  );
+};
 
 export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) => {
+  const { t } = useTranslation();
+  const schema = useMemo(() => createSchema(t), [t]);
   const { currentProject } = useProject();
   const { data: slackConfig } = useGetWorkspaceWorkflowIntegrationConfig({
     projectId: currentProject?.id ?? "",
@@ -123,7 +133,7 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
     setValue,
     formState: { isDirty, isSubmitting }
   } = useForm<TSlackConfigForm>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       slackIntegrationId: "",
       isAccessRequestNotificationEnabled: false,
@@ -152,7 +162,7 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
 
     createNotification({
       type: "success",
-      text: "Saved Slack integration settings"
+      text: t("settings-tabs.workflow.slack-saved")
     });
 
     onClose();
@@ -222,19 +232,16 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
         {!isWorkflowIntegrationsLoading && !hasSlackIntegrations ? (
           <Alert>
             <Info />
-            <AlertTitle>No Slack integrations connected</AlertTitle>
+            <AlertTitle>{t("settings-tabs.workflow.no-slack-title")}</AlertTitle>
             <AlertDescription>
-              <p>
-                Connect a Slack workspace to your organization before configuring project
-                notifications.
-              </p>
+              <p>{t("settings-tabs.workflow.no-slack-desc")}</p>
               <Button asChild variant="outline" size="sm" className="mt-2">
                 <Link
                   to="/organizations/$orgId/integrations"
                   params={{ orgId: currentProject.orgId }}
                   search={{ selectedTab: "workflow-integrations" }}
                 >
-                  Go to organization integrations
+                  {t("settings-tabs.workflow.go-org")}
                 </Link>
               </Button>
             </AlertDescription>
@@ -245,7 +252,9 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
             name="slackIntegrationId"
             render={({ field: { value, onChange }, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="slack-integration">Slack integration</FieldLabel>
+                <FieldLabel htmlFor="slack-integration">
+                  {t("settings-tabs.workflow.slack-integration")}
+                </FieldLabel>
                 <Select value={value} onValueChange={onChange}>
                   <SelectTrigger
                     id="slack-integration"
@@ -254,7 +263,9 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
                   >
                     <SelectValue
                       placeholder={
-                        isWorkflowIntegrationsLoading ? "Loading..." : "Select an integration"
+                        isWorkflowIntegrationsLoading
+                          ? t("settings-tabs.workflow.loading")
+                          : t("settings-tabs.workflow.select-integration")
                       }
                     />
                   </SelectTrigger>
@@ -279,16 +290,16 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
               render={({ field }) => (
                 <Field orientation="horizontal" className="items-center!">
                   <FieldContent>
-                    <FieldTitle>Secret approval requests</FieldTitle>
+                    <FieldTitle>{t("settings-tabs.workflow.secret-approvals")}</FieldTitle>
                     <FieldDescription>
-                      Send a notification when a secret approval request is opened.
+                      {t("settings-tabs.workflow.secret-approvals-desc")}
                     </FieldDescription>
                   </FieldContent>
                   <Toggle
                     variant="project"
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    aria-label="Secret approval request notifications"
+                    aria-label={t("settings-tabs.workflow.secret-approvals-aria")}
                   />
                 </Field>
               )}
@@ -316,16 +327,16 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
               render={({ field }) => (
                 <Field orientation="horizontal" className="items-center!">
                   <FieldContent>
-                    <FieldTitle>Access requests</FieldTitle>
+                    <FieldTitle>{t("settings-tabs.workflow.access-requests")}</FieldTitle>
                     <FieldDescription>
-                      Send a notification when an access request is opened.
+                      {t("settings-tabs.workflow.access-requests-desc")}
                     </FieldDescription>
                   </FieldContent>
                   <Toggle
                     variant="project"
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    aria-label="Access request notifications"
+                    aria-label={t("settings-tabs.workflow.access-requests-aria")}
                   />
                 </Field>
               )}
@@ -353,16 +364,16 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
               render={({ field }) => (
                 <Field orientation="horizontal" className="items-center!">
                   <FieldContent>
-                    <FieldTitle>Secret sync errors</FieldTitle>
+                    <FieldTitle>{t("settings-tabs.workflow.sync-errors")}</FieldTitle>
                     <FieldDescription>
-                      Send a notification when a secret sync fails.
+                      {t("settings-tabs.workflow.sync-errors-desc")}
                     </FieldDescription>
                   </FieldContent>
                   <Toggle
                     variant="project"
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    aria-label="Secret sync error notifications"
+                    aria-label={t("settings-tabs.workflow.sync-errors-aria")}
                   />
                 </Field>
               )}
@@ -391,12 +402,12 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
         {onBack && (
           <Button type="button" variant="ghost" className="mr-auto" onClick={onBack}>
             <ChevronLeft />
-            Back
+            {t("settings-tabs.workflow.back")}
           </Button>
         )}
         <SheetClose asChild>
           <Button type="button" variant="ghost">
-            Cancel
+            {t("settings-tabs.workflow.cancel")}
           </Button>
         </SheetClose>
         <Button
@@ -405,7 +416,7 @@ export const SlackIntegrationForm = ({ onClose, onBack, menuContainer }: Props) 
           isPending={isSubmitting}
           isDisabled={!isDirty || isSubmitting || !hasSlackIntegrations}
         >
-          Save
+          {t("settings-tabs.workflow.save")}
         </Button>
       </SheetFooter>
     </form>

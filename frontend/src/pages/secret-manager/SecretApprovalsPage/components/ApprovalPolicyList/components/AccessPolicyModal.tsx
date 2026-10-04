@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { FormatOptionLabelMeta, MultiValue } from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
@@ -51,7 +52,6 @@ import {
 } from "@app/components/v3";
 import { useProject } from "@app/context";
 import { getMemberLabel } from "@app/helpers/members";
-import { policyDetails } from "@app/helpers/policies";
 import { useDiscardChangesGuard } from "@app/hooks";
 import { useCreateSecretApprovalPolicy, useUpdateSecretApprovalPolicy } from "@app/hooks/api";
 import {
@@ -71,7 +71,7 @@ import { ApiErrorTypes } from "@app/hooks/api/types";
 import { TWorkspaceUser } from "@app/hooks/api/users/types";
 
 import {
-  approvalPolicyFormSchema,
+  createApprovalPolicyFormSchema,
   isValidMemberEmail,
   TApprovalPolicyFormSchema
 } from "./approvalPolicyFormSchema";
@@ -81,18 +81,17 @@ import { ApproverOption, ApproverOptionData } from "./ApproverOption";
 const getApproverOptionValue = (option: ApproverOptionData) =>
   `${option.type}-${option.id ?? option.username ?? ""}`;
 
-const getApproverOptionLabel = (option: ApproverOptionData) =>
-  option.name ?? option.username ?? option.id ?? "Unknown approver";
+const getApproverOptionLabel = (option: ApproverOptionData, unknownApprover: string) =>
+  option.name ?? option.username ?? option.id ?? unknownApprover;
 
-const formatApproverOptionLabel = (
-  option: ApproverOptionData,
-  { context }: FormatOptionLabelMeta<ApproverOptionData>
-) =>
-  context === "menu" ? (
-    <ApproverOption option={option} label={getApproverOptionLabel(option)} />
-  ) : (
-    getApproverOptionLabel(option)
-  );
+const formatApproverOptionLabel =
+  (unknownApprover: string) =>
+  (option: ApproverOptionData, { context }: FormatOptionLabelMeta<ApproverOptionData>) =>
+    context === "menu" ? (
+      <ApproverOption option={option} label={getApproverOptionLabel(option, unknownApprover)} />
+    ) : (
+      getApproverOptionLabel(option, unknownApprover)
+    );
 
 const filterApproverOption = ({ data }: { data: ApproverOptionData }, input: string) => {
   const search = input.trim().toLowerCase();
@@ -154,6 +153,9 @@ const Form = ({
   onSubmittingChange: (isSubmitting: boolean) => void;
   onRequestClose: () => void;
 }) => {
+  const { t } = useTranslation();
+  const approvalPolicyFormSchema = useMemo(() => createApprovalPolicyFormSchema(t), [t]);
+  const unknownApprover = t("approvals-page.policy.unknown-approver");
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
   const [dragOverItem, setDragOverItem] = useState<number | null>(null);
   const editFormValues = useMemo<TApprovalPolicyFormSchema | undefined>(
@@ -284,7 +286,7 @@ const Form = ({
     }
     createNotification({
       type: "success",
-      text: "Successfully created policy"
+      text: t("approvals-page.policy.created")
     });
     onToggle(false);
   };
@@ -332,7 +334,7 @@ const Form = ({
     }
     createNotification({
       type: "success",
-      text: "Successfully updated policy"
+      text: t("approvals-page.policy.updated")
     });
     onToggle(false);
   };
@@ -576,14 +578,14 @@ const Form = ({
     return (
       <CreatableSelect<ApproverOptionData>
         isMulti
-        aria-label={`Approvers for step ${index + 1}`}
-        placeholder="Select approvers or enter a member email..."
+        aria-label={t("approvals-page.policy.approvers-step", { step: index + 1 })}
+        placeholder={t("approvals-page.policy.select-approvers")}
         options={approverOptions}
         getOptionValue={getApproverOptionValue}
-        getOptionLabel={getApproverOptionLabel}
+        getOptionLabel={(option) => getApproverOptionLabel(option, unknownApprover)}
         filterOption={filterApproverOption}
-        formatOptionLabel={formatApproverOptionLabel}
-        formatCreateLabel={(input) => `Use member email “${input.trim()}”`}
+        formatOptionLabel={formatApproverOptionLabel(unknownApprover)}
+        formatCreateLabel={(input) => t("approvals-page.policy.use-email", { email: input.trim() })}
         isValidNewOption={(input, value) =>
           canAddMemberEmail(input, [
             ...(value as MultiValue<ApproverOptionData>),
@@ -603,7 +605,7 @@ const Form = ({
             getManualMemberOption(input, ApproverType.User)
           ])
         }
-        noOptionsMessage={() => "Enter an exact project member email address."}
+        noOptionsMessage={() => t("approvals-page.policy.exact-email")}
         isError={Boolean(
           errors.sequenceApprovers?.[index]?.user || errors.sequenceApprovers?.[index]?.group
         )}
@@ -641,9 +643,9 @@ const Form = ({
         {hasApproverOptionsError && (
           <Alert variant="danger">
             <CircleAlertIcon />
-            <AlertTitle>Could not load all approver suggestions</AlertTitle>
+            <AlertTitle>{t("approvals-page.policies.approver-error-title")}</AlertTitle>
             <AlertDescription>
-              <span>You can enter exact project member emails or retry.</span>
+              <span>{t("approvals-page.policy.suggestions-desc")}</span>
               <Button
                 size="xs"
                 variant="danger"
@@ -653,7 +655,7 @@ const Form = ({
                 onClick={onRetryApproverOptions}
               >
                 <RefreshCwIcon />
-                Retry
+                {t("approvals-page.common.retry")}
               </Button>
             </AlertDescription>
           </Alert>
@@ -665,15 +667,13 @@ const Form = ({
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
               <FieldLabel>
-                Policy Type
+                {t("approvals-page.policy.type")}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <InfoIcon />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-sm">
-                    Change policies govern secret changes within a given environment and secret
-                    path. Access policies allow underprivileged users to request access to an
-                    environment and secret path.
+                    {t("approvals-page.policy.type-tooltip")}
                   </TooltipContent>
                 </Tooltip>
               </FieldLabel>
@@ -681,7 +681,7 @@ const Form = ({
                 <Combobox
                   modal
                   isClearable={false}
-                  aria-label="Policy type"
+                  aria-label={t("approvals-page.policy.type-aria")}
                   options={Object.values(PolicyType)}
                   value={value ?? null}
                   onValueChange={(policyType) => {
@@ -689,10 +689,14 @@ const Form = ({
                     resetField("secretPath");
                   }}
                   getOptionValue={(policyType) => policyType}
-                  getOptionLabel={(policyType) => policyDetails[policyType].name}
-                  placeholder="Select policy type"
-                  searchPlaceholder="Search policy types..."
-                  searchAriaLabel="Search policy types"
+                  getOptionLabel={(policyType) =>
+                    policyType === PolicyType.AccessPolicy
+                      ? t("approvals-page.policies.access-policy")
+                      : t("approvals-page.policies.change-policy")
+                  }
+                  placeholder={t("approvals-page.policy.select-type")}
+                  searchPlaceholder={t("approvals-page.policy.search-types")}
+                  searchAriaLabel={t("approvals-page.policy.search-types-aria")}
                   isDisabled={isEditMode}
                   isError={Boolean(error)}
                 />
@@ -706,12 +710,12 @@ const Form = ({
           name="name"
           render={({ field, fieldState: { error } }) => (
             <Field>
-              <FieldLabel>Policy Name</FieldLabel>
+              <FieldLabel>{t("approvals-page.policy.name")}</FieldLabel>
               <FieldContent>
                 <Input
                   {...field}
                   value={field.value || ""}
-                  placeholder="e.g. Production Approvals"
+                  placeholder={t("approvals-page.policy.name-placeholder")}
                   isError={Boolean(error)}
                   autoComplete="off"
                   name="policy-name"
@@ -728,15 +732,13 @@ const Form = ({
           render={({ field, fieldState: { error } }) => (
             <Field>
               <FieldLabel>
-                Secret Path
+                {t("approvals-page.common.secret-path")}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <InfoIcon />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-sm">
-                    Secret paths support glob patterns. Use * to match a single level and ** to
-                    match all nested levels. Example: /** matches all paths, /services/* matches
-                    immediate children.
+                    {t("approvals-page.policy.path-tooltip")}
                   </TooltipContent>
                 </Tooltip>
               </FieldLabel>
@@ -759,17 +761,17 @@ const Form = ({
           name="environments"
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
-              <FieldLabel>Environments</FieldLabel>
+              <FieldLabel>{t("approvals-page.policy.environments-aria")}</FieldLabel>
               <FieldContent>
                 <Combobox
                   multiple
                   modal
-                  aria-label="Environments"
+                  aria-label={t("approvals-page.policy.environments-aria")}
                   value={value}
                   onValueChange={onChange}
-                  placeholder="Select environments..."
-                  searchPlaceholder="Search environments..."
-                  searchAriaLabel="Search environments"
+                  placeholder={t("approvals-page.policy.select-environments")}
+                  searchPlaceholder={t("approvals-page.request.search-environments")}
+                  searchAriaLabel={t("approvals-page.request.search-environments-aria")}
                   options={availableEnvironments}
                   getOptionValue={(option) => option.slug}
                   getOptionLabel={(option) => option.name}
@@ -788,13 +790,13 @@ const Form = ({
               render={({ field, fieldState: { error } }) => (
                 <Field className="flex-1">
                   <FieldLabel>
-                    Max. Time Period
+                    {t("approvals-page.policy.max-time")}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <InfoIcon />
                       </TooltipTrigger>
                       <TooltipContent className="max-w-sm">
-                        The maximum amount of time someone can request access for. Ex: 1h, 3w, 30d
+                        {t("approvals-page.policy.max-time-tooltip")}
                       </TooltipContent>
                     </Tooltip>
                   </FieldLabel>
@@ -802,7 +804,7 @@ const Form = ({
                     <Input
                       {...field}
                       value={field.value || ""}
-                      placeholder="permanent"
+                      placeholder={t("approvals-page.policy.permanent-placeholder")}
                       isError={Boolean(error)}
                     />
                     <FieldError errors={[error]} />
@@ -816,13 +818,13 @@ const Form = ({
               render={({ field, fieldState: { error } }) => (
                 <Field className="flex-1">
                   <FieldLabel>
-                    Request Expiration
+                    {t("approvals-page.policy.expiration")}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <InfoIcon />
                       </TooltipTrigger>
                       <TooltipContent className="max-w-sm">
-                        Time before unapproved requests expire. Ex: 1h, 3d, 72h
+                        {t("approvals-page.policy.expiration-tooltip")}
                       </TooltipContent>
                     </Tooltip>
                   </FieldLabel>
@@ -830,7 +832,7 @@ const Form = ({
                     <Input
                       {...field}
                       value={field.value || ""}
-                      placeholder="never expires"
+                      placeholder={t("approvals-page.policy.never-expires")}
                       isError={Boolean(error)}
                     />
                     <FieldError errors={[error]} />
@@ -847,7 +849,7 @@ const Form = ({
             defaultValue={1}
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel>Min. Approvals Required</FieldLabel>
+                <FieldLabel>{t("approvals-page.policy.min-approvals-required")}</FieldLabel>
                 <FieldContent>
                   <Input
                     {...field}
@@ -863,17 +865,17 @@ const Form = ({
           />
         )}
         <div>
-          <p className="text-sm font-medium text-foreground">Approvers</p>
-          <p className="text-xs text-muted">
-            Select readable members or groups, or enter an exact project member email.
+          <p className="text-sm font-medium text-foreground">
+            {t("approvals-page.policy.approvers")}
           </p>
+          <p className="text-xs text-muted">{t("approvals-page.policy.approvers-help")}</p>
         </div>
         {isAccessPolicyType ? (
           <>
             {sequenceApproversFieldArray.fields.length === 1 ? (
               <div className="flex items-start gap-3">
                 <Field className="min-w-0 flex-1">
-                  <FieldLabel>Approvers</FieldLabel>
+                  <FieldLabel>{t("approvals-page.policy.approvers")}</FieldLabel>
                   <FieldContent>
                     {renderApproverSelect(0)}
                     <FieldError
@@ -885,7 +887,7 @@ const Form = ({
                   </FieldContent>
                 </Field>
                 <Field className="w-28">
-                  <FieldLabel>Min. Approvals</FieldLabel>
+                  <FieldLabel>{t("approvals-page.policy.min-approvals")}</FieldLabel>
                   <FieldContent>{renderMinApprovals(0, "h-9 w-full")}</FieldContent>
                 </Field>
               </div>
@@ -909,7 +911,9 @@ const Form = ({
                             <IconButton
                               type="button"
                               draggable
-                              aria-label={`Reorder step ${index + 1}`}
+                              aria-label={t("approvals-page.policy.reorder-step", {
+                                step: index + 1
+                              })}
                               variant="ghost-muted"
                               size="xs"
                               onDragStart={(e) => handleDragStart(e, index)}
@@ -920,9 +924,13 @@ const Form = ({
                               <GripVerticalIcon />
                             </IconButton>
                           </TooltipTrigger>
-                          <TooltipContent>Drag or use arrow keys to reorder</TooltipContent>
+                          <TooltipContent>
+                            {t("approvals-page.policy.reorder-tooltip")}
+                          </TooltipContent>
                         </Tooltip>
-                        <Badge variant="neutral">Step {index + 1}</Badge>
+                        <Badge variant="neutral">
+                          {t("approvals-page.common.step", { number: index + 1 })}
+                        </Badge>
                       </ItemMedia>
                       <ItemContent className="min-w-0">
                         {renderApproverSelect(index)}
@@ -935,13 +943,15 @@ const Form = ({
                       </ItemContent>
                       <ItemActions>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-muted">Min</span>
+                          <span className="text-xs text-muted">
+                            {t("approvals-page.common.min")}
+                          </span>
                           {renderMinApprovals(index, "h-8 w-14")}
                         </div>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <IconButton
-                              aria-label="Remove step"
+                              aria-label={t("approvals-page.policy.remove-step")}
                               variant="ghost"
                               size="xs"
                               onClick={() => sequenceApproversFieldArray.remove(index)}
@@ -950,7 +960,9 @@ const Form = ({
                               <Trash2Icon />
                             </IconButton>
                           </TooltipTrigger>
-                          <TooltipContent>Remove Step</TooltipContent>
+                          <TooltipContent>
+                            {t("approvals-page.policy.remove-step-tooltip")}
+                          </TooltipContent>
                         </Tooltip>
                       </ItemActions>
                     </Item>
@@ -972,25 +984,27 @@ const Form = ({
                 }
               >
                 <PlusIcon />
-                Add Step
+                {t("approvals-page.policy.add-step")}
               </Button>
               <FieldError errors={[errors.sequenceApprovers]} />
             </div>
           </>
         ) : (
           <Field>
-            <FieldLabel>Approvers</FieldLabel>
+            <FieldLabel>{t("approvals-page.policy.approvers")}</FieldLabel>
             <FieldContent>
               <CreatableSelect<ApproverOptionData>
                 isMulti
-                aria-label="Approvers"
-                placeholder="Select approvers or enter a member email..."
+                aria-label={t("approvals-page.policy.approvers-aria")}
+                placeholder={t("approvals-page.policy.select-approvers")}
                 options={approverOptions}
                 getOptionValue={getApproverOptionValue}
-                getOptionLabel={getApproverOptionLabel}
+                getOptionLabel={(option) => getApproverOptionLabel(option, unknownApprover)}
                 filterOption={filterApproverOption}
-                formatOptionLabel={formatApproverOptionLabel}
-                formatCreateLabel={(input) => `Use member email “${input.trim()}”`}
+                formatOptionLabel={formatApproverOptionLabel(unknownApprover)}
+                formatCreateLabel={(input) =>
+                  t("approvals-page.policy.use-email", { email: input.trim() })
+                }
                 isValidNewOption={(input, value) =>
                   canAddMemberEmail(input, [
                     ...(value as MultiValue<ApproverOptionData>),
@@ -1010,7 +1024,7 @@ const Form = ({
                     getManualMemberOption(input, ApproverType.User)
                   ])
                 }
-                noOptionsMessage={() => "Enter an exact project member email address."}
+                noOptionsMessage={() => t("approvals-page.policy.exact-email")}
                 isError={Boolean(errors.userApprovers || errors.groupApprovers)}
               />
               <FieldError errors={[errors.userApprovers, errors.groupApprovers]} />
@@ -1024,12 +1038,14 @@ const Form = ({
           render={({ field: { value, onChange } }) => (
             <Field orientation="horizontal">
               <FieldContent>
-                <FieldTitle>Self Approvals</FieldTitle>
-                <FieldDescription>Allow approvers to review their own requests</FieldDescription>
+                <FieldTitle>{t("approvals-page.policy.self-approvals")}</FieldTitle>
+                <FieldDescription>
+                  {t("approvals-page.policy.self-approvals-desc")}
+                </FieldDescription>
               </FieldContent>
               <Toggle
                 id="self-approvals"
-                aria-label="Allow self approvals"
+                aria-label={t("approvals-page.policy.self-approvals-aria")}
                 variant="project"
                 checked={value}
                 onCheckedChange={onChange}
@@ -1044,14 +1060,14 @@ const Form = ({
             render={({ field: { value, onChange } }) => (
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldTitle>Bypass Approval for Machine Identities</FieldTitle>
+                  <FieldTitle>{t("approvals-page.policy.bypass-machine")}</FieldTitle>
                   <FieldDescription>
-                    When enabled, machine identities can modify secrets without requiring approval
+                    {t("approvals-page.policy.bypass-machine-desc")}
                   </FieldDescription>
                 </FieldContent>
                 <Toggle
                   id="bypass-machine-identities"
-                  aria-label="Bypass approval for machine identities"
+                  aria-label={t("approvals-page.policy.bypass-machine-aria")}
                   variant="project"
                   checked={value}
                   onCheckedChange={onChange}
@@ -1067,14 +1083,12 @@ const Form = ({
           render={({ field: { value, onChange } }) => (
             <Field orientation="horizontal">
               <FieldContent>
-                <FieldTitle>Bypass Approvals</FieldTitle>
-                <FieldDescription>
-                  Allow certain users to bypass policy in break-glass situations
-                </FieldDescription>
+                <FieldTitle>{t("approvals-page.policy.bypass")}</FieldTitle>
+                <FieldDescription>{t("approvals-page.policy.bypass-desc")}</FieldDescription>
               </FieldContent>
               <Toggle
                 id="bypass-approvals"
-                aria-label="Allow approval bypass"
+                aria-label={t("approvals-page.policy.bypass-aria")}
                 variant="project"
                 checked={value === EnforcementLevel.Soft}
                 onCheckedChange={(v) => onChange(v ? EnforcementLevel.Soft : EnforcementLevel.Hard)}
@@ -1085,18 +1099,20 @@ const Form = ({
         {enforcementLevel === EnforcementLevel.Soft && (
           <>
             <Field>
-              <FieldLabel>Bypassers</FieldLabel>
+              <FieldLabel>{t("approvals-page.policy.bypassers")}</FieldLabel>
               <FieldContent>
                 <CreatableSelect<ApproverOptionData>
                   isMulti
-                  aria-label="Bypassers"
-                  placeholder="Select bypassers or enter a member email..."
+                  aria-label={t("approvals-page.policy.bypassers-aria")}
+                  placeholder={t("approvals-page.policy.select-bypassers")}
                   options={bypasserOptions}
                   getOptionValue={getApproverOptionValue}
-                  getOptionLabel={getApproverOptionLabel}
+                  getOptionLabel={(option) => getApproverOptionLabel(option, unknownApprover)}
                   filterOption={filterApproverOption}
-                  formatOptionLabel={formatApproverOptionLabel}
-                  formatCreateLabel={(input) => `Use member email “${input.trim()}”`}
+                  formatOptionLabel={formatApproverOptionLabel(unknownApprover)}
+                  formatCreateLabel={(input) =>
+                    t("approvals-page.policy.use-email", { email: input.trim() })
+                  }
                   isValidNewOption={(input, value) =>
                     canAddMemberEmail(input, [
                       ...(value as MultiValue<ApproverOptionData>),
@@ -1116,7 +1132,7 @@ const Form = ({
                       getManualMemberOption(input, BypasserType.User)
                     ])
                   }
-                  noOptionsMessage={() => "Enter an exact project member email address."}
+                  noOptionsMessage={() => t("approvals-page.policy.exact-email")}
                   isError={Boolean(errors.userBypassers || errors.groupBypassers)}
                 />
                 <FieldError errors={[errors.userBypassers, errors.groupBypassers]} />
@@ -1126,9 +1142,7 @@ const Form = ({
             {bypasserCount <= 0 && (
               <Alert variant="warning">
                 <TriangleAlertIcon />
-                <AlertDescription>
-                  Not selecting specific users or groups will allow anyone to bypass this policy.
-                </AlertDescription>
+                <AlertDescription>{t("approvals-page.policy.bypass-anyone")}</AlertDescription>
               </Alert>
             )}
           </>
@@ -1136,10 +1150,10 @@ const Form = ({
       </div>
       <SheetFooter className="border-t">
         <Button type="submit" variant="project" isPending={isSubmitting} isDisabled={isSubmitting}>
-          {isEditMode ? "Update Policy" : "Add Policy"}
+          {isEditMode ? t("approvals-page.policy.update") : t("approvals-page.policies.add")}
         </Button>
         <Button onClick={onRequestClose} variant="outline" type="button" isDisabled={isSubmitting}>
-          Close
+          {t("approvals-page.common.close")}
         </Button>
       </SheetFooter>
     </form>
@@ -1147,6 +1161,7 @@ const Form = ({
 };
 
 export const AccessPolicyForm = ({ isOpen, onToggle, editValues, ...props }: Props) => {
+  const { t } = useTranslation();
   const isEditMode = Boolean(editValues);
   const [isDirty, setIsDirty] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1174,7 +1189,9 @@ export const AccessPolicyForm = ({ isOpen, onToggle, editValues, ...props }: Pro
       <Sheet open={isOpen} onOpenChange={handleSheetOpenChange}>
         <SheetContent className="flex h-full flex-col gap-y-0 overflow-y-auto sm:max-w-xl">
           <SheetHeader className="border-b">
-            <SheetTitle>{isEditMode ? "Edit Policy" : "Add Policy"}</SheetTitle>
+            <SheetTitle>
+              {isEditMode ? t("approvals-page.policy.edit") : t("approvals-page.policies.add")}
+            </SheetTitle>
           </SheetHeader>
           <Form
             {...props}
@@ -1191,8 +1208,8 @@ export const AccessPolicyForm = ({ isOpen, onToggle, editValues, ...props }: Pro
         open={isDiscardDialogOpen}
         onOpenChange={setIsDiscardDialogOpen}
         onDiscard={confirmDiscard}
-        title="Discard Changes?"
-        description="Your unsaved policy changes will be lost."
+        title={t("approvals-page.policy.discard-title")}
+        description={t("approvals-page.policy.discard-desc")}
       />
     </>
   );

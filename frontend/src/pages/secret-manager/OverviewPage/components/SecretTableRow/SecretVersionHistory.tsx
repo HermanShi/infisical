@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
@@ -80,6 +81,7 @@ function VersionItem({
   onRestoreSuccess,
   isLast
 }: VersionItemProps) {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { mutateAsync: updateSecret, isPending: isRestoring } = useUpdateSecretV3();
   const { mutateAsync: redactSecretValue, isPending: isRedacting } = useRedactSecretValue();
@@ -101,13 +103,13 @@ function VersionItem({
   ) => {
     switch (userType) {
       case ActorType.PLATFORM:
-        return "System";
+        return t("secret-row.system");
       case ActorType.IDENTITY:
-        return userName || "Deleted Identity";
+        return userName || t("secret-row.deleted-identity");
       case ActorType.USER:
-        return userName || "Deleted User";
+        return userName || t("secret-row.deleted-user");
       default:
-        return "Unknown";
+        return t("secret-row.unknown");
     }
   };
 
@@ -120,7 +122,7 @@ function VersionItem({
       return value;
     } catch (e) {
       console.error(e);
-      createNotification({ type: "error", text: "Failed to fetch secret version value" });
+      createNotification({ type: "error", text: t("secret-row.version-fetch-failed") });
       throw e;
     } finally {
       setIsFetchingValue(false);
@@ -156,7 +158,11 @@ function VersionItem({
     if (!membershipId) {
       createNotification({
         type: "info",
-        text: `This ${actorType === ActorType.USER ? "user" : "identity"} is no longer a member of this project.`
+        text: t(
+          actorType === ActorType.USER
+            ? "secret-row.actor-left-user"
+            : "secret-row.actor-left-identity"
+        )
       });
       return;
     }
@@ -186,7 +192,7 @@ function VersionItem({
     try {
       const value = await handleFetchSecretValue();
       await navigator.clipboard.writeText(value || "");
-      createNotification({ type: "success", text: "Value copied to clipboard" });
+      createNotification({ type: "success", text: t("secret-row.value-copied") });
     } catch {
       // Error notification already handled in handleFetchSecretValue
     }
@@ -208,12 +214,12 @@ function VersionItem({
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("secret-row.change-sent")
       });
     } else {
       createNotification({
         type: "success",
-        text: `Secret restored to version ${version.version}`
+        text: t("secret-row.secret-restored", { version: version.version })
       });
     }
 
@@ -225,7 +231,7 @@ function VersionItem({
     await redactSecretValue({ versionId: version.id, secretId });
     createNotification({
       type: "success",
-      text: "The secret value has been redacted successfully and is no longer persisted or viewable."
+      text: t("secret-row.redacted-success")
     });
     setIsRedactDialogOpen(false);
     onRestoreSuccess();
@@ -258,11 +264,11 @@ function VersionItem({
             >
               v{version.version}
             </span>
-            {isCurrentVersion && <Badge variant="info">Current</Badge>}
+            {isCurrentVersion && <Badge variant="info">{t("secret-row.current")}</Badge>}
             {version.isRedacted && (
               <Badge variant="neutral" className="gap-1">
                 <EyeOffIcon className="size-3" />
-                Redacted
+                {t("secret-row.redacted")}
               </Badge>
             )}
             <div className="flex items-center gap-1 text-xs text-muted">
@@ -280,20 +286,21 @@ function VersionItem({
                     <AlertDialogMedia>
                       <RotateCcwIcon />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Restore Secret Version</AlertDialogTitle>
+                    <AlertDialogTitle>{t("secret-row.restore-version-title")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Are you sure you want to restore this secret to version {version.version}?
-                      This will overwrite the current value.
+                      {t("secret-row.restore-version-description", { version: version.version })}
                       {version.isRedacted && (
                         <span className="mt-2 block text-danger">
-                          Note: This version was redacted, so the value will be set to empty.
+                          {t("secret-row.restore-redacted-note")}
                         </span>
                       )}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleRestore}>Restore</AlertDialogAction>
+                    <AlertDialogCancel>{t("secret-row.cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleRestore}>
+                      {t("secret-row.restore")}
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -303,16 +310,15 @@ function VersionItem({
                     <AlertDialogMedia>
                       <Trash2Icon />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Redact Secret Version</AlertDialogTitle>
+                    <AlertDialogTitle>{t("secret-row.redact-version-title")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Are you sure you want to redact the secret value on version {version.version}?
-                      This action is irreversible.
+                      {t("secret-row.redact-version-description", { version: version.version })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("secret-row.cancel")}</AlertDialogCancel>
                     <AlertDialogAction variant="danger" onClick={handleRedact}>
-                      Redact
+                      {t("secret-row.redact")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -331,7 +337,7 @@ function VersionItem({
                         <CopyIcon />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>Copy Value</TooltipContent>
+                    <TooltipContent>{t("secret-row.copy-value")}</TooltipContent>
                   </Tooltip>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -344,7 +350,9 @@ function VersionItem({
                         {isValueVisible ? <EyeOffIcon /> : <EyeIcon />}
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>{isValueVisible ? "Hide Value" : "Show Value"}</TooltipContent>
+                    <TooltipContent>
+                      {isValueVisible ? t("secret-row.hide-value") : t("secret-row.show-value")}
+                    </TooltipContent>
                   </Tooltip>
                 </>
               )}
@@ -371,7 +379,9 @@ function VersionItem({
                         </IconButton>
                       </TooltipTrigger>
                       <TooltipContent>
-                        {isAllowed ? "Restore Version" : "Access Denied"}
+                        {isAllowed
+                          ? t("secret-row.restore-version")
+                          : t("secret-row.access-denied")}
                       </TooltipContent>
                     </Tooltip>
                   )}
@@ -401,7 +411,9 @@ function VersionItem({
                         </IconButton>
                       </TooltipTrigger>
                       <TooltipContent>
-                        {isAllowed ? "Redact Secret Value" : "Access Denied"}
+                        {isAllowed
+                          ? t("secret-row.redact-secret-value")
+                          : t("secret-row.access-denied")}
                       </TooltipContent>
                     </Tooltip>
                   )}
@@ -421,16 +433,22 @@ function VersionItem({
               <div className="mb-1 flex items-center gap-1.5 text-xs text-muted">
                 <EyeOffIcon className="size-3" />
                 <span>
-                  Redacted by{" "}
-                  <span className="font-medium">
-                    {!version.redactedByActor.projectMembershipId
-                      ? `${version.redactedByActor.username || version.redactedByActor.email} (Removed from project)`
+                  {t("secret-row.redacted-by", {
+                    name: !version.redactedByActor.projectMembershipId
+                      ? t("secret-row.removed-from-project", {
+                          name: version.redactedByActor.username || version.redactedByActor.email
+                        })
                       : version.redactedByActor.username ||
                         version.redactedByActor.email ||
-                        "Unknown User"}
-                  </span>
+                        t("secret-row.unknown-user")
+                  })}
                   {version.redactedAt && (
-                    <span> on {format(new Date(version.redactedAt), "MMM d, yyyy, h:mm a")}</span>
+                    <span>
+                      {" "}
+                      {t("secret-row.redacted-on", {
+                        date: format(new Date(version.redactedAt), "MMM d, yyyy, h:mm a")
+                      })}
+                    </span>
                   )}
                 </span>
               </div>
@@ -445,14 +463,16 @@ function VersionItem({
                   isFetchingValue ? (
                     <span className="tracking-widest">••••••••••••••••••••</span>
                   ) : (
-                    secretValue || <span className="text-muted-foreground">EMPTY</span>
+                    secretValue || (
+                      <span className="text-muted-foreground">{t("secret-row.empty")}</span>
+                    )
                   )
                 ) : (
                   <span className="tracking-widest">••••••••••••••••••••</span>
                 )}
               </div>
             </TooltipTrigger>
-            <TooltipContent>Access Denied</TooltipContent>
+            <TooltipContent>{t("secret-row.access-denied")}</TooltipContent>
           </Tooltip>
         )}
 
@@ -468,7 +488,9 @@ function VersionItem({
               <ServerCogIcon className="size-3" />
             )}
             <span>
-              {version.version === 1 ? "Created" : "Modified"} by{" "}
+              {version.version === 1
+                ? t("secret-row.created-by-prefix")
+                : t("secret-row.modified-by-prefix")}{" "}
               <button
                 type="button"
                 onClick={
@@ -506,6 +528,7 @@ export function SecretVersionHistory({
   isRotatedSecret,
   canReadValue
 }: Props) {
+  const { t } = useTranslation();
   const {
     data: secretVersions,
     isLoading,
@@ -561,10 +584,8 @@ export function SecretVersionHistory({
           <EmptyMedia variant="icon">
             <BanIcon />
           </EmptyMedia>
-          <EmptyTitle>Access Denied</EmptyTitle>
-          <EmptyDescription>
-            You do not have permission to view this secrets history
-          </EmptyDescription>
+          <EmptyTitle>{t("secret-row.access-denied")}</EmptyTitle>
+          <EmptyDescription>{t("secret-row.history-denied-description")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

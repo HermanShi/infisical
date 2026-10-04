@@ -1,5 +1,5 @@
-import { FolderPlusIcon, LayersIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { FolderPlusIcon, LayersIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { ProjectPermissionCan } from "@app/components/permissions";
 import {
@@ -28,8 +28,10 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
           <EmptyMedia variant="icon">
             <LayersIcon />
           </EmptyMedia>
-          <EmptyTitle>{t("dashboard.empty.no-environments-title")}</EmptyTitle>
-          <EmptyDescription>{t("dashboard.empty.no-environments-description")}</EmptyDescription>
+          <EmptyTitle>{t("secret-actions.empty.no-environments-title")}</EmptyTitle>
+          <EmptyDescription>
+            {t("secret-actions.empty.no-environments-description")}
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <ProjectPermissionCan
@@ -39,7 +41,7 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
             {(isAllowed) => (
               <Button size="xs" isDisabled={!isAllowed} onClick={onAddEnvironment}>
                 <PlusIcon />
-                {t("dashboard.empty.add-environment")}
+                {t("secret-actions.empty.add-environment")}
               </Button>
             )}
           </ProjectPermissionCan>
@@ -50,12 +52,12 @@ export function EmptyResourceDisplay({ isFiltered, variant = "secrets", onAddEnv
 
   const { title, description } = isFiltered
     ? {
-        title: t("dashboard.empty.no-match-title"),
-        description: t("dashboard.empty.no-match-description")
+        title: t("secret-actions.empty.no-match-title"),
+        description: t("secret-actions.empty.no-match-description")
       }
     : {
-        title: t("dashboard.empty.no-secrets-title"),
-        description: t("dashboard.empty.no-secrets-description")
+        title: t("secret-actions.empty.no-secrets-title"),
+        description: t("secret-actions.empty.no-secrets-description")
       };
 
   return (

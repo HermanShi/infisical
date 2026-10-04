@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -42,6 +43,7 @@ export const SecretTagForm = ({
   isBatchMode,
   onTagsChange
 }: Props) => {
+  const { t } = useTranslation();
   const { projectId } = useProject();
   const { mutateAsync: updateSecretV3, isPending } = useUpdateSecretV3();
   const { mutateAsync: createWsTag } = useCreateWsTag();
@@ -100,7 +102,7 @@ export const SecretTagForm = ({
     }
 
     debounceTimer.current = setTimeout(() => {
-      onTagsChange?.(watchedTags.map((t) => ({ id: t.value, slug: t.label })));
+      onTagsChange?.(watchedTags.map((tag) => ({ id: tag.value, slug: tag.label })));
     }, 500);
 
     return () => {
@@ -123,12 +125,12 @@ export const SecretTagForm = ({
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("secret-row.change-sent")
       });
     } else {
       createNotification({
         type: "success",
-        text: "Successfully updated tags"
+        text: t("secret-row.tags-updated")
       });
     }
     onClose?.();
@@ -137,7 +139,7 @@ export const SecretTagForm = ({
   if (isBatchMode) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium">Tags</p>
+        <p className="text-sm font-medium">{t("secret-row.tags")}</p>
         <Controller
           name="tags"
           control={control}
@@ -147,12 +149,12 @@ export const SecretTagForm = ({
               isMulti
               noOptionsMessage={({ inputValue }) =>
                 inputValue && !slugSchema().safeParse(inputValue)
-                  ? "Tag must be slug-friendly"
-                  : "No tags match search"
+                  ? t("secret-row.tag-slug")
+                  : t("secret-row.no-tags-match")
               }
               isDisabled={!canEditSecret}
               isLoading={isTagsLoading}
-              placeholder="Select or create tags..."
+              placeholder={t("secret-row.tags-placeholder")}
               options={projectTags?.map((tag) => ({ label: tag.slug, value: tag.id }))}
               value={field.value}
               onChange={(newValue) => field.onChange(newValue)}
@@ -166,14 +168,10 @@ export const SecretTagForm = ({
             />
           )}
         />
-        {!canEditSecret && (
-          <p className="text-xs text-muted">
-            You do not have permission to edit tags on this secret.
-          </p>
-        )}
+        {!canEditSecret && <p className="text-xs text-muted">{t("secret-row.cannot-edit-tags")}</p>}
         <div className="flex justify-end">
           <Button variant="ghost" size="xs" type="button" onClick={onClose}>
-            Close
+            {t("secret-row.close")}
           </Button>
         </div>
       </div>
@@ -182,7 +180,7 @@ export const SecretTagForm = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-      <p className="text-sm font-medium">Tags</p>
+      <p className="text-sm font-medium">{t("secret-row.tags")}</p>
       <Controller
         name="tags"
         control={control}
@@ -192,12 +190,12 @@ export const SecretTagForm = ({
             isMulti
             noOptionsMessage={({ inputValue }) =>
               inputValue && !slugSchema().safeParse(inputValue)
-                ? "Tag must be slug-friendly"
-                : "No tags match search"
+                ? t("secret-row.tag-slug")
+                : t("secret-row.no-tags-match")
             }
             isDisabled={!canEditSecret}
             isLoading={isTagsLoading}
-            placeholder="Select or create tags..."
+            placeholder={t("secret-row.tags-placeholder")}
             options={projectTags?.map((tag) => ({ label: tag.slug, value: tag.id }))}
             value={field.value}
             onChange={(newValue) => field.onChange(newValue)}
@@ -211,14 +209,10 @@ export const SecretTagForm = ({
           />
         )}
       />
-      {!canEditSecret && (
-        <p className="text-xs text-muted">
-          You do not have permission to edit tags on this secret.
-        </p>
-      )}
+      {!canEditSecret && <p className="text-xs text-muted">{t("secret-row.cannot-edit-tags")}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="xs" type="button" onClick={onClose}>
-          Close
+          {t("secret-row.close")}
         </Button>
         {canEditSecret && (
           <Button
@@ -228,7 +222,7 @@ export const SecretTagForm = ({
             isDisabled={!isDirty || isPending}
             isPending={isPending}
           >
-            Save Tags
+            {t("secret-row.save-tags")}
           </Button>
         )}
       </div>

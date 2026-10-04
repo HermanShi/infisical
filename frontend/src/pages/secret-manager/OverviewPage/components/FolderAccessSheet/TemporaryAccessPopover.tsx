@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDownIcon, ClockIcon } from "lucide-react";
 
 import { Button, Input, Popover, PopoverContent, PopoverTrigger } from "@app/components/v3";
@@ -23,6 +24,7 @@ export const TemporaryAccessPopover = ({
   onApply,
   onRemove
 }: Props) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [draftRange, setDraftRange] = useState(range);
 
@@ -51,7 +53,9 @@ export const TemporaryAccessPopover = ({
         onFocusOutside={(e) => e.preventDefault()}
       >
         <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">Temporary access</p>
+          <p className="text-sm font-medium text-foreground">
+            {t("secret-resources.folder.temporary-access")}
+          </p>
           <p className="text-xs text-muted">{description}</p>
         </div>
         <Input
@@ -67,7 +71,7 @@ export const TemporaryAccessPopover = ({
           ))}
         </div>
         {!isDraftRangeValid && (
-          <p className="text-xs text-danger">Enter a duration such as 30m, 4h or 1d.</p>
+          <p className="text-xs text-danger">{t("secret-resources.folder.duration-invalid")}</p>
         )}
         <div className="flex justify-between gap-2">
           {isTemporary ? (
@@ -80,7 +84,7 @@ export const TemporaryAccessPopover = ({
                 setIsOpen(false);
               }}
             >
-              Remove expiration
+              {t("secret-resources.folder.remove-expiration")}
             </Button>
           ) : (
             <span />
@@ -94,7 +98,7 @@ export const TemporaryAccessPopover = ({
               setIsOpen(false);
             }}
           >
-            Apply
+            {t("secret-resources.common.apply")}
           </Button>
         </div>
       </PopoverContent>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -90,20 +91,25 @@ type Props = {
 const DOCUMENTATION_URL =
   "https://infisical.com/docs/documentation/platform/folder#replicating-folder-contents";
 
-const CopySecretsAccessError = ({ kind }: { kind: Exclude<CopySecretsErrorKind, "unknown"> }) => (
-  <div className="flex h-full items-center">
-    <Alert variant="danger">
-      <AlertTitle>
-        {kind === "unauthorized" ? "Organization access required" : "Access denied"}
-      </AlertTitle>
-      <AlertDescription>
-        {kind === "unauthorized"
-          ? "Your session doesn't include access to this organization. Sign in again or switch organizations."
-          : "You don't have permission to view secrets at this location."}
-      </AlertDescription>
-    </Alert>
-  </div>
-);
+const CopySecretsAccessError = ({ kind }: { kind: Exclude<CopySecretsErrorKind, "unknown"> }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex h-full items-center">
+      <Alert variant="danger">
+        <AlertTitle>
+          {kind === "unauthorized"
+            ? t("secret-actions.copy.org-access-required")
+            : t("secret-actions.copy.access-denied")}
+        </AlertTitle>
+        <AlertDescription>
+          {kind === "unauthorized"
+            ? t("secret-actions.copy.org-access-description")
+            : t("secret-actions.copy.access-denied-description")}
+        </AlertDescription>
+      </Alert>
+    </div>
+  );
+};
 
 const CopySecretsSession = ({
   projectId,
@@ -114,6 +120,7 @@ const CopySecretsSession = ({
   onOpenChange,
   onCompleted
 }: Props & { invocation: CopySecretsInvocation }) => {
+  const { t } = useTranslation();
   const initialState = getInitialCopyState(invocation, environments);
   const [sourceEnvironmentSlug, setSourceEnvironmentSlug] = useState(
     initialState.sourceEnvironmentSlug
@@ -240,8 +247,16 @@ const CopySecretsSession = ({
     : 0;
   const selectedItemCount = selectedIds.length + selectedFolderPaths.length;
   const selectionLabel = selectedFolderPaths.length
-    ? `${selectedIds.length} secrets and ${selectedFolderPaths.length} folders`
-    : `${selectedIds.length} ${selectedIds.length === 1 ? "secret" : "secrets"}`;
+    ? t("secret-actions.copy.secrets-and-folders", {
+        secrets: selectedIds.length,
+        folders: selectedFolderPaths.length
+      })
+    : t(
+        selectedIds.length === 1
+          ? "secret-actions.copy.secret-one"
+          : "secret-actions.copy.secret-other",
+        { count: selectedIds.length }
+      );
   let bulkSelectionSummary: string | undefined;
   if (invocation.origin === "bulk") {
     const count = invocation.selectedSecretCount + invocation.folderNames.length;
@@ -257,11 +272,16 @@ const CopySecretsSession = ({
       sourceFolders.some(({ path }) => path === joinCopyPath(normalizedSourcePath, name))
     ).length;
     if (!sourceEnvironment) {
-      bulkSelectionSummary = `${count} selected items. Choose a source environment to confirm availability.`;
+      bulkSelectionSummary = t("secret-actions.copy.bulk-choose-source", { count });
     } else if (isSourceLoading) {
-      bulkSelectionSummary = "Checking selected items in this source…";
+      bulkSelectionSummary = t("secret-actions.copy.bulk-checking");
     } else if (availableSecretCount + availableFolderCount < count) {
-      bulkSelectionSummary = `${availableSecretCount + availableFolderCount} of ${count} originally selected items are available in ${sourceEnvironment.name} at ${normalizedSourcePath}. Unavailable items won’t be copied.`;
+      bulkSelectionSummary = t("secret-actions.copy.bulk-available", {
+        available: availableSecretCount + availableFolderCount,
+        count,
+        environment: sourceEnvironment.name,
+        path: normalizedSourcePath
+      });
     }
   }
   const destinationContents: CopySecretsSource[] = (() => {
@@ -306,9 +326,9 @@ const CopySecretsSession = ({
   const hasDestinationConflicts = !isDestinationLoading && conflictingSecrets.length > 0;
   const disabledReason = (() => {
     if (!sourceEnvironmentSlug || !destinationEnvironmentSlug)
-      return "Choose source and destination environments";
+      return t("secret-actions.copy.choose-environments");
     if (!normalizedSourcePath || !normalizedDestinationPath)
-      return "Choose source and destination paths";
+      return t("secret-actions.copy.choose-paths");
     if (
       isCopyingToSameLocation({
         sourceEnvironment: sourceEnvironmentSlug,
@@ -317,21 +337,22 @@ const CopySecretsSession = ({
         destinationPath: normalizedDestinationPath
       })
     )
-      return "Choose a different destination path";
-    if (sourceErrorKind === "unauthorized") return "Organization access is required";
-    if (sourceErrorKind === "forbidden") return "Source access is required";
-    if (sourceErrorKind) return "Source secrets couldn't be loaded";
-    if (isSourceLoading) return "Loading source secrets";
-    if (destinationErrorKind === "unauthorized") return "Organization access is required";
-    if (destinationErrorKind === "forbidden") return "Destination access is required";
-    if (isDestinationLoading) return "Loading destination secrets";
-    if (!selectedItemCount) return "Select at least one secret or folder";
+      return t("secret-actions.copy.choose-different-path");
+    if (sourceErrorKind === "unauthorized") return t("secret-actions.copy.org-access-needed");
+    if (sourceErrorKind === "forbidden") return t("secret-actions.copy.source-access-needed");
+    if (sourceErrorKind) return t("secret-actions.copy.source-load-failed");
+    if (isSourceLoading) return t("secret-actions.copy.loading-source");
+    if (destinationErrorKind === "unauthorized") return t("secret-actions.copy.org-access-needed");
+    if (destinationErrorKind === "forbidden")
+      return t("secret-actions.copy.destination-access-needed");
+    if (isDestinationLoading) return t("secret-actions.copy.loading-destination");
+    if (!selectedItemCount) return t("secret-actions.copy.select-one");
     if (
       destinationFolderSteps.some(
         ({ parentPath }) => !canCreateFoldersAt(destinationEnvironmentSlug, parentPath)
       )
     )
-      return "Folder create permission is required for the missing destination path";
+      return t("secret-actions.copy.folder-permission-needed");
     return undefined;
   })();
 
@@ -397,25 +418,42 @@ const CopySecretsSession = ({
 
       const approvalCount = results.reduce((count, result) => count + result.approvalCount, 0);
       const skippedCount = skippedSecretIds.length;
-      let notificationText = `${copiedSecretIds.length} ${
-        copiedSecretIds.length === 1 ? "secret" : "secrets"
-      } copied`;
+      let notificationText = t(
+        copiedSecretIds.length === 1
+          ? "secret-actions.copy.copied-one"
+          : "secret-actions.copy.copied-other",
+        { count: copiedSecretIds.length }
+      );
       if (selectedFolderPaths.length > 0) {
-        notificationText += `; ${selectedFolderPaths.length} ${selectedFolderPaths.length === 1 ? "folder" : "folders"} copied`;
+        notificationText += t(
+          selectedFolderPaths.length === 1
+            ? "secret-actions.copy.folders-copied-one"
+            : "secret-actions.copy.folders-copied-other",
+          { count: selectedFolderPaths.length }
+        );
       }
       if (approvalCount > 0) {
-        notificationText = `${approvalCount} ${
-          approvalCount === 1 ? "copy requires" : "copies require"
-        } approval`;
+        notificationText = t(
+          approvalCount === 1
+            ? "secret-actions.copy.approval-one"
+            : "secret-actions.copy.approval-other",
+          { count: approvalCount }
+        );
       } else if (copiedSecretIds.length === 0 && skippedCount > 0) {
-        notificationText = `${skippedCount} conflicting ${
-          skippedCount === 1 ? "secret" : "secrets"
-        } skipped`;
+        notificationText = t(
+          skippedCount === 1
+            ? "secret-actions.copy.skipped-one"
+            : "secret-actions.copy.skipped-other",
+          { count: skippedCount }
+        );
       }
       if (skippedCount > 0 && copiedSecretIds.length > 0) {
-        notificationText += `; ${skippedCount} ${
-          skippedCount === 1 ? "conflict" : "conflicts"
-        } skipped`;
+        notificationText += t(
+          skippedCount === 1
+            ? "secret-actions.copy.conflicts-skipped-one"
+            : "secret-actions.copy.conflicts-skipped-other",
+          { count: skippedCount }
+        );
       }
       createNotification({
         type:
@@ -469,8 +507,8 @@ const CopySecretsSession = ({
     sourceContent = (
       <Empty className="h-full border">
         <EmptyHeader>
-          <EmptyTitle>Choose a source environment</EmptyTitle>
-          <EmptyDescription>Select an environment to browse its secrets.</EmptyDescription>
+          <EmptyTitle>{t("secret-actions.copy.choose-source-title")}</EmptyTitle>
+          <EmptyDescription>{t("secret-actions.copy.choose-source-description")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -478,7 +516,7 @@ const CopySecretsSession = ({
     sourceContent = (
       <div
         className="flex h-full flex-col gap-3 rounded-md border border-border bg-container p-4"
-        aria-label="Loading source secrets"
+        aria-label={t("secret-actions.copy.loading-source")}
       >
         {Array.from({ length: 5 }, (_, index) => (
           <Skeleton key={`copy-secrets-skeleton-${index + 1}`} className="h-9 w-full" />
@@ -491,9 +529,9 @@ const CopySecretsSession = ({
     sourceContent = (
       <div className="flex h-full items-center">
         <Alert variant="danger">
-          <AlertTitle>Couldn&apos;t load secrets</AlertTitle>
+          <AlertTitle>{t("secret-actions.copy.could-not-load")}</AlertTitle>
           <AlertDescription>
-            Check your source location and access, then try again.
+            {t("secret-actions.copy.could-not-load-description")}
             <Button
               type="button"
               size="xs"
@@ -503,7 +541,7 @@ const CopySecretsSession = ({
                 sourceQuery.refetch();
               }}
             >
-              Retry
+              {t("secret-actions.copy.retry")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -529,8 +567,10 @@ const CopySecretsSession = ({
     destinationContent = (
       <Empty className="h-full border">
         <EmptyHeader>
-          <EmptyTitle>Choose a destination environment</EmptyTitle>
-          <EmptyDescription>Select an environment to preview the copy.</EmptyDescription>
+          <EmptyTitle>{t("secret-actions.copy.choose-destination-title")}</EmptyTitle>
+          <EmptyDescription>
+            {t("secret-actions.copy.choose-destination-description")}
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -538,7 +578,7 @@ const CopySecretsSession = ({
     destinationContent = (
       <div
         className="flex h-full flex-col gap-3 rounded-md border border-border bg-container p-4"
-        aria-label="Loading destination secrets"
+        aria-label={t("secret-actions.copy.loading-destination")}
       >
         {Array.from({ length: 5 }, (_, index) => (
           <Skeleton key={`copy-destination-skeleton-${index + 1}`} className="h-9 w-full" />
@@ -551,9 +591,9 @@ const CopySecretsSession = ({
     destinationContent = (
       <div className="flex h-full items-center">
         <Alert variant="warning">
-          <AlertTitle>Couldn&apos;t preview destination</AlertTitle>
+          <AlertTitle>{t("secret-actions.copy.could-not-preview")}</AlertTitle>
           <AlertDescription>
-            Existing secrets couldn&apos;t be loaded. You can still copy here, or try again.
+            {t("secret-actions.copy.could-not-preview-description")}
             <Button
               type="button"
               size="xs"
@@ -563,7 +603,7 @@ const CopySecretsSession = ({
                 destinationQuery.refetch();
               }}
             >
-              Retry
+              {t("secret-actions.copy.retry")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -581,12 +621,10 @@ const CopySecretsSession = ({
           >
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
-                Copy Secrets
+                {t("secret-actions.copy.title")}
                 <DocumentationLinkBadge href={DOCUMENTATION_URL} />
               </SheetTitle>
-              <SheetDescription>
-                Perform a one-time copy of secrets between project locations.
-              </SheetDescription>
+              <SheetDescription>{t("secret-actions.copy.description")}</SheetDescription>
             </SheetHeader>
 
             <div className="@container/copy-sheet flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
@@ -600,12 +638,12 @@ const CopySecretsSession = ({
                       id="copy-source-contents-heading"
                       className="text-sm font-medium text-foreground"
                     >
-                      Source
+                      {t("secret-actions.copy.source")}
                     </h3>
                     <div className="grid grid-cols-[minmax(8rem,0.8fr)_minmax(0,1.2fr)] gap-2">
                       <Field>
                         <FieldLabel htmlFor="copy-secrets-source-environment" className="sr-only">
-                          Source environment
+                          {t("secret-actions.copy.source-environment")}
                         </FieldLabel>
                         <Combobox
                           id="copy-secrets-source-environment"
@@ -613,9 +651,11 @@ const CopySecretsSession = ({
                           value={sourceEnvironment}
                           options={environments}
                           isDisabled={isSubmitting}
-                          placeholder="Environment..."
-                          searchPlaceholder="Search environments..."
-                          searchAriaLabel="Search source environments"
+                          placeholder={t("secret-actions.copy.environment-placeholder")}
+                          searchPlaceholder={t(
+                            "secret-actions.copy.search-environments-placeholder"
+                          )}
+                          searchAriaLabel={t("secret-actions.copy.search-source-environments")}
                           getOptionLabel={({ name }) => name}
                           getOptionValue={({ slug }) => slug}
                           renderOptionIndicator={
@@ -641,7 +681,7 @@ const CopySecretsSession = ({
                       </Field>
                       <Field>
                         <FieldLabel htmlFor="copy-secrets-source-path" className="sr-only">
-                          Source path
+                          {t("secret-actions.copy.source-path")}
                         </FieldLabel>
                         <SecretPathInput
                           id="copy-secrets-source-path"
@@ -663,7 +703,12 @@ const CopySecretsSession = ({
                     )}
                     {unavailableValueCount > 0 && (
                       <p className="text-xs text-muted" aria-live="polite">
-                        {`${unavailableValueCount} selected ${unavailableValueCount === 1 ? "key has" : "keys have"} no value access and will be copied without values. Existing destination values are preserved.`}
+                        {t(
+                          unavailableValueCount === 1
+                            ? "secret-actions.copy.hidden-keys-one"
+                            : "secret-actions.copy.hidden-keys-other",
+                          { count: unavailableValueCount }
+                        )}
                       </p>
                     )}
                   </div>
@@ -685,7 +730,7 @@ const CopySecretsSession = ({
                       id="copy-destination-contents-heading"
                       className="text-sm font-medium text-foreground"
                     >
-                      Destination
+                      {t("secret-actions.copy.destination")}
                     </h3>
                     <div className="grid grid-cols-[minmax(8rem,0.8fr)_minmax(0,1.2fr)] gap-2">
                       <Field>
@@ -693,7 +738,7 @@ const CopySecretsSession = ({
                           htmlFor="copy-secrets-destination-environment"
                           className="sr-only"
                         >
-                          Destination environment
+                          {t("secret-actions.copy.destination-environment")}
                         </FieldLabel>
                         <Combobox
                           id="copy-secrets-destination-environment"
@@ -701,9 +746,11 @@ const CopySecretsSession = ({
                           value={destinationEnvironment}
                           options={environments}
                           isDisabled={isSubmitting}
-                          placeholder="Environment..."
-                          searchPlaceholder="Search environments..."
-                          searchAriaLabel="Search destination environments"
+                          placeholder={t("secret-actions.copy.environment-placeholder")}
+                          searchPlaceholder={t(
+                            "secret-actions.copy.search-environments-placeholder"
+                          )}
+                          searchAriaLabel={t("secret-actions.copy.search-destination-environments")}
                           getOptionLabel={({ name }) => name}
                           getOptionValue={({ slug }) => slug}
                           onValueChange={(environment) =>
@@ -713,7 +760,7 @@ const CopySecretsSession = ({
                       </Field>
                       <Field>
                         <FieldLabel htmlFor="copy-secrets-destination-path" className="sr-only">
-                          Destination path
+                          {t("secret-actions.copy.destination-path")}
                         </FieldLabel>
                         <SecretPathInput
                           id="copy-secrets-destination-path"
@@ -728,8 +775,8 @@ const CopySecretsSession = ({
                     {hasDestinationConflicts && (
                       <p className="text-xs text-muted" aria-live="polite">
                         {shouldOverwrite
-                          ? "Existing destination keys will be overwritten."
-                          : "Choose whether to overwrite or skip conflicting keys when you copy."}
+                          ? t("secret-actions.copy.will-overwrite")
+                          : t("secret-actions.copy.choose-conflict-action")}
                       </p>
                     )}
                   </div>
@@ -738,9 +785,7 @@ const CopySecretsSession = ({
               </div>
 
               <p className="text-xs text-muted">
-                Selected shared secrets and folders are copied directly into{" "}
-                <span className="font-mono text-foreground">{normalizedDestinationPath}</span>,
-                including empty folders. Managed secrets, dynamic secrets, and imports are excluded.
+                {t("secret-actions.copy.scope-note", { path: normalizedDestinationPath })}
               </p>
             </div>
 
@@ -759,20 +804,20 @@ const CopySecretsSession = ({
                     disabled={isSubmitting}
                     onCheckedChange={setShouldOverwrite}
                   />
-                  <Label htmlFor="copy-secrets-overwrite">Overwrite existing secrets</Label>
+                  <Label htmlFor="copy-secrets-overwrite">
+                    {t("secret-actions.copy.overwrite-existing")}
+                  </Label>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
                         type="button"
                         className="rounded-sm text-muted focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label="About overwriting existing secrets"
+                        aria-label={t("secret-actions.copy.about-overwrite")}
                       >
                         <InfoIcon className="size-3.5" />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>
-                      Overwrite matching destination keys, including keys hidden by your access.
-                    </TooltipContent>
+                    <TooltipContent>{t("secret-actions.copy.overwrite-help")}</TooltipContent>
                   </Tooltip>
                 </div>
               </div>
@@ -782,7 +827,7 @@ const CopySecretsSession = ({
                 isDisabled={isSubmitting}
                 onClick={() => onOpenChange(false)}
               >
-                Cancel
+                {t("secret-actions.copy.cancel")}
               </Button>
               <Tooltip open={disabledReason ? undefined : false}>
                 <TooltipTrigger asChild>
@@ -794,8 +839,10 @@ const CopySecretsSession = ({
                       isDisabled={Boolean(disabledReason)}
                       isPending={isSubmitting}
                     >
-                      <ClipboardCopyIcon /> Copy{" "}
-                      {selectedFolderPaths.length ? `${selectedItemCount} items` : selectionLabel}
+                      <ClipboardCopyIcon />{" "}
+                      {selectedFolderPaths.length
+                        ? t("secret-actions.copy.copy-items", { count: selectedItemCount })
+                        : `${t("secret-actions.copy.copy")} ${selectionLabel}`}
                     </Button>
                   </span>
                 </TooltipTrigger>
@@ -809,10 +856,9 @@ const CopySecretsSession = ({
       <AlertDialog open={isConflictDialogOpen} onOpenChange={setIsConflictDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Resolve Secret Conflicts</AlertDialogTitle>
+            <AlertDialogTitle>{t("secret-actions.copy.resolve-conflicts")}</AlertDialogTitle>
             <AlertDialogDescription>
-              These secrets already exist at the destination. Overwrite them or copy only secrets
-              without conflicts.
+              {t("secret-actions.copy.resolve-conflicts-description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ul className="max-h-64 overflow-y-auto rounded-md border border-border bg-container">
@@ -831,15 +877,15 @@ const CopySecretsSession = ({
             )}
           </ul>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("secret-actions.copy.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="outline" onClick={() => handleConflictResolution("skip")}>
-              Skip conflicts
+              {t("secret-actions.copy.skip-conflicts")}
             </AlertDialogAction>
             <AlertDialogAction
               variant="danger"
               onClick={() => handleConflictResolution("overwrite")}
             >
-              Overwrite conflicts
+              {t("secret-actions.copy.overwrite-conflicts")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { MultiValue } from "react-select";
 import { ArrowDown, Box, FolderIcon, Layers, Plus, Trash2, X } from "lucide-react";
 
@@ -65,6 +66,7 @@ type PathAdderProps = {
 };
 
 const PathAdder = ({ environment, existingPaths, onAdd, canCreateGrant }: PathAdderProps) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const [value, setValue] = useState("/");
 
@@ -100,7 +102,7 @@ const PathAdder = ({ environment, existingPaths, onAdd, canCreateGrant }: PathAd
           value={value}
           onChange={setValue}
           environment={environment}
-          placeholder="Add a folder path..."
+          placeholder={t("settings-tabs.sharing.add-folder-placeholder")}
           onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -111,7 +113,7 @@ const PathAdder = ({ environment, existingPaths, onAdd, canCreateGrant }: PathAd
       </div>
       <Button variant="project" size="sm" onClick={handleAdd} isDisabled={!canAdd}>
         <Plus />
-        Add
+        {t("settings-tabs.sharing.add")}
       </Button>
     </div>
   );
@@ -142,6 +144,7 @@ const EnvironmentGroupRow = ({
   canCreateGrant,
   canRevokeGrant
 }: EnvironmentGroupRowProps) => {
+  const { t } = useTranslation();
   const envName = environments.find((e) => e.slug === group.environment)?.name;
 
   return (
@@ -153,8 +156,8 @@ const EnvironmentGroupRow = ({
             {envName ?? group.environment}
             <span className="ml-2 text-xs font-normal text-muted">
               {group.secretPaths.length === 0
-                ? "No paths selected"
-                : `${String(group.secretPaths.length)} path${group.secretPaths.length === 1 ? "" : "s"}`}
+                ? t("settings-tabs.sharing.no-paths")
+                : t("settings-tabs.sharing.paths-count", { count: group.secretPaths.length })}
             </span>
           </span>
         ) : (
@@ -164,7 +167,7 @@ const EnvironmentGroupRow = ({
               onValueChange={(val) => onChangeEnvironment(index, val)}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select environment" />
+                <SelectValue placeholder={t("settings-tabs.sharing.select-environment")} />
               </SelectTrigger>
               <SelectContent position="popper">
                 {environments
@@ -234,6 +237,7 @@ export const ShareSecretsSheet = ({
   canCreateGrant = () => true,
   canRevokeGrant = () => true
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const [groups, setGroups] = useState<EnvironmentGroup[]>([{ environment: "", secretPaths: [] }]);
   const [targetProjects, setTargetProjects] = useState<Project[]>([]);
@@ -386,13 +390,15 @@ export const ShareSecretsSheet = ({
       await Promise.all(operations);
 
       createNotification({
-        text: isEditMode ? "Grants updated successfully" : "Access granted successfully",
+        text: isEditMode
+          ? t("settings-tabs.sharing.grants-updated")
+          : t("settings-tabs.sharing.access-granted"),
         type: "success"
       });
       onOpenChange(false);
     } catch (err) {
       console.error(err);
-      createNotification({ text: "Failed to save grants", type: "error" });
+      createNotification({ text: t("settings-tabs.sharing.save-failed"), type: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -402,11 +408,15 @@ export const ShareSecretsSheet = ({
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader className="border-b">
-          <SheetTitle>{isEditMode ? "Edit Shared Secrets" : "Share Secrets"}</SheetTitle>
+          <SheetTitle>
+            {isEditMode
+              ? t("settings-tabs.sharing.edit-title")
+              : t("settings-tabs.sharing.share-secrets")}
+          </SheetTitle>
           <SheetDescription>
             {isEditMode
-              ? "Add or remove environment and folder combinations shared with this project."
-              : "Select which project receives read access and optionally scope what they can see."}
+              ? t("settings-tabs.sharing.edit-desc")
+              : t("settings-tabs.sharing.share-desc")}
           </SheetDescription>
         </SheetHeader>
 
@@ -414,10 +424,10 @@ export const ShareSecretsSheet = ({
           <FieldGroup>
             <div>
               <p className="text-xs font-semibold tracking-widest text-muted uppercase">
-                Environments &amp; Folders
+                {t("settings-tabs.sharing.environments-folders")}
               </p>
               <p className="mt-1 text-xs text-muted">
-                Choose an environment, then pick which of its folders to share.
+                {t("settings-tabs.sharing.environments-folders-desc")}
               </p>
             </div>
 
@@ -442,7 +452,7 @@ export const ShareSecretsSheet = ({
             {groups.length < currentProject.environments.length && (
               <Button variant="outline" size="sm" className="w-fit" onClick={handleAddGroup}>
                 <Layers className="size-3.5" />
-                Add another environment
+                {t("settings-tabs.sharing.add-environment")}
               </Button>
             )}
 
@@ -452,10 +462,10 @@ export const ShareSecretsSheet = ({
 
             <div className="rounded-md border border-border p-4">
               <p className="mb-1 text-xs font-semibold tracking-widest text-muted uppercase">
-                Share With Projects
+                {t("settings-tabs.sharing.share-with")}
               </p>
               <p className="mb-4 text-xs text-muted">
-                These projects get read access to the folders above.
+                {t("settings-tabs.sharing.share-with-desc")}
               </p>
 
               <Field>
@@ -471,7 +481,7 @@ export const ShareSecretsSheet = ({
                     onChange={(options) => setTargetProjects([...(options as MultiValue<Project>)])}
                     isLoading={isProjectsLoading}
                     options={availableProjects}
-                    placeholder="Search projects..."
+                    placeholder={t("settings-tabs.sharing.search-projects")}
                     getOptionLabel={(option) => option.name}
                     getOptionValue={(option) => option.id}
                   />
@@ -483,7 +493,7 @@ export const ShareSecretsSheet = ({
 
         <SheetFooter>
           <SheetClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline">{t("settings-tabs.sharing.cancel")}</Button>
           </SheetClose>
           <Button
             variant="project"
@@ -491,7 +501,7 @@ export const ShareSecretsSheet = ({
             isPending={isSubmitting}
             onClick={handleSubmit}
           >
-            {isEditMode ? "Save" : "Share"}
+            {isEditMode ? t("settings-tabs.sharing.save") : t("settings-tabs.sharing.share")}
           </Button>
         </SheetFooter>
       </SheetContent>

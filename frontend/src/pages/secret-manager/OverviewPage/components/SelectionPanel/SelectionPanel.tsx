@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   ChevronDownIcon,
@@ -88,6 +89,7 @@ export const SelectionPanel = ({
   isImportedSecretPresentInEnv,
   onCopySecrets
 }: Props) => {
+  const { t } = useTranslation();
   const { permission } = useProjectPermission();
   const [isCopying, setIsCopying] = useState(false);
   const { subscription } = useSubscription();
@@ -150,30 +152,57 @@ export const SelectionPanel = ({
 
   const getDeleteModalTitle = () => {
     if (selectedFolderCount > 0 && selectedKeysCount > 0) {
-      return "Bulk Delete Secrets and Folders";
+      return t("secret-actions.selection.bulk-delete-secrets-and-folders");
     }
     if (selectedKeysCount > 0) {
-      return "Bulk Delete Secrets";
+      return t("secret-actions.selection.bulk-delete-secrets");
     }
-    return "Bulk Delete Folders";
+    return t("secret-actions.selection.bulk-delete-folders");
   };
 
   const getDeleteModalDescription = () => {
     if (selectedFolderCount > 0 && selectedKeysCount > 0) {
-      return `Delete ${selectedKeysCount} selected secret${selectedKeysCount === 1 ? "" : "s"} and ${selectedFolderCount} selected folder${selectedFolderCount === 1 ? "" : "s"} across all environments.`;
+      return t("secret-actions.selection.delete-secrets-and-folders", {
+        secrets: t(
+          selectedKeysCount === 1
+            ? "secret-actions.copy.secret-one"
+            : "secret-actions.copy.secret-other",
+          { count: selectedKeysCount }
+        ),
+        folders: t(
+          selectedFolderCount === 1
+            ? "secret-actions.copy.folder-one"
+            : "secret-actions.copy.folder-other",
+          { count: selectedFolderCount }
+        )
+      });
     }
     if (selectedKeysCount > 0) {
-      return `Delete ${selectedKeysCount} selected secret${selectedKeysCount === 1 ? "" : "s"} across all environments.`;
+      return t("secret-actions.selection.delete-secrets", {
+        items: t(
+          selectedKeysCount === 1
+            ? "secret-actions.copy.secret-one"
+            : "secret-actions.copy.secret-other",
+          { count: selectedKeysCount }
+        )
+      });
     }
-    return `Delete ${selectedFolderCount} selected folder${selectedFolderCount === 1 ? "" : "s"} across all environments.`;
+    return t("secret-actions.selection.delete-folders", {
+      items: t(
+        selectedFolderCount === 1
+          ? "secret-actions.copy.folder-one"
+          : "secret-actions.copy.folder-other",
+        { count: selectedFolderCount }
+      )
+    });
   };
 
   const getDeleteModalSubTitle = () => {
     if (selectedFolderCount > 0) {
       if (subscription?.pitRecovery) {
-        return "All selected folders and their contents will be removed. You can reverse this action by rolling back to a previous commit.";
+        return t("secret-actions.selection.folders-removed-rollback");
       }
-      return "All selected folders and their contents will be removed. Rolling back to a previous commit isn't available on your current plan. Upgrade to enable this feature.";
+      return t("secret-actions.selection.folders-removed-no-rollback");
     }
     return undefined;
   };
@@ -217,7 +246,14 @@ export const SelectionPanel = ({
               secrets: [],
               folders: folderDeletes
             },
-            message: `Deleted ${folderDeletes.length} folder${folderDeletes.length === 1 ? "" : "s"}`
+            message: t("secret-actions.selection.deleted-folders", {
+              items: t(
+                folderDeletes.length === 1
+                  ? "secret-actions.copy.folder-one"
+                  : "secret-actions.copy.folder-other",
+                { count: folderDeletes.length }
+              )
+            })
           });
         }
       }
@@ -275,11 +311,11 @@ export const SelectionPanel = ({
     const areAllEntriesDeleted = results.every((result) => result.status === "fulfilled");
     const areSomeEntriesDeleted = results.some((result) => result.status === "fulfilled");
 
-    let resourceLabel = "secrets";
+    let resourceLabel = t("secret-actions.selection.secrets");
     if (hasFolders && hasSecrets) {
-      resourceLabel = "secrets and folders";
+      resourceLabel = t("secret-actions.selection.secrets-and-folders");
     } else if (hasFolders) {
-      resourceLabel = "folders";
+      resourceLabel = t("secret-actions.selection.folders");
     }
 
     const failedEnvs = userAvailableEnvs
@@ -294,7 +330,7 @@ export const SelectionPanel = ({
       handlePopUpClose("bulkDeleteEntries");
       createNotification({
         type: "info",
-        text: "You don't have access to delete selected items"
+        text: t("secret-actions.selection.no-access-delete")
       });
     } else if (areAllEntriesDeleted) {
       handlePopUpClose("bulkDeleteEntries");
@@ -302,28 +338,28 @@ export const SelectionPanel = ({
       if (hasDirectDelete && hasApprovalRequest) {
         createNotification({
           type: "info",
-          text: `Some ${resourceLabel} were deleted and an approval request was generated for protected environments`
+          text: t("secret-actions.selection.some-deleted-approval", { resource: resourceLabel })
         });
       } else if (hasApprovalRequest) {
         createNotification({
           type: "info",
-          text: `An approval request has been generated for the selected ${resourceLabel}`
+          text: t("secret-actions.selection.approval-for-selected", { resource: resourceLabel })
         });
       } else {
         createNotification({
           type: "success",
-          text: `Successfully deleted selected ${resourceLabel}`
+          text: t("secret-actions.selection.deleted-selected", { resource: resourceLabel })
         });
       }
     } else if (areSomeEntriesDeleted) {
       createNotification({
         type: "warning",
-        text: `Deletion partially completed. The following environments could not be processed due to conflicts: ${failedEnvs.join(", ")}.`
+        text: t("secret-actions.selection.delete-partial", { environments: failedEnvs.join(", ") })
       });
     } else {
       createNotification({
         type: "error",
-        text: `Failed to delete selected ${resourceLabel}`
+        text: t("secret-actions.selection.delete-failed", { resource: resourceLabel })
       });
     }
   };
@@ -339,16 +375,15 @@ export const SelectionPanel = ({
   const isMoveDisabled = isHoneyTokenSelected || areFoldersSelected;
   let moveDisabledReason = "";
   if (isHoneyTokenSelected) {
-    moveDisabledReason = "Moving honey tokens is not supported";
+    moveDisabledReason = t("secret-actions.selection.moving-honey-tokens");
   } else if (areFoldersSelected) {
-    moveDisabledReason = "Folders cannot be moved via multi-select";
+    moveDisabledReason = t("secret-actions.selection.folders-cannot-move");
   }
 
   const isDeleteDisabled = areRotationsSelected || isManagedSecretSelected;
-  let deleteDisabledReason = "Rotated or honey token secrets cannot be deleted via multi-select";
+  let deleteDisabledReason = t("secret-actions.selection.rotated-or-honey-cannot-delete");
   if (areRotationsSelected) {
-    deleteDisabledReason =
-      "Rotations cannot be deleted from this view. Use the delete action on the rotation row instead.";
+    deleteDisabledReason = t("secret-actions.selection.rotations-cannot-delete");
   }
 
   const selectedSecretEntries = Object.values(selectedEntries[EntryType.SECRET]).flatMap((perEnv) =>
@@ -372,14 +407,13 @@ export const SelectionPanel = ({
 
   let copyDisabledReason = "";
   if (hasImportedSecretSelection) {
-    copyDisabledReason =
-      "Imported secrets must be materialized as shared secrets before they can be copied";
+    copyDisabledReason = t("secret-actions.selection.imports-must-materialize");
   } else if (hasUnmaterializedSecretSelection) {
-    copyDisabledReason = "Unavailable secrets cannot be copied. Select materialized secrets only";
+    copyDisabledReason = t("secret-actions.selection.unavailable-cannot-copy");
   } else if (isHoneyTokenSelected) {
-    copyDisabledReason = "Honey token secrets cannot be copied";
+    copyDisabledReason = t("secret-actions.selection.honey-token-cannot-copy");
   } else if (areRotationsSelected || isManagedSecretSelected) {
-    copyDisabledReason = "Rotated secrets cannot be copied";
+    copyDisabledReason = t("secret-actions.selection.rotated-cannot-copy");
   }
 
   const copySecretsByEnvironment = selectedSecretEntries.reduce<
@@ -437,8 +471,8 @@ export const SelectionPanel = ({
     ) {
       createNotification({
         type: "error",
-        title: "Cannot copy secrets as .env",
-        text: "Some selected secret names aren’t compatible with .env format. Names must contain only letters, numbers, and underscores, and cannot start with a number. Nothing was copied."
+        title: t("secret-actions.selection.cannot-copy-env"),
+        text: t("secret-actions.selection.env-name-incompatible")
       });
       return;
     }
@@ -484,9 +518,12 @@ export const SelectionPanel = ({
         })
       );
       await navigator.clipboard.writeText(lines.join("\n"));
-      createNotification({ type: "success", text: "Selected secrets copied to clipboard" });
+      createNotification({ type: "success", text: t("secret-actions.selection.copied-clipboard") });
     } catch {
-      createNotification({ type: "error", text: "Failed to copy selected secrets to clipboard" });
+      createNotification({
+        type: "error",
+        text: t("secret-actions.selection.copy-clipboard-failed")
+      });
     } finally {
       setIsCopying(false);
     }
@@ -509,10 +546,10 @@ export const SelectionPanel = ({
                 size="xs"
               >
                 <TagsIcon />
-                Add Tags
+                {t("secret-actions.selection.add-tags")}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Access denied</TooltipContent>
+            <TooltipContent>{t("secret-actions.selection.access-denied")}</TooltipContent>
           </Tooltip>
         )}
         {shouldShowMove && (
@@ -525,7 +562,7 @@ export const SelectionPanel = ({
                 size="xs"
               >
                 <FolderInputIcon />
-                Move
+                {t("secret-actions.selection.move")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{moveDisabledReason}</TooltipContent>
@@ -536,7 +573,7 @@ export const SelectionPanel = ({
             <DropdownMenuTrigger asChild>
               <Button variant="project" size="xs" isPending={isCopying} isDisabled={isCopying}>
                 <CopyPlus />
-                Copy
+                {t("secret-actions.selection.copy")}
                 <ChevronDownIcon />
               </Button>
             </DropdownMenuTrigger>
@@ -561,7 +598,7 @@ export const SelectionPanel = ({
                       }}
                     >
                       <CopyPlus />
-                      Copy to New Source
+                      {t("secret-actions.selection.copy-to-source")}
                     </DropdownMenuItem>
                   </span>
                 </TooltipTrigger>
@@ -569,7 +606,7 @@ export const SelectionPanel = ({
               </Tooltip>
               <DropdownMenuItem isDisabled={isClipboardDisabled} onSelect={handleCopyToClipboard}>
                 <ClipboardIcon />
-                Copy to Clipboard
+                {t("secret-actions.selection.copy-to-clipboard")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -584,7 +621,7 @@ export const SelectionPanel = ({
                 size="xs"
               >
                 <TrashIcon />
-                Delete
+                {t("secret-actions.selection.delete")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{deleteDisabledReason}</TooltipContent>

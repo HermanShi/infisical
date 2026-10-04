@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { InfoIcon, TriangleAlertIcon } from "lucide-react";
 
 import { DiffViewItem, SecretVersionDiffView } from "@app/components/secrets/diff";
@@ -17,12 +18,6 @@ export type Props = {
   conflicts?: Array<{ secretId: string; op: CommitType }> | null;
 };
 
-const getConflictText = (op: CommitType) => {
-  if (op === CommitType.CREATE) return "Secret already exists";
-  if (op === CommitType.UPDATE) return "Secret not found";
-  return "";
-};
-
 export const SecretApprovalRequestChangeItem = ({
   op,
   secretVersion,
@@ -31,6 +26,7 @@ export const SecretApprovalRequestChangeItem = ({
   hasMerged,
   conflicts
 }: Props) => {
+  const { t } = useTranslation();
   // meaning request has changed
   const isStale = (secretVersion?.version || 1) < presentSecretVersionNumber;
   const itemConflict =
@@ -90,19 +86,23 @@ export const SecretApprovalRequestChangeItem = ({
     headerExtra = (
       <span className="flex items-center gap-1 text-xs text-muted">
         <InfoIcon className="size-3.5" />
-        Stale
+        {t("approvals-page.item.stale")}
       </span>
     );
   } else if (hasMerged && hasConflict) {
+    let conflictLabel = "";
+    if (op === CommitType.CREATE) conflictLabel = t("approvals-page.item.already-exists");
+    else if (op === CommitType.UPDATE) conflictLabel = t("approvals-page.item.not-found");
+
     headerExtra = (
       <Tooltip>
         <TooltipTrigger asChild>
           <span className="flex items-center gap-1 text-xs text-danger">
             <TriangleAlertIcon className="size-3.5" />
-            {getConflictText(op)}
+            {conflictLabel}
           </span>
         </TooltipTrigger>
-        <TooltipContent>Merge Conflict</TooltipContent>
+        <TooltipContent>{t("approvals-page.item.conflict")}</TooltipContent>
       </Tooltip>
     );
   }

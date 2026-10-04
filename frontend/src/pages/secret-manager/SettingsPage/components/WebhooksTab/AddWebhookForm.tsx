@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { components, OptionProps } from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon } from "lucide-react";
@@ -66,26 +67,38 @@ const OptionWithDescription = (props: OptionProps<TWebhookEventOption>) => {
   );
 };
 
-const formSchema = z
-  .object({
-    environment: z.string().trim().describe("Environment"),
-    webhookUrl: z.string().url().trim().describe("Webhook URL"),
-    webhookSecretKey: z.string().trim().optional().describe("Secret Key"),
-    secretPath: z.string().trim().describe("Secret Path"),
-    type: z.nativeEnum(WebhookType).describe("Type").default(WebhookType.GENERAL),
-    enabledEvents: z.record(z.nativeEnum(WebhookEvent), z.boolean()).default(DEFAULT_ENABLED_EVENTS)
-  })
-  .superRefine((data, ctx) => {
-    if (data.type === WebhookType.SLACK && !data.webhookUrl.includes("hooks.slack.com")) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Incoming Webhook URL is invalid.",
-        path: ["webhookUrl"]
-      });
-    }
-  });
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-export type TFormSchema = z.infer<typeof formSchema>;
+const buildFormSchema = (t: TTranslate) =>
+  z
+    .object({
+      environment: z.string().trim().describe(t("settings-tabs.webhooks.field-environment")),
+      webhookUrl: z.string().url().trim().describe(t("settings-tabs.webhooks.field-url")),
+      webhookSecretKey: z
+        .string()
+        .trim()
+        .optional()
+        .describe(t("settings-tabs.webhooks.field-secret-key")),
+      secretPath: z.string().trim().describe(t("settings-tabs.webhooks.field-secret-path")),
+      type: z
+        .nativeEnum(WebhookType)
+        .describe(t("settings-tabs.webhooks.field-type"))
+        .default(WebhookType.GENERAL),
+      enabledEvents: z
+        .record(z.nativeEnum(WebhookEvent), z.boolean())
+        .default(DEFAULT_ENABLED_EVENTS)
+    })
+    .superRefine((data, ctx) => {
+      if (data.type === WebhookType.SLACK && !data.webhookUrl.includes("hooks.slack.com")) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t("settings-tabs.webhooks.url-invalid"),
+          path: ["webhookUrl"]
+        });
+      }
+    });
+
+export type TFormSchema = z.infer<ReturnType<typeof buildFormSchema>>;
 
 type Props = {
   isOpen: boolean;
@@ -100,6 +113,8 @@ export const AddWebhookForm = ({
   onCreateWebhook,
   environments = []
 }: Props) => {
+  const { t } = useTranslation();
+  const formSchema = useMemo(() => buildFormSchema(t), [t]);
   const {
     control,
     handleSubmit,
@@ -122,18 +137,20 @@ export const AddWebhookForm = ({
   const generalFormFields = (
     <>
       <Field>
-        <FieldLabel htmlFor="webhook-secret-key">Secret Key</FieldLabel>
+        <FieldLabel htmlFor="webhook-secret-key">
+          {t("settings-tabs.webhooks.field-secret-key")}
+        </FieldLabel>
         <Input
           id="webhook-secret-key"
-          placeholder="Provided during webhook setup"
+          placeholder={t("settings-tabs.webhooks.secret-placeholder")}
           isError={Boolean(errors?.webhookSecretKey)}
           {...register("webhookSecretKey")}
         />
         <FieldError>{errors?.webhookSecretKey?.message}</FieldError>
-        <FieldDescription>To generate webhook signature for verification</FieldDescription>
+        <FieldDescription>{t("settings-tabs.webhooks.signature-help")}</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="webhook-url">Webhook URL</FieldLabel>
+        <FieldLabel htmlFor="webhook-url">{t("settings-tabs.webhooks.field-url")}</FieldLabel>
         <Input id="webhook-url" isError={Boolean(errors?.webhookUrl)} {...register("webhookUrl")} />
         <FieldError>{errors?.webhookUrl?.message}</FieldError>
       </Field>
@@ -142,7 +159,7 @@ export const AddWebhookForm = ({
 
   const slackFormFields = (
     <Field>
-      <FieldLabel htmlFor="webhook-url">Incoming Webhook URL</FieldLabel>
+      <FieldLabel htmlFor="webhook-url">{t("settings-tabs.webhooks.incoming-url")}</FieldLabel>
       <Input
         id="webhook-url"
         placeholder="https://hooks.slack.com/services/..."
@@ -155,7 +172,7 @@ export const AddWebhookForm = ({
 
   const microsoftTeamsFormFields = (
     <Field>
-      <FieldLabel htmlFor="webhook-url">Incoming Webhook URL</FieldLabel>
+      <FieldLabel htmlFor="webhook-url">{t("settings-tabs.webhooks.incoming-url")}</FieldLabel>
       <Input
         id="webhook-url"
         placeholder="https://<tenant>.webhook.office.com/webhookb2/..."
@@ -194,7 +211,7 @@ export const AddWebhookForm = ({
         <div ref={modalContainer} className="flex h-full min-h-0 flex-col">
           <form onSubmit={handleSubmit(onCreateWebhook)} className="flex h-full min-h-0 flex-col">
             <SheetHeader>
-              <SheetTitle>Create a new webhook</SheetTitle>
+              <SheetTitle>{t("settings-tabs.webhooks.create-title")}</SheetTitle>
             </SheetHeader>
             <div className="flex thin-scrollbar flex-1 flex-col gap-4 overflow-y-auto p-4">
               <Controller
@@ -202,17 +219,21 @@ export const AddWebhookForm = ({
                 name="type"
                 render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <Field>
-                    <FieldLabel htmlFor="webhook-type">Type</FieldLabel>
+                    <FieldLabel htmlFor="webhook-type">
+                      {t("settings-tabs.webhooks.field-type")}
+                    </FieldLabel>
                     <Select value={value} onValueChange={onChange}>
                       <SelectTrigger
                         id="webhook-type"
                         className="w-full"
                         aria-invalid={Boolean(error)}
                       >
-                        <SelectValue placeholder="Select a type" />
+                        <SelectValue placeholder={t("settings-tabs.webhooks.select-type")} />
                       </SelectTrigger>
                       <SelectContent position="popper">
-                        <SelectItem value={WebhookType.GENERAL}>General</SelectItem>
+                        <SelectItem value={WebhookType.GENERAL}>
+                          {t("settings-tabs.webhooks.type-general")}
+                        </SelectItem>
                         <SelectItem value={WebhookType.SLACK}>Slack</SelectItem>
                         <SelectItem value={WebhookType.MICROSOFT_TEAMS}>Microsoft Teams</SelectItem>
                       </SelectContent>
@@ -227,14 +248,16 @@ export const AddWebhookForm = ({
                 defaultValue={environments?.[0]?.slug}
                 render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <Field>
-                    <FieldLabel htmlFor="webhook-environment">Environment</FieldLabel>
+                    <FieldLabel htmlFor="webhook-environment">
+                      {t("settings-tabs.webhooks.field-environment")}
+                    </FieldLabel>
                     <Select value={value} onValueChange={onChange}>
                       <SelectTrigger
                         id="webhook-environment"
                         className="w-full"
                         aria-invalid={Boolean(error)}
                       >
-                        <SelectValue placeholder="Select an environment" />
+                        <SelectValue placeholder={t("settings-tabs.webhooks.select-environment")} />
                       </SelectTrigger>
                       <SelectContent position="popper">
                         {environments.map(({ name, slug }) => (
@@ -254,7 +277,9 @@ export const AddWebhookForm = ({
                 name="secretPath"
                 render={({ field, fieldState: { error } }) => (
                   <Field>
-                    <FieldLabel htmlFor="webhook-secret-path">Secret Path</FieldLabel>
+                    <FieldLabel htmlFor="webhook-secret-path">
+                      {t("settings-tabs.webhooks.field-secret-path")}
+                    </FieldLabel>
                     <SecretPathInput
                       {...field}
                       id="webhook-secret-path"
@@ -263,16 +288,14 @@ export const AddWebhookForm = ({
                       isError={Boolean(error)}
                     />
                     <FieldError>{error?.message}</FieldError>
-                    <FieldDescription>
-                      Enter `/` to match all secret paths in the selected environment.
-                    </FieldDescription>
+                    <FieldDescription>{t("settings-tabs.webhooks.path-help")}</FieldDescription>
                   </Field>
                 )}
               />
               {renderFormFields()}
               <Accordion type="single" collapsible variant="ghost" className="w-full">
                 <AccordionItem value="advanced-settings">
-                  <AccordionTrigger>Advanced Settings</AccordionTrigger>
+                  <AccordionTrigger>{t("settings-tabs.webhooks.advanced")}</AccordionTrigger>
                   <AccordionContent>
                     <Controller
                       control={control}
@@ -299,7 +322,9 @@ export const AddWebhookForm = ({
 
                         return (
                           <Field>
-                            <FieldLabel htmlFor="webhook-events">Events</FieldLabel>
+                            <FieldLabel htmlFor="webhook-events">
+                              {t("settings-tabs.webhooks.events")}
+                            </FieldLabel>
                             <FilterableSelect
                               isMulti
                               inputId="webhook-events"
@@ -310,7 +335,7 @@ export const AddWebhookForm = ({
                               }
                               getOptionValue={(option) => option.value}
                               getOptionLabel={(option) => option.label}
-                              placeholder="Select events..."
+                              placeholder={t("settings-tabs.webhooks.select-events")}
                               menuPortalTarget={modalContainer.current}
                               menuPosition="fixed"
                               menuPlacement="bottom"
@@ -319,9 +344,11 @@ export const AddWebhookForm = ({
                               components={{ Option: OptionWithDescription }}
                             />
                             <FieldDescription>
-                              {!hasSelection
-                                ? "No events selected. The webhook will fire on all events."
-                                : "Select which events will trigger this webhook."}
+                              {t(
+                                hasSelection
+                                  ? "settings-tabs.webhooks.select-events-help"
+                                  : "settings-tabs.webhooks.no-events-all"
+                              )}
                             </FieldDescription>
                           </Field>
                         );
@@ -334,7 +361,7 @@ export const AddWebhookForm = ({
             <SheetFooter className="justify-end border-t">
               <SheetClose asChild>
                 <Button type="button" variant="ghost">
-                  Cancel
+                  {t("settings-tabs.webhooks.cancel")}
                 </Button>
               </SheetClose>
               <Button
@@ -343,7 +370,7 @@ export const AddWebhookForm = ({
                 isPending={isSubmitting}
                 isDisabled={isSubmitting}
               >
-                Create webhook
+                {t("settings-tabs.webhooks.create")}
               </Button>
             </SheetFooter>
           </form>

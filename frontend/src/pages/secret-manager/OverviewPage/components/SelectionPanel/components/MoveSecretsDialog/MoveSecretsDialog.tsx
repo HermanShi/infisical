@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { SingleValue } from "react-select";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
+import { TFunction } from "i18next";
 import {
   CheckCircleIcon,
   CircleAlertIcon,
@@ -238,12 +240,12 @@ const getMoveSelectionCopy = ({
     Object.keys(secrets).length > 0 || Object.keys(rotations).length > 0;
 
   if (hasFolders && !hasSecretsOrRotations) {
-    return { title: "Move Folders", action: "Move Folders", noun: "folders" };
+    return { titleKey: "move-folders", nounKey: "noun-folders" } as const;
   }
   if (hasFolders && hasSecretsOrRotations) {
-    return { title: "Move Items", action: "Move Items", noun: "items" };
+    return { titleKey: "move-items", nounKey: "noun-items" } as const;
   }
-  return { title: "Move Secrets", action: "Move Secrets", noun: "secrets" };
+  return { titleKey: "move-secrets", nounKey: "noun-secrets" } as const;
 };
 
 const singleEnvFormSchema = z.object({
@@ -260,9 +262,11 @@ const MoveResultsView = ({
   moveResults: MoveResults;
   onComplete: () => void;
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="w-full">
-      <div className="mb-2 text-sm font-medium">Results</div>
+      <div className="mb-2 text-sm font-medium">{t("secret-actions.selection.results")}</div>
       <div className="mb-4 flex flex-col divide-y divide-border rounded-md border border-border bg-container px-2 py-2">
         {moveResults.map(({ id, name, status, message }) => {
           let resultClassName: string;
@@ -296,7 +300,7 @@ const MoveResultsView = ({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" onClick={() => onComplete()}>
-            Dismiss
+            {t("secret-actions.selection.dismiss")}
           </Button>
         </DialogClose>
       </DialogFooter>
@@ -306,16 +310,25 @@ const MoveResultsView = ({
 
 const formatBlockedDestination = (
   blocked: FolderMoveBlockedDestination,
-  envNameBySlug: Map<string, string>
+  envNameBySlug: Map<string, string>,
+  t: TFunction
 ) => {
   const envName =
     envNameBySlug.get(blocked.destinationEnvironment) ?? blocked.destinationEnvironment;
   // a policy name is only present when the destination is actually governed by a secret approval policy.
   // when it is absent the destination is blocked because the actor lacks permission to create folders there.
   if (blocked.policyName && blocked.blockingPath) {
-    return `At environment ${envName} the path "${blocked.blockingPath}" is governed by the secret approval policy "${blocked.policyName}", so "${blocked.folderName}" cannot be moved there.`;
+    return t("secret-actions.selection.blocked-by-policy", {
+      environment: envName,
+      path: blocked.blockingPath,
+      policy: blocked.policyName,
+      folder: blocked.folderName
+    });
   }
-  return `At the destination environment "${envName}" you don't have permission to create folders, so "${blocked.folderName}" cannot be moved there.`;
+  return t("secret-actions.selection.blocked-no-folder-permission", {
+    environment: envName,
+    folder: blocked.folderName
+  });
 };
 
 // surfaces the two destination-side reasons a move is blocked: a cyclic/self move (client-side) and a destination
@@ -331,6 +344,8 @@ const MoveBlockAlerts = ({
   blockedDestinations: FolderMoveBlockedDestination[];
   environments: ProjectEnv[];
 }) => {
+  const { t } = useTranslation();
+
   if (!isSelfMove && !isDestinationBlocked) return null;
 
   const envNameBySlug = new Map(environments.map((env) => [env.slug, env.name]));
@@ -339,10 +354,8 @@ const MoveBlockAlerts = ({
     return (
       <Alert variant="danger" className="mt-4">
         <CircleAlertIcon />
-        <AlertTitle>This move is not allowed</AlertTitle>
-        <AlertDescription>
-          You cannot move a folder into itself or one of its own subfolders.
-        </AlertDescription>
+        <AlertTitle>{t("secret-actions.selection.move-not-allowed")}</AlertTitle>
+        <AlertDescription>{t("secret-actions.selection.cannot-move-into-itself")}</AlertDescription>
       </Alert>
     );
   }
@@ -351,9 +364,9 @@ const MoveBlockAlerts = ({
     return (
       <Alert variant="danger" className="mt-4">
         <CircleAlertIcon />
-        <AlertTitle>Could not verify the destination</AlertTitle>
+        <AlertTitle>{t("secret-actions.selection.could-not-verify")}</AlertTitle>
         <AlertDescription>
-          We could not verify whether the destination allows this move. Please try again.
+          {t("secret-actions.selection.could-not-verify-description")}
         </AlertDescription>
       </Alert>
     );
@@ -364,11 +377,11 @@ const MoveBlockAlerts = ({
   // title the alert by what actually blocks the set so a permission block is not mislabeled as a policy.
   const hasPolicyBlock = blockedDestinations.some((blocked) => Boolean(blocked.policyName));
   const hasPermissionBlock = blockedDestinations.some((blocked) => !blocked.policyName);
-  let title = "This move is blocked";
+  let title = t("secret-actions.selection.move-blocked");
   if (hasPolicyBlock && !hasPermissionBlock) {
-    title = "The destination is protected by a secret approval policy";
+    title = t("secret-actions.selection.destination-protected");
   } else if (hasPermissionBlock && !hasPolicyBlock) {
-    title = "You don't have permission to move to the destination";
+    title = t("secret-actions.selection.no-permission-destination");
   }
 
   return (
@@ -379,7 +392,7 @@ const MoveBlockAlerts = ({
         <ul className="list-disc pl-4">
           {blockedDestinations.map((blocked) => (
             <li key={`${blocked.folderName}:${blocked.destinationEnvironment}`}>
-              {formatBlockedDestination(blocked, envNameBySlug)}
+              {formatBlockedDestination(blocked, envNameBySlug, t)}
             </li>
           ))}
         </ul>
@@ -389,21 +402,27 @@ const MoveBlockAlerts = ({
 };
 
 const FolderRbacPoliciesWarning = ({ folderNames }: { folderNames: string[] }) => {
+  const { t } = useTranslation();
   if (!folderNames.length) return null;
-
   const isSingle = folderNames.length === 1;
 
   return (
     <Alert variant="warning" className="mt-4">
       <TriangleAlertIcon />
       <AlertTitle>
-        Folder permissions will move with {isSingle ? "this folder" : "these folders"}
+        {t("secret-actions.selection.permissions-move-with", {
+          target: isSingle
+            ? t("secret-actions.selection.this-folder")
+            : t("secret-actions.selection.these-folders")
+        })}
       </AlertTitle>
       <AlertDescription>
-        Folder-specific permissions are granted on{" "}
-        {folderNames.map((name) => `"${name}"`).join(", ")} or{" "}
-        {isSingle ? "one of its subfolders" : "their subfolders"}. Users and identities with this
-        access will keep it at the new location.
+        {t("secret-actions.selection.permissions-granted", {
+          names: folderNames.map((name) => `"${name}"`).join(", "),
+          subfolders: isSingle
+            ? t("secret-actions.selection.one-subfolder")
+            : t("secret-actions.selection.their-subfolders")
+        })}
       </AlertDescription>
     </Alert>
   );
@@ -422,6 +441,7 @@ const SingleEnvContent = ({
   sourceSecretPath,
   foldersWithRbacPolicies
 }: ContentProps) => {
+  const { t } = useTranslation();
   const sourceEnv = visibleEnvs[0];
   const moveCopy = getMoveSelectionCopy({ secrets, rotations, folders });
   const showOverwriteOption = Object.keys(secrets).length > 0 || Object.keys(rotations).length > 0;
@@ -482,7 +502,7 @@ const SingleEnvContent = ({
     if (!selectedPath) {
       createNotification({
         type: "error",
-        text: "You must specify a secret path to move the selected secrets to"
+        text: t("secret-actions.selection.path-required")
       });
       return;
     }
@@ -505,7 +525,7 @@ const SingleEnvContent = ({
     if (!secretsToMove.length && !rotationsToMove.length && !foldersToMove.length) {
       createNotification({
         type: "info",
-        text: "Nothing selected to move in this environment"
+        text: t("secret-actions.selection.nothing-selected-env")
       });
       return;
     }
@@ -545,7 +565,8 @@ const SingleEnvContent = ({
         });
         rotationSuccessCount += 1;
       } catch (error) {
-        let message = (error as Error)?.message ?? "Failed to move rotation";
+        let message =
+          (error as Error)?.message ?? t("secret-actions.selection.move-rotation-failed");
         if (axios.isAxiosError(error)) {
           const responseMessage = (error?.response?.data as { message?: string })?.message;
           if (responseMessage) message = responseMessage;
@@ -573,7 +594,7 @@ const SingleEnvContent = ({
         folderSuccessCount += 1;
         if (result.hasApprovalRequests) folderApprovalCount += 1;
       } catch (error) {
-        let message = (error as Error)?.message ?? "Failed to move folder";
+        let message = (error as Error)?.message ?? t("secret-actions.selection.move-folder-failed");
         if (axios.isAxiosError(error)) {
           const responseMessage = (error?.response?.data as { message?: string })?.message;
           if (responseMessage) message = responseMessage;
@@ -586,22 +607,22 @@ const SingleEnvContent = ({
       if (isDestinationUpdated && isSourceUpdated) {
         createNotification({
           type: "success",
-          text: "Successfully moved selected secrets"
+          text: t("secret-actions.selection.moved-secrets")
         });
       } else if (isDestinationUpdated) {
         createNotification({
           type: "info",
-          text: "Successfully created secrets in destination. A secret approval request has been generated for the source."
+          text: t("secret-actions.selection.created-approval-source")
         });
       } else if (isSourceUpdated) {
         createNotification({
           type: "info",
-          text: "A secret approval request has been generated in the destination"
+          text: t("secret-actions.selection.approval-destination")
         });
       } else {
         createNotification({
           type: "info",
-          text: "A secret approval request has been generated in both the source and the destination."
+          text: t("secret-actions.selection.approval-both")
         });
       }
     }
@@ -609,9 +630,12 @@ const SingleEnvContent = ({
     if (rotationSuccessCount > 0) {
       createNotification({
         type: "success",
-        text: `Successfully moved ${rotationSuccessCount} secret rotation${
-          rotationSuccessCount === 1 ? "" : "s"
-        }`
+        text: t(
+          rotationSuccessCount === 1
+            ? "secret-actions.selection.moved-rotations"
+            : "secret-actions.selection.moved-rotations-other",
+          { count: rotationSuccessCount }
+        )
       });
     }
 
@@ -620,19 +644,37 @@ const SingleEnvContent = ({
         type: folderApprovalCount > 0 ? "info" : "success",
         text:
           folderApprovalCount > 0
-            ? `Moved ${folderSuccessCount} folder${
-                folderSuccessCount === 1 ? "" : "s"
-              }. Approval requests were generated for change-policy protected paths.`
-            : `Successfully moved ${folderSuccessCount} folder${folderSuccessCount === 1 ? "" : "s"}`
+            ? t("secret-actions.selection.moved-folders-approval", {
+                items: t(
+                  folderSuccessCount === 1
+                    ? "secret-actions.copy.folder-one"
+                    : "secret-actions.copy.folder-other",
+                  { count: folderSuccessCount }
+                )
+              })
+            : t("secret-actions.selection.moved-folders", {
+                items: t(
+                  folderSuccessCount === 1
+                    ? "secret-actions.copy.folder-one"
+                    : "secret-actions.copy.folder-other",
+                  { count: folderSuccessCount }
+                )
+              })
       });
     }
 
     if (folderFailures.length > 0) {
       createNotification({
         type: "error",
-        text: `Failed to move ${folderFailures.length} folder${
-          folderFailures.length === 1 ? "" : "s"
-        }: ${folderFailures.map((f) => f.name).join(", ")}`
+        text: t("secret-actions.selection.move-folders-failed", {
+          items: t(
+            folderFailures.length === 1
+              ? "secret-actions.copy.folder-one"
+              : "secret-actions.copy.folder-other",
+            { count: folderFailures.length }
+          ),
+          names: folderFailures.map((f) => f.name).join(", ")
+        })
       });
     }
 
@@ -647,11 +689,11 @@ const SingleEnvContent = ({
         name="environment"
         render={({ field: { onChange, value } }) => (
           <Field>
-            <FieldLabel>Environment</FieldLabel>
+            <FieldLabel>{t("secret-actions.selection.environment")}</FieldLabel>
             <FieldContent>
               <Select value={value} onValueChange={onChange}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select environment" />
+                  <SelectValue placeholder={t("secret-actions.selection.select-environment")} />
                 </SelectTrigger>
                 <SelectContent position="popper" className="w-full">
                   {environments.map(({ name, slug }) => (
@@ -666,7 +708,7 @@ const SingleEnvContent = ({
         )}
       />
       <Field className="mt-4">
-        <FieldLabel>Secret Path</FieldLabel>
+        <FieldLabel>{t("secret-actions.selection.secret-path")}</FieldLabel>
         <FieldContent>
           <FolderPathSelect
             key={selectedEnvironment}
@@ -679,9 +721,7 @@ const SingleEnvContent = ({
             value={selectedPath}
             onChange={setSelectedPath}
           />
-          <FieldDescription>
-            Nested folders will be displayed as secret path is typed
-          </FieldDescription>
+          <FieldDescription>{t("secret-actions.selection.nested-folders")}</FieldDescription>
         </FieldContent>
       </Field>
       <MoveBlockAlerts
@@ -706,13 +746,13 @@ const SingleEnvContent = ({
                   variant="project"
                 />
                 <FieldLabel htmlFor="overwrite-checkbox" className="cursor-pointer">
-                  Overwrite existing secrets
+                  {t("secret-actions.selection.overwrite-existing")}
                 </FieldLabel>
               </Field>
               <FieldDescription>
                 {value
-                  ? "Secrets with conflicting keys at the destination will be overwritten"
-                  : "Secrets with conflicting keys at the destination will not be overwritten"}
+                  ? t("secret-actions.selection.conflicts-overwritten")
+                  : t("secret-actions.selection.conflicts-kept")}
               </FieldDescription>
             </Field>
           )}
@@ -721,7 +761,7 @@ const SingleEnvContent = ({
       <DialogFooter className="mt-6">
         <DialogClose asChild>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("secret-actions.selection.cancel")}
           </Button>
         </DialogClose>
         <Button
@@ -736,7 +776,7 @@ const SingleEnvContent = ({
           }
           isPending={isSubmitting}
         >
-          {moveCopy.action}
+          {t(`secret-actions.selection.${moveCopy.titleKey}`)}
         </Button>
       </DialogFooter>
     </form>
@@ -761,6 +801,7 @@ const MultiEnvContent = ({
   sourceSecretPath,
   foldersWithRbacPolicies
 }: ContentProps) => {
+  const { t } = useTranslation();
   const moveSecrets = useMoveSecrets();
   const moveSecretRotation = useMoveSecretRotation();
   const moveFolder = useMoveFolder();
@@ -849,7 +890,7 @@ const MultiEnvContent = ({
         environmentWarnings.push({
           id: `${env.id}-secrets`,
           type: "permission",
-          message: `${env.name}: You do not have permission to move secrets from this environment`
+          message: t("secret-actions.selection.no-permission-secrets", { environment: env.name })
         });
       }
 
@@ -857,7 +898,7 @@ const MultiEnvContent = ({
         environmentWarnings.push({
           id: `${env.id}-rotations`,
           type: "permission",
-          message: `${env.name}: You do not have permission to move secret rotations from this environment`
+          message: t("secret-actions.selection.no-permission-rotations", { environment: env.name })
         });
       }
     });
@@ -869,7 +910,7 @@ const MultiEnvContent = ({
     if (!selectedPath) {
       createNotification({
         type: "error",
-        text: "You must specify a secret path to move the selected secrets to"
+        text: t("secret-actions.selection.path-required")
       });
       return;
     }
@@ -926,7 +967,7 @@ const MultiEnvContent = ({
       if (!secretsToMove.length && !rotationsToMove.length && !foldersToMove.length) {
         results.push({
           name: environment.name,
-          message: "Nothing selected in environment",
+          message: t("secret-actions.selection.nothing-in-environment"),
           status: MoveResult.Info,
           id: environment.id
         });
@@ -951,16 +992,14 @@ const MultiEnvContent = ({
           let status: MoveResult = MoveResult.Info;
 
           if (isDestinationUpdated && isSourceUpdated) {
-            message = "Successfully moved selected secrets";
+            message = t("secret-actions.selection.moved-secrets");
             status = MoveResult.Success;
           } else if (isDestinationUpdated) {
-            message =
-              "Successfully created secrets in destination. A secret approval request has been generated for the source.";
+            message = t("secret-actions.selection.created-approval-source");
           } else if (isSourceUpdated) {
-            message = "A secret approval request has been generated in the destination";
+            message = t("secret-actions.selection.approval-destination");
           } else {
-            message =
-              "A secret approval request has been generated in both the source and the destination.";
+            message = t("secret-actions.selection.approval-both");
           }
 
           results.push({
@@ -970,7 +1009,8 @@ const MultiEnvContent = ({
             id: environment.id
           });
         } catch (error) {
-          let errorMessage = (error as Error)?.message ?? "Failed to move secrets";
+          let errorMessage =
+            (error as Error)?.message ?? t("secret-actions.selection.move-secrets-failed");
           if (axios.isAxiosError(error)) {
             const { message } = error?.response?.data as { message: string };
             if (message) errorMessage = message;
@@ -1000,12 +1040,13 @@ const MultiEnvContent = ({
 
           results.push({
             name: `${environment.name} / ${rotation.name}`,
-            message: "Successfully moved secret rotation",
+            message: t("secret-actions.selection.moved-rotation"),
             status: MoveResult.Success,
             id: `${environment.id}-${rotation.id}`
           });
         } catch (error) {
-          let errorMessage = (error as Error)?.message ?? "Failed to move secret rotation";
+          let errorMessage =
+            (error as Error)?.message ?? t("secret-actions.selection.move-secret-rotation-failed");
           if (axios.isAxiosError(error)) {
             const responseMessage = (error?.response?.data as { message?: string })?.message;
             if (responseMessage) errorMessage = responseMessage;
@@ -1036,13 +1077,14 @@ const MultiEnvContent = ({
           results.push({
             name: `${environment.name} / ${folder.name}`,
             message: hasApprovalRequests
-              ? "Folder moved. Approval requests were generated for change-policy protected paths."
-              : "Successfully moved folder",
+              ? t("secret-actions.selection.folder-moved-approval")
+              : t("secret-actions.selection.moved-folder"),
             status: hasApprovalRequests ? MoveResult.Info : MoveResult.Success,
             id: `${environment.id}-folder-${folder.id}`
           });
         } catch (error) {
-          let errorMessage = (error as Error)?.message ?? "Failed to move folder";
+          let errorMessage =
+            (error as Error)?.message ?? t("secret-actions.selection.move-folder-failed");
           if (axios.isAxiosError(error)) {
             const responseMessage = (error?.response?.data as { message?: string })?.message;
             if (responseMessage) errorMessage = responseMessage;
@@ -1075,7 +1117,11 @@ const MultiEnvContent = ({
     return (
       <div className="flex h-full flex-col items-center justify-center py-2.5">
         <LoaderCircleIcon className="size-8 animate-spin text-accent" />
-        <p className="mt-4 text-sm text-accent">Moving {moveCopy.noun}...</p>
+        <p className="mt-4 text-sm text-accent">
+          {t("secret-actions.selection.moving", {
+            noun: t(`secret-actions.selection.${moveCopy.nounKey}`)
+          })}
+        </p>
       </div>
     );
   }
@@ -1085,11 +1131,13 @@ const MultiEnvContent = ({
       <Alert variant="info" className="mb-4">
         <InfoIcon />
         <AlertTitle>
-          Select a single environment to move {moveCopy.noun} across environments.
+          {t("secret-actions.selection.select-one-environment", {
+            noun: t(`secret-actions.selection.${moveCopy.nounKey}`)
+          })}
         </AlertTitle>
       </Alert>
       <Field>
-        <FieldLabel>Secret Path</FieldLabel>
+        <FieldLabel>{t("secret-actions.selection.secret-path")}</FieldLabel>
         <FieldContent>
           <FolderPathSelect
             environments={environments}
@@ -1097,15 +1145,13 @@ const MultiEnvContent = ({
             value={selectedPath}
             onChange={setSelectedPath}
           />
-          <FieldDescription>
-            Nested folders will be displayed as secret path is typed
-          </FieldDescription>
+          <FieldDescription>{t("secret-actions.selection.nested-folders")}</FieldDescription>
         </FieldContent>
       </Field>
       {Boolean(environmentsToBeSkipped.length) && (
         <Alert variant="danger" className="mt-4">
           <CircleAlertIcon />
-          <AlertTitle>The following environments will not be affected</AlertTitle>
+          <AlertTitle>{t("secret-actions.selection.environments-unaffected")}</AlertTitle>
           <AlertDescription>
             <ul className="list-disc pl-4">
               {environmentsToBeSkipped.map((env) => (
@@ -1137,13 +1183,13 @@ const MultiEnvContent = ({
                   variant="project"
                 />
                 <FieldLabel htmlFor="overwrite-checkbox-multi" className="cursor-pointer">
-                  Overwrite existing secrets
+                  {t("secret-actions.selection.overwrite-existing")}
                 </FieldLabel>
               </Field>
               <FieldDescription>
                 {value
-                  ? "Secrets with conflicting keys at the destination will be overwritten"
-                  : "Secrets with conflicting keys at the destination will not be overwritten"}
+                  ? t("secret-actions.selection.conflicts-overwritten")
+                  : t("secret-actions.selection.conflicts-kept")}
               </FieldDescription>
             </Field>
           )}
@@ -1152,7 +1198,7 @@ const MultiEnvContent = ({
       <DialogFooter className="mt-6">
         <DialogClose asChild>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("secret-actions.selection.cancel")}
           </Button>
         </DialogClose>
         <Button
@@ -1167,7 +1213,7 @@ const MultiEnvContent = ({
           }
           isPending={isSubmitting}
         >
-          {moveCopy.action}
+          {t(`secret-actions.selection.${moveCopy.titleKey}`)}
         </Button>
       </DialogFooter>
     </form>
@@ -1176,31 +1222,34 @@ const MultiEnvContent = ({
 
 // when a folder cannot be moved the backend tells us which resource blocks it (and where), so we can
 // surface the concrete action the user needs to take to unblock the move.
-const formatFolderMoveBlock = ({
-  blockingType,
-  blockingPath
-}: {
-  blockingType?: FolderMoveBlockingType;
-  blockingPath?: string;
-}) => {
+const formatFolderMoveBlock = (
+  {
+    blockingType,
+    blockingPath
+  }: {
+    blockingType?: FolderMoveBlockingType;
+    blockingPath?: string;
+  },
+  t: TFunction
+) => {
   if (!blockingType) {
-    return "This folder contains a resource you don't have permission to view, so it cannot be moved.";
+    return t("secret-actions.selection.hidden-resource");
   }
 
-  const at = blockingPath ? ` at "${blockingPath}"` : "";
+  const at = blockingPath ? t("secret-actions.selection.at-path", { path: blockingPath }) : "";
 
   switch (blockingType) {
     case "secret_rotation":
-      return `A secret rotation exists${at}. Delete the rotation to move this folder.`;
+      return t("secret-actions.selection.rotation-blocks", { at });
     case "dynamic_secret":
-      return `A dynamic secret exists${at}. Delete the dynamic secret to move this folder.`;
+      return t("secret-actions.selection.dynamic-blocks", { at });
     case "honey_token":
-      return `A honey token exists${at}. Delete the honey token to move this folder.`;
+      return t("secret-actions.selection.honey-blocks", { at });
     case "secret_import":
-      return `A secret import exists${at}. Remove the import to move this folder.`;
+      return t("secret-actions.selection.import-blocks", { at });
     case "secret_approval_policy":
     default:
-      return `A secret approval policy applies${at}. Remove or adjust the policy to move this folder.`;
+      return t("secret-actions.selection.policy-blocks", { at });
   }
 };
 
@@ -1215,15 +1264,17 @@ const FolderMoveBlockedView = ({
   }[];
   onClose: () => void;
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="w-full">
       <Alert variant="danger">
         <CircleAlertIcon />
-        <AlertTitle>This folder can&apos;t be moved</AlertTitle>
+        <AlertTitle>{t("secret-actions.selection.folder-cant-move")}</AlertTitle>
         <AlertDescription>
           <ul className="list-disc pl-4">
             {blockedFolders.map((folder) => (
-              <li key={folder.folderName}>{formatFolderMoveBlock(folder)}</li>
+              <li key={folder.folderName}>{formatFolderMoveBlock(folder, t)}</li>
             ))}
           </ul>
         </AlertDescription>
@@ -1231,7 +1282,7 @@ const FolderMoveBlockedView = ({
       <DialogFooter className="mt-6">
         <DialogClose asChild>
           <Button variant="outline" onClick={onClose}>
-            Close
+            {t("secret-actions.selection.close")}
           </Button>
         </DialogClose>
       </DialogFooter>
@@ -1240,6 +1291,7 @@ const FolderMoveBlockedView = ({
 };
 
 export const MoveSecretsModal = ({ isOpen, onOpenChange, visibleEnvs, ...props }: Props) => {
+  const { t } = useTranslation();
   // the dialog plays a close animation, but the props that drive the body (folders/secrets/rotations)
   // are cleared the instant the modal closes (the popup's `data` is dropped). snapshot the props while
   // the modal is open so the body keeps rendering the same view through the close animation rather than
@@ -1267,7 +1319,9 @@ export const MoveSecretsModal = ({ isOpen, onOpenChange, visibleEnvs, ...props }
       return (
         <div className="flex h-full flex-col items-center justify-center py-2.5">
           <LoaderCircleIcon className="size-8 animate-spin text-accent" />
-          <p className="mt-4 text-sm text-accent">Checking whether this folder can be moved...</p>
+          <p className="mt-4 text-sm text-accent">
+            {t("secret-actions.selection.checking-folder")}
+          </p>
         </div>
       );
     }
@@ -1312,11 +1366,15 @@ export const MoveSecretsModal = ({ isOpen, onOpenChange, visibleEnvs, ...props }
     >
       <DialogContent className="max-w-xl [&>*]:min-w-0">
         <DialogHeader>
-          <DialogTitle>{moveCopy.title}</DialogTitle>
+          <DialogTitle>{t(`secret-actions.selection.${moveCopy.titleKey}`)}</DialogTitle>
           <DialogDescription>
             {isSingleEnvMode
-              ? `Move the selected ${moveCopy.noun} to a new environment and folder location`
-              : `Move the selected ${moveCopy.noun} across all environments to a new folder location`}
+              ? t("secret-actions.selection.move-to-location", {
+                  noun: t(`secret-actions.selection.${moveCopy.nounKey}`)
+                })
+              : t("secret-actions.selection.move-across-environments", {
+                  noun: t(`secret-actions.selection.${moveCopy.nounKey}`)
+                })}
           </DialogDescription>
         </DialogHeader>
         {renderContent()}

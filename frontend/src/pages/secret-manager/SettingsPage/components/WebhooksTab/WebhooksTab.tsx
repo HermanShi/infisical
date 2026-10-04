@@ -113,7 +113,7 @@ export const WebhooksTab = withProjectPermission(
       handlePopUpClose("addWebhook");
       createNotification({
         type: "success",
-        text: "Successfully created webhook"
+        text: t("settings-tabs.webhooks.created")
       });
     };
 
@@ -125,7 +125,7 @@ export const WebhooksTab = withProjectPermission(
       });
       createNotification({
         type: "success",
-        text: "Successfully updated webhook"
+        text: t("settings-tabs.webhooks.updated")
       });
     };
 
@@ -146,7 +146,7 @@ export const WebhooksTab = withProjectPermission(
       handlePopUpClose("editWebhook");
       createNotification({
         type: "success",
-        text: "Successfully updated webhook events"
+        text: t("settings-tabs.webhooks.events-updated")
       });
     };
 
@@ -159,14 +159,14 @@ export const WebhooksTab = withProjectPermission(
       handlePopUpClose("deleteWebhook");
       createNotification({
         type: "success",
-        text: "Successfully deleted webhook"
+        text: t("settings-tabs.webhooks.deleted")
       });
     };
 
     const handleWebhookTest = async (webhookId: string) => {
       const toastId = createNotification({
         type: "loading",
-        text: "Triggering webhook..."
+        text: t("settings-tabs.webhooks.triggering")
       });
       try {
         await testWebhook({
@@ -175,7 +175,7 @@ export const WebhooksTab = withProjectPermission(
         });
         createNotification({
           type: "success",
-          text: "Successfully triggered webhook"
+          text: t("settings-tabs.webhooks.triggered")
         });
       } finally {
         dismissNotification(toastId);
@@ -200,7 +200,7 @@ export const WebhooksTab = withProjectPermission(
                   isDisabled={!isAllowed}
                 >
                   <Plus />
-                  Add Webhook
+                  {t("settings-tabs.webhooks.add")}
                 </Button>
               )}
             </ProjectPermissionCan>
@@ -210,20 +210,24 @@ export const WebhooksTab = withProjectPermission(
           {!isWebhooksLoading && webhooks && webhooks.length === 0 ? (
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>No webhooks found</EmptyTitle>
-                <EmptyDescription>Add a webhook to get started.</EmptyDescription>
+                <EmptyTitle>{t("settings-tabs.webhooks.empty-title")}</EmptyTitle>
+                <EmptyDescription>{t("settings-tabs.webhooks.empty-desc")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[40%]">URL</TableHead>
-                  <TableHead className="w-1/5">Environment</TableHead>
-                  <TableHead className="w-1/5">Secret Path</TableHead>
+                  <TableHead className="w-[40%]">{t("settings-tabs.webhooks.col-url")}</TableHead>
+                  <TableHead className="w-1/5">
+                    {t("settings-tabs.webhooks.field-environment")}
+                  </TableHead>
+                  <TableHead className="w-1/5">
+                    {t("settings-tabs.webhooks.field-secret-path")}
+                  </TableHead>
                   <TableHead>
                     <div className="flex items-center gap-1">
-                      <span>Events</span>
+                      <span>{t("settings-tabs.webhooks.col-events")}</span>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span>
@@ -231,13 +235,16 @@ export const WebhooksTab = withProjectPermission(
                           </span>
                         </TooltipTrigger>
                         <TooltipContent>
-                          Events that are configured to trigger this webhook.
+                          {t("settings-tabs.webhooks.events-tooltip")}
                         </TooltipContent>
                       </Tooltip>
                     </div>
                   </TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-px text-right" aria-label="Actions" />
+                  <TableHead>{t("settings-tabs.webhooks.col-status")}</TableHead>
+                  <TableHead
+                    className="w-px text-right"
+                    aria-label={t("settings-tabs.webhooks.col-actions")}
+                  />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -299,18 +306,25 @@ export const WebhooksTab = withProjectPermission(
                             <TooltipTrigger asChild>
                               <span>
                                 <Badge variant="neutral">
-                                  {allEventsEnabled && "All Events"}
-                                  {!hasEnabledEvents && "No Events"}
+                                  {allEventsEnabled && t("settings-tabs.webhooks.all-events")}
+                                  {!hasEnabledEvents && t("settings-tabs.webhooks.no-events")}
                                   {hasEnabledEvents &&
                                     !allEventsEnabled &&
-                                    `${enabledEventsCount} Event${enabledEventsCount === 1 ? "" : "s"}`}
+                                    t(
+                                      enabledEventsCount === 1
+                                        ? "settings-tabs.webhooks.event-one"
+                                        : "settings-tabs.webhooks.event-many",
+                                      { count: enabledEventsCount }
+                                    )}
                                 </Badge>
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
                               {hasEnabledEvents ? (
                                 <div className="text-xs">
-                                  <p className="mb-1 font-medium">Enabled Events:</p>
+                                  <p className="mb-1 font-medium">
+                                    {t("settings-tabs.webhooks.enabled-events")}
+                                  </p>
                                   <ul className="list-disc space-y-0.5 pl-4">
                                     {enabledEvents.map((event) => (
                                       <li key={event}>{WEBHOOK_EVENT_METADATA[event].label}</li>
@@ -318,7 +332,7 @@ export const WebhooksTab = withProjectPermission(
                                   </ul>
                                 </div>
                               ) : (
-                                "This webhook is not triggered by any events."
+                                t("settings-tabs.webhooks.not-triggered")
                               )}
                             </TooltipContent>
                           </Tooltip>
@@ -326,7 +340,7 @@ export const WebhooksTab = withProjectPermission(
                         <TableCell>
                           {/* eslint-disable-next-line no-nested-ternary */}
                           {isDisabled ? (
-                            <Badge variant="neutral">Disabled</Badge>
+                            <Badge variant="neutral">{t("settings-tabs.webhooks.disabled")}</Badge>
                           ) : !lastStatus ? (
                             <span className="text-muted">-</span>
                           ) : (
@@ -344,12 +358,15 @@ export const WebhooksTab = withProjectPermission(
                                 <TooltipContent>
                                   <div className="text-xs">
                                     <div>
-                                      Updated At:{" "}
-                                      {format(new Date(updatedAt), "yyyy-MM-dd, hh:mm aaa")}
+                                      {t("settings-tabs.webhooks.updated-at", {
+                                        time: format(new Date(updatedAt), "yyyy-MM-dd, hh:mm aaa")
+                                      })}
                                     </div>
                                     {lastRunErrorMessage && (
                                       <div className="mt-2 text-danger">
-                                        Error: {lastRunErrorMessage}
+                                        {t("settings-tabs.webhooks.error", {
+                                          message: lastRunErrorMessage
+                                        })}
                                       </div>
                                     )}
                                   </div>
@@ -365,7 +382,7 @@ export const WebhooksTab = withProjectPermission(
                                 <IconButton
                                   variant="ghost"
                                   size="xs"
-                                  aria-label={`Actions for webhook ${url}`}
+                                  aria-label={t("settings-tabs.webhooks.actions-for", { url })}
                                 >
                                   <MoreHorizontal />
                                 </IconButton>
@@ -385,7 +402,7 @@ export const WebhooksTab = withProjectPermission(
                                       }
                                     >
                                       <Send />
-                                      Test
+                                      {t("settings-tabs.webhooks.test")}
                                     </DropdownMenuItem>
                                   )}
                                 </ProjectPermissionCan>
@@ -399,7 +416,7 @@ export const WebhooksTab = withProjectPermission(
                                       isDisabled={!isAllowed}
                                     >
                                       <Pencil />
-                                      Edit
+                                      {t("settings-tabs.webhooks.edit")}
                                     </DropdownMenuItem>
                                   )}
                                 </ProjectPermissionCan>
@@ -417,7 +434,11 @@ export const WebhooksTab = withProjectPermission(
                                       }
                                     >
                                       {isDisabled ? <ToggleRight /> : <ToggleLeft />}
-                                      {isDisabled ? "Enable" : "Disable"}
+                                      {t(
+                                        isDisabled
+                                          ? "settings-tabs.webhooks.enable"
+                                          : "settings-tabs.webhooks.disable"
+                                      )}
                                     </DropdownMenuItem>
                                   )}
                                 </ProjectPermissionCan>
@@ -432,7 +453,7 @@ export const WebhooksTab = withProjectPermission(
                                       isDisabled={!isAllowed}
                                     >
                                       <Trash2 />
-                                      Delete
+                                      {t("settings-tabs.webhooks.delete")}
                                     </DropdownMenuItem>
                                   )}
                                 </ProjectPermissionCan>
@@ -462,15 +483,15 @@ export const WebhooksTab = withProjectPermission(
               <AlertDialogMedia>
                 <Trash2 />
               </AlertDialogMedia>
-              <AlertDialogTitle>Delete this webhook?</AlertDialogTitle>
+              <AlertDialogTitle>{t("settings-tabs.webhooks.delete-title")}</AlertDialogTitle>
               <AlertDialogDescription>
-                This webhook will stop receiving events. This action cannot be undone.
+                {t("settings-tabs.webhooks.delete-desc")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("settings-tabs.webhooks.cancel")}</AlertDialogCancel>
               <AlertDialogAction variant="danger" onClick={handleWebhookDelete}>
-                Delete
+                {t("settings-tabs.webhooks.delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -45,35 +45,41 @@ export const parseAccessDurationMs = (value?: string | null) => {
   }
 };
 
+type TDurationTranslate = (key: string, options?: Record<string, unknown>) => string;
+
 const DURATION_UNITS = [
-  { label: "day", ms: 24 * 60 * 60 * 1000 },
-  { label: "hour", ms: 60 * 60 * 1000 },
-  { label: "minute", ms: 60 * 1000 },
-  { label: "second", ms: 1000 }
+  { unit: "day", ms: 24 * 60 * 60 * 1000 },
+  { unit: "hour", ms: 60 * 60 * 1000 },
+  { unit: "minute", ms: 60 * 1000 },
+  { unit: "second", ms: 1000 }
 ] as const;
 
 // Break a duration into its exact day/hour/minute/second parts instead of letting
 // ms() round to a single unit (e.g. 90m -> "1 hour 30 minutes", not "2 hours").
-export const formatAccessDuration = (durationMs: number) => {
+export const formatAccessDuration = (durationMs: number, t: TDurationTranslate) => {
   const parts: string[] = [];
   let remaining = durationMs;
 
-  DURATION_UNITS.forEach(({ label, ms: unitMs }) => {
+  DURATION_UNITS.forEach(({ unit, ms: unitMs }) => {
     const count = Math.floor(remaining / unitMs);
     if (count > 0) {
-      parts.push(`${count} ${label}${count === 1 ? "" : "s"}`);
+      parts.push(`${count} ${t(`approvals-page.duration.${unit}${count === 1 ? "" : "s"}`)}`);
       remaining -= count * unitMs;
     }
   });
 
-  return parts.length ? parts.join(" ") : "0 seconds";
+  return parts.length ? parts.join(" ") : t("approvals-page.duration.zero");
 };
 
 // Single source for the access-duration copy so the label a requester previews in
 // RequestAccessForm matches what reviewers later see in ReviewAccessModal.
-export const getAccessDurationLabel = (isTemporary?: boolean, temporaryRange?: string | null) => {
-  if (!isTemporary || !temporaryRange) return "Permanent";
+export const getAccessDurationLabel = (
+  isTemporary: boolean | undefined,
+  temporaryRange: string | null | undefined,
+  t: TDurationTranslate
+) => {
+  if (!isTemporary || !temporaryRange) return t("approvals-page.common.permanent");
   const rangeMs = parseAccessDurationMs(temporaryRange);
-  if (!rangeMs) return `Valid for ${temporaryRange} after approval`;
-  return `Valid for ${formatAccessDuration(rangeMs)} after approval`;
+  if (!rangeMs) return t("approvals-page.duration.valid-for", { duration: temporaryRange });
+  return t("approvals-page.duration.valid-for", { duration: formatAccessDuration(rangeMs, t) });
 };

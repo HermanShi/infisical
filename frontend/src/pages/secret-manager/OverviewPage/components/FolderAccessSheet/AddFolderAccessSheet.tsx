@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FolderIcon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -51,6 +52,7 @@ export const AddFolderAccessSheet = ({
   folderPath,
   environmentName
 }: Props) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 300);
   const [selected, setSelected] = useState<TFolderAccessActor[]>([]);
@@ -76,7 +78,9 @@ export const AddFolderAccessSheet = ({
     () =>
       [
         ...(users?.usersWithoutAccess ?? []).map(toUserActor),
-        ...(identities?.identitiesWithoutAccess ?? []).map(toIdentityActor)
+        ...(identities?.identitiesWithoutAccess ?? []).map((identity) =>
+          toIdentityActor(identity, t)
+        )
       ].sort(byName),
     [users, identities]
   );
@@ -134,7 +138,14 @@ export const AddFolderAccessSheet = ({
     const granted = results.filter((result) => result.status === "fulfilled").length;
     if (granted) {
       createNotification({
-        text: `Granted folder access to ${granted} ${granted === 1 ? "identity" : "identities"}`,
+        text: t("secret-resources.folder.granted-count", {
+          count: granted,
+          unit: t(
+            granted === 1
+              ? "secret-resources.folder.identity-one"
+              : "secret-resources.folder.identity-many"
+          )
+        }),
         type: "success"
       });
     }
@@ -145,7 +156,7 @@ export const AddFolderAccessSheet = ({
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent className="gap-y-0 sm:max-w-[600px]">
         <SheetHeader>
-          <SheetTitle>Add Access</SheetTitle>
+          <SheetTitle>{t("secret-resources.folder.add-access")}</SheetTitle>
           <div className="mt-2 flex min-w-0 items-center gap-2 text-xs">
             <Badge variant="project" className="shrink-0">
               {environmentName}
@@ -157,7 +168,7 @@ export const AddFolderAccessSheet = ({
 
         <div className="thin-scrollbar flex-1 space-y-5 overflow-y-auto p-4">
           <div className="space-y-2">
-            <Label>Users & machine identities</Label>
+            <Label>{t("secret-resources.folder.actors-label")}</Label>
             <FilterableSelect
               isMulti
               value={selected}
@@ -176,32 +187,36 @@ export const AddFolderAccessSheet = ({
               // the candidate lists are already searched server side, so the label-only
               // client filter would drop matches found by email or identity metadata
               filterOption={null}
-              placeholder="Search users & machine identities"
+              placeholder={t("secret-resources.folder.search-placeholder-short")}
               noOptionsMessage={({ inputValue }) =>
                 inputValue
-                  ? "No matches found"
-                  : "Every project member already has access to this folder."
+                  ? t("secret-resources.folder.no-matches")
+                  : t("secret-resources.folder.all-have-access")
               }
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Permission</Label>
+            <Label>{t("secret-resources.folder.permission")}</Label>
             <FolderTierRadioGroup value={tier} onValueChange={setTier} />
             {isFullAccessTemporary && (
               <p className="text-xs text-danger">
-                Full Access cannot be temporary. Remove the expiration or choose a lower tier.
+                {t("secret-resources.folder.full-access-not-temporary")}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label>Temporary access</Label>
+            <Label>{t("secret-resources.folder.temporary-access")}</Label>
             <TemporaryAccessPopover
               isTemporary={isTemporary}
               range={range}
-              label={isTemporary ? `Expires in ${range}` : "No expiration"}
-              description="Access is revoked automatically once the duration elapses."
+              label={
+                isTemporary
+                  ? t("secret-resources.folder.expires-in-range", { range })
+                  : t("secret-resources.folder.no-expiration")
+              }
+              description={t("secret-resources.folder.temporary-description")}
               onApply={(nextRange) => {
                 setRange(nextRange);
                 setIsTemporary(true);
@@ -219,7 +234,7 @@ export const AddFolderAccessSheet = ({
             isPending={createUserAccess.isPending || createIdentityAccess.isPending}
             onClick={handleSubmit}
           >
-            Add Access
+            {t("secret-resources.folder.add-access")}
           </Button>
         </SheetFooter>
       </SheetContent>

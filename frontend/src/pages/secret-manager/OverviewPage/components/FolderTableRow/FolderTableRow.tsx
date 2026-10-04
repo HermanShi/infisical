@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   EditIcon,
   FolderIcon,
@@ -68,6 +69,7 @@ export const FolderTableRow = ({
   onBatchRevert,
   isSelectionDisabled
 }: Props) => {
+  const { t } = useTranslation();
   const [isClicking, setIsClicking] = useState(false);
   const handleClick = () => {
     if (isClicking) return;
@@ -163,7 +165,7 @@ export const FolderTableRow = ({
             <Tooltip disableHoverableContent>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Move folder"
+                  aria-label={t("secret-resources.folder.move-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -176,14 +178,18 @@ export const FolderTableRow = ({
                   <FolderInputIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>{canEditFolder ? "Move Folder" : "Access Restricted"}</TooltipContent>
+              <TooltipContent>
+                {canEditFolder
+                  ? t("secret-resources.folder.move")
+                  : t("secret-resources.folder.access-restricted")}
+              </TooltipContent>
             </Tooltip>
           )}
           {pendingAction !== PendingAction.Delete && (
             <Tooltip disableHoverableContent>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Edit folder"
+                  aria-label={t("secret-resources.folder.edit-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -196,7 +202,11 @@ export const FolderTableRow = ({
                   <EditIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>{canEditFolder ? "Edit Folder" : "Access Restricted"}</TooltipContent>
+              <TooltipContent>
+                {canEditFolder
+                  ? t("secret-resources.folder.edit")
+                  : t("secret-resources.folder.access-restricted")}
+              </TooltipContent>
             </Tooltip>
           )}
           {onToggleFolderAccess &&
@@ -205,7 +215,7 @@ export const FolderTableRow = ({
               <Tooltip disableHoverableContent>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Manage folder access"
+                    aria-label={t("secret-resources.folder.manage-access-aria")}
                     variant="ghost"
                     size="xs"
                     className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -217,14 +227,14 @@ export const FolderTableRow = ({
                     <UsersIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Manage Access</TooltipContent>
+                <TooltipContent>{t("secret-resources.folder.manage-access")}</TooltipContent>
               </Tooltip>
             )}
           {pendingAction ? (
             <Tooltip disableHoverableContent>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Discard pending folder changes"
+                  aria-label={t("secret-resources.folder.discard-pending-aria")}
                   variant="ghost"
                   className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
                   size="xs"
@@ -236,13 +246,13 @@ export const FolderTableRow = ({
                   <Undo2Icon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Discard pending changes</TooltipContent>
+              <TooltipContent>{t("secret-resources.folder.discard-pending")}</TooltipContent>
             </Tooltip>
           ) : (
             <Tooltip disableHoverableContent>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Delete folder"
+                  aria-label={t("secret-resources.folder.delete-aria")}
                   variant="ghost"
                   size="xs"
                   className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -256,7 +266,9 @@ export const FolderTableRow = ({
                 </IconButton>
               </TooltipTrigger>
               <TooltipContent>
-                {canDeleteFolder ? "Delete Folder" : "Access Restricted"}
+                {canDeleteFolder
+                  ? t("secret-resources.folder.delete")
+                  : t("secret-resources.folder.access-restricted")}
               </TooltipContent>
             </Tooltip>
           )}

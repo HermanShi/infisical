@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { useDragOperation } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
@@ -113,6 +114,7 @@ export const SecretImportTableRow = ({
   activityId,
   onActivityChange
 }: Props) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useToggle(false);
   const [selectedReplicationEnv, setSelectedReplicationEnv] = useState<string>("");
   const { currentProject } = useProject();
@@ -290,7 +292,7 @@ export const SecretImportTableRow = ({
       projectId: currentProject?.id || ""
     });
     createNotification({
-      text: "Please refresh the dashboard to view changes",
+      text: t("secret-resources.import.refresh-dashboard"),
       type: "success"
     });
   };
@@ -306,9 +308,14 @@ export const SecretImportTableRow = ({
           <button
             type="button"
             ref={handleRef}
-            aria-label={`${isExpanded ? "Collapse" : "Expand"} secret import ${importPath}`}
+            aria-label={t("secret-resources.import.toggle-aria", {
+              action: isExpanded
+                ? t("secret-resources.import.collapse")
+                : t("secret-resources.import.expand"),
+              path: importPath
+            })}
             aria-expanded={isExpanded}
-            title="Drag to reorder; click to expand or collapse"
+            title={t("secret-resources.import.drag-hint")}
             className={twMerge(
               "absolute inset-0 flex cursor-grab items-center justify-center text-muted transition-opacity duration-75 active:cursor-grabbing motion-reduce:transition-none",
               isExpanded
@@ -386,7 +393,7 @@ export const SecretImportTableRow = ({
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-1.5">
                   <InfoIcon className="size-3" />
-                  <span className="text-sm">Last Replication</span>
+                  <span className="text-sm">{t("secret-resources.import.last-replication")}</span>
                 </div>
                 <span className="pl-4 text-xs text-foreground/50">
                   {new Date(importItem.lastReplicated).toLocaleString()}
@@ -395,7 +402,7 @@ export const SecretImportTableRow = ({
                   <>
                     <div className="mt-1 flex items-center gap-1.5">
                       <TriangleAlertIcon className="size-3" />
-                      <span className="text-sm">Fail reason</span>
+                      <span className="text-sm">{t("secret-resources.import.fail-reason")}</span>
                     </div>
                     <span className="pl-4 text-xs text-muted">{importItem.replicationStatus}</span>
                   </>
@@ -412,13 +419,13 @@ export const SecretImportTableRow = ({
               secretPath: secretPath || "/"
             })}
             renderTooltip
-            allowedLabel="Resync replicated secrets"
+            allowedLabel={t("secret-resources.import.resync-replicated")}
           >
             {(isAllowed) => (
               <Tooltip>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Resync secret import"
+                    aria-label={t("secret-resources.import.resync-aria")}
                     variant="ghost"
                     size="xs"
                     className={twMerge(
@@ -435,7 +442,7 @@ export const SecretImportTableRow = ({
                     <RefreshCwIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Resync</TooltipContent>
+                <TooltipContent>{t("secret-resources.import.resync")}</TooltipContent>
               </Tooltip>
             )}
           </ProjectPermissionCan>
@@ -463,13 +470,13 @@ export const SecretImportTableRow = ({
               secretPath: secretPath || "/"
             })}
             renderTooltip
-            allowedLabel="Resync replicated secrets"
+            allowedLabel={t("secret-resources.import.resync-replicated")}
           >
             {(isAllowed) => (
               <Tooltip>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Resync secret import"
+                    aria-label={t("secret-resources.import.resync-aria")}
                     variant="ghost"
                     size="xs"
                     className={twMerge(
@@ -486,7 +493,7 @@ export const SecretImportTableRow = ({
                     <RefreshCwIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Resync</TooltipContent>
+                <TooltipContent>{t("secret-resources.import.resync")}</TooltipContent>
               </Tooltip>
             )}
           </ProjectPermissionCan>
@@ -498,13 +505,13 @@ export const SecretImportTableRow = ({
             secretPath: secretPath || "/"
           })}
           renderTooltip
-          allowedLabel="Delete"
+          allowedLabel={t("secret-resources.common.delete")}
         >
           {(isAllowed) => (
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Delete secret import"
+                  aria-label={t("secret-resources.import.delete-aria")}
                   variant="ghost"
                   size="xs"
                   className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -517,7 +524,7 @@ export const SecretImportTableRow = ({
                   <TrashIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("secret-resources.common.delete")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -530,10 +537,10 @@ export const SecretImportTableRow = ({
 
     return (
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-3 pl-11">
-        <span className="text-xs text-muted">Viewing secrets for:</span>
+        <span className="text-xs text-muted">{t("secret-resources.import.viewing-for")}</span>
         <Select value={effectiveSelectedEnv} onValueChange={setSelectedReplicationEnv}>
           <SelectTrigger size="sm" onClick={(e) => e.stopPropagation()}>
-            <SelectValue placeholder="Select environment..." />
+            <SelectValue placeholder={t("secret-resources.import.select-environment")} />
           </SelectTrigger>
           <SelectContent position="popper">
             {envsWithImport.map((env) => (
@@ -566,14 +573,13 @@ export const SecretImportTableRow = ({
           <TriangleAlertIcon className="size-4 shrink-0 text-danger" />
           <EmptyTitle>
             {secretImport?.sourceProjectName
-              ? `"${secretImport.sourceProjectName}" revoked access to these secrets.`
-              : "Access to these secrets has been revoked."}
+              ? t("secret-resources.import.revoked-by-project", {
+                  name: secretImport.sourceProjectName
+                })
+              : t("secret-resources.import.revoked")}
           </EmptyTitle>
         </div>
-        <EmptyDescription>
-          Import can no longer be resolved. Re-request access from the source project or remove this
-          import.
-        </EmptyDescription>
+        <EmptyDescription>{t("secret-resources.import.revoked-description")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -594,7 +600,9 @@ export const SecretImportTableRow = ({
                   {searchFilter ? <SearchIcon /> : <ImportIcon />}
                 </EmptyMedia>
                 <EmptyTitle>
-                  {searchFilter ? "No imported secrets match search" : "No imported secrets found"}
+                  {searchFilter
+                    ? t("secret-resources.import.no-match")
+                    : t("secret-resources.import.none")}
                 </EmptyTitle>
               </EmptyHeader>
             </Empty>
@@ -609,8 +617,10 @@ export const SecretImportTableRow = ({
             <TableHeader className="bg-container-hover">
               <TableRow>
                 <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
-                <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>Name</TableHead>
-                <TableHead className="w-full">Value</TableHead>
+                <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
+                  {t("secret-resources.table.name")}
+                </TableHead>
+                <TableHead className="w-full">{t("secret-resources.table.value")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -644,8 +654,8 @@ export const SecretImportTableRow = ({
             </EmptyMedia>
             <EmptyTitle>
               {matchingImportedSecrets.length
-                ? "No imported secrets match search"
-                : "No imported secrets found"}
+                ? t("secret-resources.import.no-match")
+                : t("secret-resources.import.none")}
             </EmptyTitle>
           </EmptyHeader>
         </Empty>
@@ -662,8 +672,10 @@ export const SecretImportTableRow = ({
           <TableHeader className="bg-container-hover">
             <TableRow>
               <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
-              <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>Name</TableHead>
-              <TableHead className="w-full">Value</TableHead>
+              <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
+                {t("secret-resources.table.name")}
+              </TableHead>
+              <TableHead className="w-full">{t("secret-resources.table.value")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -700,9 +712,7 @@ export const SecretImportTableRow = ({
         {hasAnyDiscrepancy && (
           <p className="max-w-full px-3 py-3 pl-11 text-xs text-wrap text-warning">
             <TriangleAlertIcon className="mr-1.5 mb-0.5 inline-block size-3 shrink-0" />
-            One or more replicated imports may be out of sync. Secrets marked with a warning
-            indicator are not present across all importing environments. Select a single environment
-            to view exact import state.
+            {t("secret-resources.import.out-of-sync")}
           </p>
         )}
       </>
@@ -721,8 +731,8 @@ export const SecretImportTableRow = ({
             </EmptyMedia>
             <EmptyTitle>
               {matchingImportedSecrets.length
-                ? "No imported secrets match search"
-                : "No imported secrets found"}
+                ? t("secret-resources.import.no-match")
+                : t("secret-resources.import.none")}
             </EmptyTitle>
           </EmptyHeader>
         </Empty>
@@ -734,8 +744,10 @@ export const SecretImportTableRow = ({
         <TableHeader className="bg-container-hover">
           <TableRow>
             <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
-            <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>Name</TableHead>
-            <TableHead className="w-full">Value</TableHead>
+            <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
+              {t("secret-resources.table.name")}
+            </TableHead>
+            <TableHead className="w-full">{t("secret-resources.table.value")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -816,7 +828,7 @@ export const SecretImportTableRow = ({
               >
                 <Badge variant="danger">
                   <BanIcon />
-                  Secret share revoked
+                  {t("secret-resources.import.share-revoked")}
                 </Badge>
               </div>
             )}
@@ -843,7 +855,9 @@ export const SecretImportTableRow = ({
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1.5">
                           <InfoIcon className="size-3" />
-                          <span className="text-sm">Last Replication</span>
+                          <span className="text-sm">
+                            {t("secret-resources.import.last-replication")}
+                          </span>
                         </div>
                         <span className="pl-4 text-xs text-foreground/50">
                           {new Date(singleEnvImport.lastReplicated).toLocaleString()}
@@ -852,7 +866,9 @@ export const SecretImportTableRow = ({
                           <>
                             <div className="mt-1 flex items-center gap-1.5">
                               <TriangleAlertIcon className="size-3" />
-                              <span className="text-sm">Fail reason</span>
+                              <span className="text-sm">
+                                {t("secret-resources.import.fail-reason")}
+                              </span>
                             </div>
                             <span className="pl-4 text-xs text-muted">
                               {singleEnvImport.replicationStatus}
@@ -917,7 +933,9 @@ export const SecretImportTableRow = ({
                 className="sticky left-0 border-y border-border bg-container"
               >
                 <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 pl-11">
-                  <span className="text-xs text-muted">Imported in:</span>
+                  <span className="text-xs text-muted">
+                    {t("secret-resources.import.imported-in")}
+                  </span>
                   {environments
                     .filter((env) => isSecretImportInEnv(importEnvSlug, importPath, env.slug))
                     .map(({ name: envName, slug }) => {
@@ -938,7 +956,7 @@ export const SecretImportTableRow = ({
                     })}
                   <div className="ml-auto flex items-center gap-x-1.5 text-xs text-info">
                     <InfoIcon className="size-3" />
-                    Select a single environment to manage imports
+                    {t("secret-resources.import.select-single-env")}
                   </div>
                 </div>
                 {renderMultiEnvExpandedSecrets()}

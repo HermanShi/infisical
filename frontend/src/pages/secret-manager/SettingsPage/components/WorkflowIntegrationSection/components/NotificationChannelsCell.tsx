@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Ban } from "lucide-react";
 
 import { Badge, Skeleton, TableCell } from "@app/components/v3";
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export const NotificationChannelsCell = ({ isLoading, isEnabled, channelNames }: Props) => {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return (
       <TableCell>
@@ -22,7 +25,7 @@ export const NotificationChannelsCell = ({ isLoading, isEnabled, channelNames }:
       <TableCell>
         <Badge variant="neutral">
           <Ban />
-          Disabled
+          {t("settings-tabs.workflow.disabled")}
         </Badge>
       </TableCell>
     );
@@ -31,7 +34,7 @@ export const NotificationChannelsCell = ({ isLoading, isEnabled, channelNames }:
   if (!channelNames.length) {
     return (
       <TableCell>
-        <span className="text-muted">No channels selected</span>
+        <span className="text-muted">{t("settings-tabs.workflow.no-channels")}</span>
       </TableCell>
     );
   }

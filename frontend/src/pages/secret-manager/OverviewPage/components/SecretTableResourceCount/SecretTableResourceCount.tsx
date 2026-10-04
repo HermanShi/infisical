@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   faFileImport,
   faFingerprint,
@@ -24,6 +25,8 @@ export const SecretTableResourceCount = ({
   importCount = 0,
   secretRotationCount = 0
 }: Props) => {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center divide-x divide-border text-sm text-muted [&>*]:pr-2">
       {importCount > 0 && (
@@ -31,7 +34,10 @@ export const SecretTableResourceCount = ({
           className="max-w-sm"
           content={
             <p className="text-center whitespace-nowrap">
-              Total import count <span className="text-center text-muted">(matching filters)</span>
+              {t("secret-resources.count.imports-label")}{" "}
+              <span className="text-center text-muted">
+                {t("secret-resources.count.matching-filters")}
+              </span>
             </p>
           }
         >
@@ -46,7 +52,10 @@ export const SecretTableResourceCount = ({
           className="max-w-sm"
           content={
             <p className="text-center whitespace-nowrap">
-              Total folder count <span className="text-center text-muted">(matching filters)</span>
+              {t("secret-resources.count.folders-label")}{" "}
+              <span className="text-center text-muted">
+                {t("secret-resources.count.matching-filters")}
+              </span>
             </p>
           }
         >
@@ -61,8 +70,10 @@ export const SecretTableResourceCount = ({
           className="max-w-sm"
           content={
             <p className="text-center whitespace-nowrap">
-              Total dynamic secret count{" "}
-              <span className="text-center text-muted">(matching filters)</span>
+              {t("secret-resources.count.dynamic-secrets-label")}{" "}
+              <span className="text-center text-muted">
+                {t("secret-resources.count.matching-filters")}
+              </span>
             </p>
           }
         >
@@ -77,8 +88,10 @@ export const SecretTableResourceCount = ({
           className="max-w-sm"
           content={
             <p className="text-center whitespace-nowrap">
-              Total secret rotation count{" "}
-              <span className="text-center text-muted">(matching filters)</span>
+              {t("secret-resources.count.rotations-label")}{" "}
+              <span className="text-center text-muted">
+                {t("secret-resources.count.matching-filters")}
+              </span>
             </p>
           }
         >
@@ -93,7 +106,10 @@ export const SecretTableResourceCount = ({
           className="max-w-sm"
           content={
             <p className="text-center whitespace-nowrap">
-              Total secret count <span className="text-center text-muted">(matching filters)</span>
+              {t("secret-resources.count.secrets-label")}{" "}
+              <span className="text-center text-muted">
+                {t("secret-resources.count.matching-filters")}
+              </span>
             </p>
           }
         >

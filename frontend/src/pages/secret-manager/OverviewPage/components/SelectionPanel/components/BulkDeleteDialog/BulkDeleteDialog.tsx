@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { TriangleAlertIcon } from "lucide-react";
 
 import {
@@ -52,6 +53,7 @@ const BulkDeleteDialogContent = ({
   secretsToDeleteKeys,
   usedBySecretSyncsFiltered
 }: Omit<BulkDeleteDialogProps, "isOpen">) => {
+  const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const hasAffectedResources =
@@ -131,10 +133,14 @@ const BulkDeleteDialogContent = ({
         />
       )}
 
-      <AlertDialogConfirmationField inputProps={{ placeholder: "Type delete here" }} />
+      <AlertDialogConfirmationField
+        inputProps={{ placeholder: t("secret-actions.selection.type-delete") }}
+      />
 
       <AlertDialogFooter>
-        <AlertDialogCancel isDisabled={isDeleting}>Cancel</AlertDialogCancel>
+        <AlertDialogCancel isDisabled={isDeleting}>
+          {t("secret-actions.selection.cancel")}
+        </AlertDialogCancel>
         <AlertDialogAction
           variant="danger"
           isPending={isDeleting}

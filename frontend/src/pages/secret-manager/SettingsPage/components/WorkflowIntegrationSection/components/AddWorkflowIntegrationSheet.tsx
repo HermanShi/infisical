@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BsMicrosoftTeams, BsSlack } from "react-icons/bs";
 
 import {
@@ -39,6 +40,7 @@ const PLATFORM_LIST = [
 ];
 
 export const AddWorkflowIntegrationSheet = ({ isOpen, onOpenChange }: Props) => {
+  const { t } = useTranslation();
   const [selectedPlatform, setSelectedPlatform] = useState<WorkflowIntegrationPlatform | null>(
     null
   );
@@ -73,13 +75,17 @@ export const AddWorkflowIntegrationSheet = ({ isOpen, onOpenChange }: Props) => 
           <SheetHeader>
             <SheetTitle>
               {selectedPlatform
-                ? `Configure ${WORKFLOW_INTEGRATION_PLATFORM_LABELS[selectedPlatform]} Integration`
-                : "Add Workflow Integration"}
+                ? t("settings-tabs.workflow.configure", {
+                    platform: WORKFLOW_INTEGRATION_PLATFORM_LABELS[selectedPlatform]
+                  })
+                : t("settings-tabs.workflow.add-title")}
             </SheetTitle>
             <SheetDescription>
               {selectedPlatform
-                ? `Choose which events send notifications to ${WORKFLOW_INTEGRATION_PLATFORM_LABELS[selectedPlatform]}.`
-                : "Select the platform that will receive this project's notifications."}
+                ? t("settings-tabs.workflow.choose-events", {
+                    platform: WORKFLOW_INTEGRATION_PLATFORM_LABELS[selectedPlatform]
+                  })
+                : t("settings-tabs.workflow.select-platform")}
             </SheetDescription>
           </SheetHeader>
           {!selectedPlatform && (
@@ -101,7 +107,7 @@ export const AddWorkflowIntegrationSheet = ({ isOpen, onOpenChange }: Props) => 
                           isFullWidth
                           className="absolute inset-x-0 bottom-0 justify-center rounded-none"
                         >
-                          Already configured
+                          {t("settings-tabs.workflow.already-configured")}
                         </Badge>
                       )}
                     </button>
@@ -111,7 +117,7 @@ export const AddWorkflowIntegrationSheet = ({ isOpen, onOpenChange }: Props) => 
               <SheetFooter className="justify-end border-t">
                 <SheetClose asChild>
                   <Button type="button" variant="ghost">
-                    Cancel
+                    {t("settings-tabs.workflow.cancel")}
                   </Button>
                 </SheetClose>
               </SheetFooter>

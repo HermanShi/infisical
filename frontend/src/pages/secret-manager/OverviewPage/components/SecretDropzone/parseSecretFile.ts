@@ -1,3 +1,5 @@
+import { TFunction } from "i18next";
+
 import { createNotification } from "@app/components/notifications";
 import {
   CsvDelimiter,
@@ -26,14 +28,15 @@ type ParseSecretFileOptions = {
 const parseCertificateFile = (
   file: File,
   extension: string,
-  onParsedSecrets: (env: TParsedEnv) => void
+  onParsedSecrets: (env: TParsedEnv) => void,
+  t: TFunction
 ) => {
   const reader = new FileReader();
 
   reader.onerror = () => {
     createNotification({
       type: "error",
-      text: "Failed to read file."
+      text: t("secret-actions.import.read-failed")
     });
   };
 
@@ -41,7 +44,7 @@ const parseCertificateFile = (
     if (!event?.target?.result) {
       createNotification({
         type: "error",
-        text: "Invalid file contents."
+        text: t("secret-actions.import.invalid-contents")
       });
       return;
     }
@@ -78,7 +81,8 @@ const parseCertificateFile = (
 
 export const parseSecretFile = (
   file: File | undefined,
-  { onParsedSecrets, onCsvData }: ParseSecretFileOptions
+  { onParsedSecrets, onCsvData }: ParseSecretFileOptions,
+  t: TFunction
 ) => {
   if (!file) {
     return;
@@ -86,7 +90,7 @@ export const parseSecretFile = (
 
   const extension = file.name.split(".").pop()?.toLowerCase();
   if (extension === "pfx" || extension === "pem" || extension === "crt") {
-    parseCertificateFile(file, extension, onParsedSecrets);
+    parseCertificateFile(file, extension, onParsedSecrets, t);
     return;
   }
 
@@ -95,7 +99,7 @@ export const parseSecretFile = (
     if (!event?.target?.result) {
       createNotification({
         type: "error",
-        text: "Invalid file contents."
+        text: t("secret-actions.import.invalid-contents")
       });
       return;
     }
@@ -128,7 +132,7 @@ export const parseSecretFile = (
         if (!fullMatrix.length) {
           createNotification({
             type: "error",
-            text: "Failed to find secrets in CSV file. File might be empty."
+            text: t("secret-actions.import.csv-empty")
           });
           return;
         }
@@ -142,8 +146,11 @@ export const parseSecretFile = (
         type: "error",
         text:
           error instanceof Error
-            ? `Failed to parse ${file.name}: ${error.message}`
-            : `Failed to parse ${file.name}.`
+            ? t("secret-actions.import.parse-failed-detail", {
+                name: file.name,
+                message: error.message
+              })
+            : t("secret-actions.import.parse-failed", { name: file.name })
       });
     }
   };

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
 import {
   ChevronRightIcon,
@@ -56,17 +57,19 @@ type Props = {
 
 export type PreviewFilter = "all" | "changes";
 
-const getRestrictionLabel = (secret: CopySecretsSource) => {
-  if (secret.isRotated) return "Managed rotation";
-  if (secret.isHoneyToken) return "Honey token";
-  if (secret.isValueHidden) return "No value access";
+type CopyTreeTranslate = (key: string, options?: Record<string, unknown>) => string;
+
+const getRestrictionLabel = (secret: CopySecretsSource, t: CopyTreeTranslate) => {
+  if (secret.isRotated) return t("secret-actions.copy.managed-rotation");
+  if (secret.isHoneyToken) return t("secret-actions.copy.honey-token");
+  if (secret.isValueHidden) return t("secret-actions.copy.no-value-access");
   return undefined;
 };
 
-const getRestrictionDescription = (secret: CopySecretsSource) => {
-  if (secret.isRotated) return "Rotated secrets cannot be copied.";
-  if (secret.isHoneyToken) return "Honey token secrets cannot be copied.";
-  return "No value access: this key will be copied without its value. Existing destination values are preserved.";
+const getRestrictionDescription = (secret: CopySecretsSource, t: CopyTreeTranslate) => {
+  if (secret.isRotated) return t("secret-actions.copy.rotated-cannot-copy");
+  if (secret.isHoneyToken) return t("secret-actions.copy.honey-token-cannot-copy");
+  return t("secret-actions.copy.no-value-access-description");
 };
 
 const createTree = (
@@ -141,10 +144,13 @@ const getAllIds = (node: FolderNode): string[] => [
   ...node.folders.flatMap(getAllIds)
 ];
 
-const getPreviewLabel = (status: NonNullable<CopySecretsSource["previewStatus"]>) => {
-  if (status === "new") return "New";
-  if (status === "overwrite") return "Overwrite";
-  return "Conflict";
+const getPreviewLabel = (
+  status: NonNullable<CopySecretsSource["previewStatus"]>,
+  t: CopyTreeTranslate
+) => {
+  if (status === "new") return t("secret-actions.copy.preview-new");
+  if (status === "overwrite") return t("secret-actions.copy.preview-overwrite");
+  return t("secret-actions.copy.preview-conflict");
 };
 
 const Folder = ({
@@ -156,7 +162,8 @@ const Folder = ({
   isReadOnly,
   isChangePreview,
   idPrefix,
-  onSelectionChange
+  onSelectionChange,
+  t
 }: {
   node: FolderNode;
   selectionNode: FolderNode;
@@ -167,6 +174,7 @@ const Folder = ({
   isChangePreview: boolean;
   idPrefix: string;
   onSelectionChange: (ids: string[], folderPaths: string[]) => void;
+  t: CopyTreeTranslate;
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   const selectableIds = getSelectableIds(selectionNode);
@@ -202,7 +210,9 @@ const Folder = ({
           <CollapsiblePrimitive.Trigger
             type="button"
             className="rounded-xs text-muted focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`${isOpen ? "Collapse" : "Expand"} ${node.name}`}
+            aria-label={t(isOpen ? "secret-actions.copy.collapse" : "secret-actions.copy.expand", {
+              name: node.name
+            })}
           >
             {isOpen ? (
               <FolderOpenIcon className="size-4 text-folder" aria-hidden />
@@ -240,9 +250,11 @@ const Folder = ({
           )}
           <span className="text-xs text-muted">
             {node.previewStatus ? (
-              <Badge variant="outline">New folder</Badge>
+              <Badge variant="outline">{t("secret-actions.copy.new-folder")}</Badge>
             ) : (
-              `${isReadOnly ? getAllIds(node).length : selectableIds.length} secrets`
+              t("secret-actions.copy.folder-secret-count", {
+                count: isReadOnly ? getAllIds(node).length : selectableIds.length
+              })
             )}
           </span>
         </div>
@@ -253,7 +265,7 @@ const Folder = ({
               .map((secret) => {
                 const secretId = `${idPrefix}-secret-${secret.id}`;
                 const isSelectable = isCopySecretSelectable(secret);
-                const restrictionLabel = getRestrictionLabel(secret);
+                const restrictionLabel = getRestrictionLabel(secret, t);
                 return (
                   <li
                     key={secret.id}
@@ -303,13 +315,16 @@ const Folder = ({
                           <button
                             type="button"
                             className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
-                            aria-label={`${secret.name}: ${restrictionLabel}`}
+                            aria-label={t("secret-actions.copy.named-status", {
+                              name: secret.name,
+                              status: restrictionLabel
+                            })}
                           >
                             <Badge variant="neutral">{restrictionLabel}</Badge>
                           </button>
                         </TooltipTrigger>
                         <TooltipContent className="max-w-72">
-                          {getRestrictionDescription(secret)}
+                          {getRestrictionDescription(secret, t)}
                         </TooltipContent>
                       </Tooltip>
                     )}
@@ -319,22 +334,24 @@ const Folder = ({
                           <button
                             type="button"
                             className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
-                            aria-label={`${secret.name}: ${getPreviewLabel(secret.previewStatus)}`}
+                            aria-label={t("secret-actions.copy.named-status", {
+                              name: secret.name,
+                              status: getPreviewLabel(secret.previewStatus, t)
+                            })}
                           >
                             <Badge variant={secret.previewStatus === "new" ? "outline" : "warning"}>
-                              {getPreviewLabel(secret.previewStatus)}
+                              {getPreviewLabel(secret.previewStatus, t)}
                             </Badge>
                           </button>
                         </TooltipTrigger>
                         <TooltipContent className="max-w-72">
                           {secret.previewStatus === "conflict" &&
-                            "This key already exists. Choose whether to overwrite or skip it when you copy."}
+                            t("secret-actions.copy.conflict-tooltip")}
                           {secret.previewStatus === "overwrite" &&
-                            "This key already exists and will be overwritten."}
-                          {secret.previewStatus === "new" &&
-                            "This key will be created at the destination."}
+                            t("secret-actions.copy.overwrite-tooltip")}
+                          {secret.previewStatus === "new" && t("secret-actions.copy.new-tooltip")}
                           {secret.isValueHidden &&
-                            " Its source value is unavailable; existing destination values are preserved."}
+                            ` ${t("secret-actions.copy.hidden-value-suffix")}`}
                         </TooltipContent>
                       </Tooltip>
                     )}
@@ -357,6 +374,7 @@ const Folder = ({
                   isChangePreview={isChangePreview}
                   idPrefix={idPrefix}
                   onSelectionChange={onSelectionChange}
+                  t={t}
                 />
               ))}
           </ul>
@@ -380,6 +398,7 @@ export const CopySecretsSecretTree = ({
   idPrefix = "copy-secrets",
   onSelectionChange
 }: Props) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [internalPreviewFilter, setInternalPreviewFilter] = useState<PreviewFilter>("changes");
   const previewFilter = controlledPreviewFilter ?? internalPreviewFilter;
@@ -420,20 +439,40 @@ export const CopySecretsSecretTree = ({
   );
   const tree = createTree(filteredSecrets, filteredFolders, sourcePath);
   const selectionTree = createTree(scopedSecrets, scopedFolders, sourcePath);
-  const selectionCountLabel = `${selectedIds.length} ${selectedIds.length === 1 ? "secret" : "secrets"} and ${selectedFolderPaths.length} ${selectedFolderPaths.length === 1 ? "folder" : "folders"} selected`;
+  const selectionCountLabel = t("secret-actions.copy.selection-summary", {
+    secrets: t(
+      selectedIds.length === 1
+        ? "secret-actions.copy.secret-one"
+        : "secret-actions.copy.secret-other",
+      {
+        count: selectedIds.length
+      }
+    ),
+    folders: t(
+      selectedFolderPaths.length === 1
+        ? "secret-actions.copy.folder-one"
+        : "secret-actions.copy.folder-other",
+      { count: selectedFolderPaths.length }
+    )
+  });
   let countLabel = selectionCountLabel;
   if (isReadOnly) {
-    let countUnit = previewSecrets.length === 1 ? "item" : "items";
-    if (previewFilter === "changes") countUnit = "changes";
-    countLabel = `${previewSecrets.length} ${countUnit}`;
+    let countKey = "secret-actions.copy.change-count";
+    if (previewFilter !== "changes") {
+      countKey =
+        previewSecrets.length === 1
+          ? "secret-actions.copy.item-one"
+          : "secret-actions.copy.item-other";
+    }
+    countLabel = t(countKey, { count: previewSecrets.length });
   }
 
   let emptyMessage =
     scopedSecrets.length || scopedFolders.length
-      ? "No secrets or folders match this filter."
-      : "No accessible secrets or folders found.";
+      ? t("secret-actions.copy.no-filter-match")
+      : t("secret-actions.copy.no-accessible");
   if (showChangesFilter && previewFilter === "changes" && !previewSecrets.length) {
-    emptyMessage = "No changes to preview.";
+    emptyMessage = t("secret-actions.copy.no-changes");
   }
 
   const searchInput = (
@@ -443,13 +482,13 @@ export const CopySecretsSecretTree = ({
         aria-hidden
       />
       <Input
-        aria-label="Filter secrets and folders"
+        aria-label={t("secret-actions.copy.filter-aria")}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter") event.preventDefault();
         }}
-        placeholder="Filter keys or folders..."
+        placeholder={t("secret-actions.copy.filter-placeholder")}
         className="pl-9"
       />
     </div>
@@ -457,7 +496,9 @@ export const CopySecretsSecretTree = ({
 
   const renderTree = () =>
     filteredSecrets.length || filteredFolders.length ? (
-      <ul aria-label={`Secrets under ${normalizeCopyPath(sourcePath)}`}>
+      <ul
+        aria-label={t("secret-actions.copy.secrets-under", { path: normalizeCopyPath(sourcePath) })}
+      >
         <Folder
           node={tree}
           selectionNode={selectionTree}
@@ -468,6 +509,7 @@ export const CopySecretsSecretTree = ({
           isChangePreview={showChangesFilter}
           idPrefix={idPrefix}
           onSelectionChange={onSelectionChange}
+          t={t}
         />
       </ul>
     ) : (
@@ -493,15 +535,15 @@ export const CopySecretsSecretTree = ({
       >
         <div className="flex items-center gap-2">
           {searchInput}
-          <TabsList aria-label="Destination preview">
+          <TabsList aria-label={t("secret-actions.copy.destination-preview")}>
             <TabsTrigger value="all">
-              All{" "}
+              {t("secret-actions.copy.all")}{" "}
               <span className="text-xs text-muted">
                 {scopedSecrets.length + scopedFolders.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value="changes">
-              Changes{" "}
+              {t("secret-actions.copy.changes")}{" "}
               <span className="text-xs text-muted">
                 {changedSecrets.length +
                   scopedFolders.filter((folder) => folder.previewStatus).length}

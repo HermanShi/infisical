@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheckIcon, SendHorizontalIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -41,6 +42,7 @@ const inviteMembersNudgeFormSchema = z.object({
 });
 
 export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false }: Props) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const { currentProject } = useProject();
   const { permission: projectPermission } = useProjectPermission();
@@ -131,7 +133,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
     if (currentProject.version === ProjectVersion.V1) {
       createNotification({
         type: "error",
-        text: "Please upgrade your project to invite new members to the project."
+        text: t("secret-actions.invite.upgrade")
       });
       return;
     }
@@ -154,7 +156,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
 
     createNotification({
       type: "success",
-      text: "Invites sent. Your teammates will get an email to join."
+      text: t("secret-actions.invite.sent")
     });
 
     if (!isMountedRef.current) return;
@@ -174,12 +176,11 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
 
   let roleDescription: string | undefined;
   if (isRolesPending) {
-    roleDescription = "Loading project roles...";
+    roleDescription = t("secret-actions.invite.loading-roles");
   } else if (roleName) {
-    roleDescription = `Invited teammates join this project as ${roleName}.`;
+    roleDescription = t("secret-actions.invite.join-as", { role: roleName });
   } else if (!canSubmit) {
-    roleDescription =
-      "You cannot assign a project role here, so invites must be sent from Access Control.";
+    roleDescription = t("secret-actions.invite.cannot-assign");
   }
 
   return (
@@ -188,7 +189,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
         <motion.div
           key="invite-members-nudge"
           role="region"
-          aria-label="Invite your team"
+          aria-label={t("secret-actions.invite.title")}
           data-slot="invite-members-nudge"
           data-state={isSuccess ? "success" : "idle"}
           className="fixed right-4 left-4 z-40 md:left-auto md:w-[24rem]"
@@ -206,18 +207,22 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
           <Card>
             <div data-slot="invite-members-nudge-header" className="flex items-start gap-2">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <CardTitle>{isSuccess ? "Invites Sent" : "Invite Your Team"}</CardTitle>
+                <CardTitle>
+                  {isSuccess
+                    ? t("secret-actions.invite.sent-title")
+                    : t("secret-actions.invite.card-title")}
+                </CardTitle>
                 <CardDescription>
                   {isSuccess
-                    ? "Your teammates will get an email to join this project."
-                    : "Bring teammates in to review, rotate, and manage secrets together."}
+                    ? t("secret-actions.invite.email-coming")
+                    : t("secret-actions.invite.bring-teammates")}
                 </CardDescription>
               </div>
               <IconButton
                 type="button"
                 variant="ghost-muted"
                 size="xs"
-                aria-label="Dismiss"
+                aria-label={t("secret-actions.invite.dismiss")}
                 isDisabled={isSubmitting}
                 onClick={isSuccess ? close : onDismiss}
               >
@@ -230,7 +235,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
                 className="flex items-center gap-2 text-sm text-success"
               >
                 <CircleCheckIcon className="size-4 shrink-0" />
-                Invites are on their way.
+                {t("secret-actions.invite.on-the-way")}
               </div>
             ) : (
               <form
@@ -243,14 +248,16 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
                   name="emails"
                   render={({ field, fieldState: { error } }) => (
                     <Field>
-                      <FieldLabel htmlFor="invite-members-nudge-emails">Emails</FieldLabel>
+                      <FieldLabel htmlFor="invite-members-nudge-emails">
+                        {t("secret-actions.invite.emails")}
+                      </FieldLabel>
                       <Input
                         id="invite-members-nudge-emails"
                         type="text"
                         autoComplete="off"
                         isError={Boolean(error)}
                         disabled={!canSubmit}
-                        placeholder="email@example.com, email2@example.com"
+                        placeholder={t("secret-actions.invite.emails-placeholder-short")}
                         {...field}
                       />
                       <FieldDescription>{roleDescription}</FieldDescription>
@@ -269,7 +276,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
                     isDisabled={isSubmitting}
                     onClick={onDismiss}
                   >
-                    Not Now
+                    {t("secret-actions.invite.not-now")}
                   </Button>
                   <Button
                     type="submit"
@@ -279,7 +286,7 @@ export const InviteMembersNudge = ({ popUp, handlePopUpToggle, isLifted = false 
                     isDisabled={isSubmitting || !canSubmit}
                   >
                     <SendHorizontalIcon />
-                    Send Invites
+                    {t("secret-actions.invite.send-invites")}
                   </Button>
                 </div>
               </form>

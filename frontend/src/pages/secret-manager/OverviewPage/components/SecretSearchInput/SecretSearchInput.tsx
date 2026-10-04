@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { faCircleXmark, faFolderTree, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Combobox, Transition } from "@headlessui/react";
@@ -24,6 +25,7 @@ export const SecretSearchInput = ({
   isSingleEnv,
   ...props
 }: ModalProps) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const hasSearch = Boolean(value.trim());
 
@@ -36,7 +38,7 @@ export const SecretSearchInput = ({
         {({ activeIndex }) => (
           <>
             <div className="flex w-full items-center whitespace-nowrap">
-              <Tooltip content="Search Options">
+              <Tooltip content={t("secret-actions.search.options")}>
                 <Combobox.Button className="button user-select-none relative inline-flex h-[2.42rem] cursor-pointer items-center justify-center rounded-md rounded-r-none border border-border bg-container p-3 font-inter text-sm font-medium text-foreground transition-all duration-100 hover:border-project/50 hover:bg-project/10">
                   <FontAwesomeIcon
                     icon={faSearch}
@@ -58,8 +60,8 @@ export const SecretSearchInput = ({
                   )}
                   placeholder={
                     isSingleEnv
-                      ? "Search by secret, folder, tag or metadata..."
-                      : "Search by secret or folder name..."
+                      ? t("secret-actions.search.by-metadata")
+                      : t("secret-actions.search.by-name")
                   }
                   value={value}
                   onChange={(e) => onChange(e.target.value)}
@@ -70,7 +72,7 @@ export const SecretSearchInput = ({
                     variant="plain"
                     onClick={() => onChange("")}
                     className="absolute right-2 text-project"
-                    ariaLabel="Clear search"
+                    ariaLabel={t("secret-actions.search.clear")}
                   >
                     <FontAwesomeIcon icon={faCircleXmark} />
                   </IconButton>
@@ -94,10 +96,10 @@ export const SecretSearchInput = ({
                 >
                   <FontAwesomeIcon icon={faFolderTree} className="mt-1 mr-2 text-folder" />
                   {value.trim()
-                    ? `Search for "${
-                        value.length > 10 ? `${value.substring(0, 10)}...` : value
-                      }" in all folders`
-                    : "Search in all folders"}
+                    ? t("secret-actions.search.for-query", {
+                        query: value.length > 10 ? `${value.substring(0, 10)}...` : value
+                      })
+                    : t("secret-actions.search.in-all-folders")}
                 </Combobox.Option>
               </Combobox.Options>
             </Transition>
