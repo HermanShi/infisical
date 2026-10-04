@@ -324,7 +324,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
         <AuthPagePanel>
           <CardHeader className="mb-8 gap-2">
             <CardTitle className="bg-linear-to-b from-foreground-inverse to-foreground-soft bg-clip-text font-alliance text-2xl font-normal text-transparent">
-              Log in to Infisical
+              {t("login.log-in-to-infisical")}
             </CardTitle>
             <CardAction>
               <RegionSelect compact />
@@ -353,7 +353,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
       <AuthPagePanel>
         <CardHeader className="mb-6 gap-2">
           <CardTitle className="ml-0.5 bg-linear-to-b from-foreground-inverse to-foreground-soft bg-clip-text font-alliance text-2xl font-normal text-transparent">
-            Welcome back
+            {t("login.welcome-back")}
           </CardTitle>
           <CardDescription className="ml-0.5 text-base">
             {isAdmin ? t("login.admin-heading") : t("login.heading")}
@@ -380,7 +380,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
                           aria-expanded={areMoreLoginOptionsVisible}
                           onClick={() => setAreMoreLoginOptionsVisible(true)}
                         >
-                          + {moreLoginOptionsCount} more options
+                          {t("login.more-options", { count: moreLoginOptionsCount })}
                         </Button>
                       </div>
                     </AnimatedCollapse>
@@ -420,7 +420,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
                           aria-expanded={areSsoOptionsVisible}
                           onClick={() => setAreSsoOptionsVisible(true)}
                         >
-                          View SSO options
+                          {t("login.view-sso-options")}
                         </Button>
                       </AnimatedCollapse>
                       <AnimatedCollapse id="sso-login-options" isOpen={areSsoOptionsVisible}>
@@ -493,7 +493,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
                 isDisabled={!isValid || (shouldShowCaptcha && captchaToken === "") || isLoading}
                 isPending={isLoading}
               >
-                Continue with Email
+                {t("login.continue-with-email")}
                 {isLastUsedMethod(LoginMethod.EMAIL) && (
                   <ButtonBadge variant="project">{t("login.last-used")}</ButtonBadge>
                 )}
@@ -513,7 +513,7 @@ export const InitialStep = ({ isAdmin }: Props) => {
               to="/signup"
               className="text-foreground/95 underline decoration-project/60 underline-offset-2 transition-colors duration-200 hover:decoration-project"
             >
-              Sign up
+              {t("login.sign-up")}
             </Link>
           </div>
         )}

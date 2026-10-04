@@ -194,19 +194,19 @@ const ProjectTableHeaderRow = ({
 
   return (
     <TableRow>
-      <TableHead aria-label="Icon" className="w-0" />
+      <TableHead aria-label={t("projects.icon")} className="w-0" />
       <TableHead
         sortDirection={nameSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.Name, direction)}
       >
-        Name
+        {t("projects.name")}
         <ChevronDownIcon className={getSortIconClassName(nameSortDirection)} />
       </TableHead>
       <TableHead
         sortDirection={descriptionSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.Description, direction)}
       >
-        Description
+        {t("projects.description")}
         <ChevronDownIcon className={getSortIconClassName(descriptionSortDirection)} />
       </TableHead>
       <TableHead
@@ -214,7 +214,7 @@ const ProjectTableHeaderRow = ({
         sortDirection={createdAtSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.CreatedAt, direction)}
       >
-        Created
+        {t("projects.created")}
         <ChevronDownIcon className={getSortIconClassName(createdAtSortDirection)} />
       </TableHead>
       <TableHead className="w-0">{hasStatusColumn ? t("projects.status") : null}</TableHead>
@@ -296,6 +296,7 @@ const ProjectTypeContent = ({
   projectType: ProjectType;
   orgId: string;
 }) => {
+  const { t } = useTranslation();
   const { subscription } = useSubscription();
   const { permission } = useOrgPermission();
   const canRequestAccess = permission.can(
@@ -378,7 +379,7 @@ const ProjectTypeContent = ({
         paywallKey="organization.project-type"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="You have reached the maximum number of projects allowed on your current plan. Upgrade to Infisical Pro plan to add more projects."
+        text={t("projects.project-limit-reached")}
       />
     </div>
   );
@@ -706,7 +707,7 @@ const MyProjectsForType = ({
             <SearchIcon />
           </EmptyMedia>
           <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
-          <EmptyDescription>Try a different search term.</EmptyDescription>
+          <EmptyDescription>{t("projects.try-different-search")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -929,7 +930,7 @@ const AllProjectsForType = ({
                     const joinedBadge = (
                       <Badge variant="info">
                         <CheckIcon />
-                        Joined
+                        {t("projects.joined")}
                       </Badge>
                     );
                     const adminAccessButton = (label: string) => (
@@ -970,7 +971,7 @@ const AllProjectsForType = ({
                               {adminAccessButton(t("projects.become-admin"))}
                             </TooltipTrigger>
                             <TooltipContent>
-                              You have access through a group. Become a direct admin.
+                              {t("projects.become-direct-admin")}
                             </TooltipContent>
                           </Tooltip>
                         </div>
@@ -993,13 +994,12 @@ const AllProjectsForType = ({
                                 }}
                               >
                                 <ClockIcon />
-                                Requested
+                                {t("projects.requested")}
                               </button>
                             </Badge>
                           </TooltipTrigger>
                           <TooltipContent>
-                            Requested on {format(requestedAt, "MMM d, yyyy 'at' h:mm a")}. Click to
-                            resend.
+                            {t("projects.requested-on", { date: format(requestedAt, "MMM d, yyyy 'at' h:mm a") })}
                           </TooltipContent>
                         </Tooltip>
                       );
@@ -1013,7 +1013,7 @@ const AllProjectsForType = ({
                           handlePopUpOpen("requestAccessConfirmation", workspace);
                         }}
                       >
-                        Request Access
+                        {t("projects.request-access")}
                       </Button>
                     );
                   })()}
@@ -1032,7 +1032,7 @@ const AllProjectsForType = ({
             <SearchIcon />
           </EmptyMedia>
           <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
-          <EmptyDescription>Try a different search term.</EmptyDescription>
+          <EmptyDescription>{t("projects.try-different-search")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     ) : (
@@ -1145,7 +1145,7 @@ const Toolbar = ({
                   </IconButton>
                 </span>
               </TooltipTrigger>
-              <TooltipContent>Disabled across All Project view.</TooltipContent>
+              <TooltipContent>{t("projects.disabled-in-all-view")}</TooltipContent>
             </Tooltip>
           ) : (
             <IconButton
@@ -1184,7 +1184,7 @@ const Toolbar = ({
                   }}
                 >
                   <PlusIcon />
-                  New Project
+                  {t("projects.new-project")}
                 </Button>
               )}
             </OrgPermissionCan>
@@ -1208,6 +1208,7 @@ const EmptyState = ({
   onUpgradePlan: () => void;
   isAddingProjectsAllowed: boolean;
 }) => {
+  const { t } = useTranslation();
   const typeTitle = getProjectTitle(projectType);
 
   return (
@@ -1216,8 +1217,8 @@ const EmptyState = ({
         <EmptyMedia variant="icon">
           <ProductIcon />
         </EmptyMedia>
-        <EmptyTitle>No {typeTitle} projects yet</EmptyTitle>
-        <EmptyDescription>Create your first {typeTitle} project to get started.</EmptyDescription>
+        <EmptyTitle>{t("projects.no-projects-yet", { type: typeTitle })}</EmptyTitle>
+        <EmptyDescription>{t("projects.create-first-project", { type: typeTitle })}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <OrgPermissionCan I={OrgPermissionActions.Create} an={OrgPermissionSubjects.Project}>
@@ -1234,7 +1235,7 @@ const EmptyState = ({
               }}
             >
               <PlusIcon />
-              Create Project
+              {t("projects.create-project")}
             </Button>
           )}
         </OrgPermissionCan>

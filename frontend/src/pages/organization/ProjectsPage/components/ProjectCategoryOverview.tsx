@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { PreviewBadge } from "@app/components/agent-vault/PreviewBadge";
@@ -116,6 +117,7 @@ type ProductStat = {
 const PRODUCT_TILE_COUNT = Object.keys(ProjectType).length;
 
 export const ProjectCategoryOverview = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentOrg } = useOrganization();
   const { permission } = useOrgPermission();
@@ -201,39 +203,39 @@ export const ProjectCategoryOverview = () => {
     switch (type) {
       case ProjectType.SecretManager:
         return [
-          { label: "secrets", value: productStats.secretManager.secretsCount },
-          { label: "environments", value: productStats.secretManager.environmentsCount },
-          { label: "projects", value: productStats.secretManager.projectsCount }
+          { label: t("projects.stat-secrets"), value: productStats.secretManager.secretsCount },
+          { label: t("projects.stat-environments"), value: productStats.secretManager.environmentsCount },
+          { label: t("projects.stat-projects"), value: productStats.secretManager.projectsCount }
         ];
       case ProjectType.CertificateManager:
         return [
-          { label: "certificates", value: productStats.certificateManager.certificatesCount },
-          { label: "CAs", value: productStats.certificateManager.certificateAuthoritiesCount },
-          { label: "signers", value: productStats.certificateManager.signersCount }
+          { label: t("projects.stat-certificates"), value: productStats.certificateManager.certificatesCount },
+          { label: t("projects.stat-cas"), value: productStats.certificateManager.certificateAuthoritiesCount },
+          { label: t("projects.stat-signers"), value: productStats.certificateManager.signersCount }
         ];
       case ProjectType.KMS:
         return [
-          { label: "keys", value: productStats.kms.keysCount },
-          { label: "clients", value: productStats.kms.clientsCount },
-          { label: "projects", value: productStats.kms.projectsCount }
+          { label: t("projects.stat-keys"), value: productStats.kms.keysCount },
+          { label: t("projects.stat-clients"), value: productStats.kms.clientsCount },
+          { label: t("projects.stat-projects"), value: productStats.kms.projectsCount }
         ];
       case ProjectType.SecretScanning:
         return [
-          { label: "data sources", value: productStats.secretScanning.dataSourcesCount },
-          { label: "resources", value: productStats.secretScanning.resourcesCount },
-          { label: "projects", value: productStats.secretScanning.projectsCount }
+          { label: t("projects.stat-data-sources"), value: productStats.secretScanning.dataSourcesCount },
+          { label: t("projects.stat-resources"), value: productStats.secretScanning.resourcesCount },
+          { label: t("projects.stat-projects"), value: productStats.secretScanning.projectsCount }
         ];
       case ProjectType.PAM:
         return [
-          { label: "accounts", value: productStats.pam.accountsCount },
-          { label: "account templates", value: productStats.pam.accountTemplatesCount },
-          { label: "folders", value: productStats.pam.foldersCount }
+          { label: t("projects.stat-accounts"), value: productStats.pam.accountsCount },
+          { label: t("projects.stat-account-templates"), value: productStats.pam.accountTemplatesCount },
+          { label: t("projects.stat-folders"), value: productStats.pam.foldersCount }
         ];
       case ProjectType.AgentVault:
         return [
-          { label: "access bundles", value: productStats.agentVault.accessBundlesCount },
-          { label: "services", value: productStats.agentVault.servicesCount },
-          { label: "proxies", value: productStats.agentVault.proxiesCount }
+          { label: t("projects.stat-access-bundles"), value: productStats.agentVault.accessBundlesCount },
+          { label: t("projects.stat-services"), value: productStats.agentVault.servicesCount },
+          { label: t("projects.stat-proxies"), value: productStats.agentVault.proxiesCount }
         ];
       default:
         return [];
@@ -534,8 +536,7 @@ export const ProjectCategoryOverview = () => {
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  You don&apos;t have access to {getProjectTitle(type)}. Ask an organization admin
-                  for access.
+                  {t("projects.no-product-access", { product: getProjectTitle(type) })}
                 </TooltipContent>
               </Tooltip>
             );
@@ -583,7 +584,7 @@ export const ProjectCategoryOverview = () => {
         isOpen={isRequestAccessOpen}
         onOpenChange={setIsRequestAccessOpen}
         project={requestAccessProject}
-        subTitle="Requesting access to Certificate Manager. You may include an optional note for admins to review your request."
+        subTitle={t("projects.requesting-access", { product: "Certificate Manager" })}
       />
 
       <RequestProjectAccessModal
@@ -593,7 +594,7 @@ export const ProjectCategoryOverview = () => {
           if (!isOpen) setPendingPamProjectId(null);
         }}
         project={pamRequestAccessProject}
-        subTitle="Requesting access to Privileged Access Manager. You may include an optional note for admins to review your request."
+        subTitle={t("projects.requesting-access", { product: "Privileged Access Manager" })}
       />
 
       <RequestProjectAccessModal
@@ -603,7 +604,7 @@ export const ProjectCategoryOverview = () => {
           if (!isOpen) setPendingAgentVaultProjectId(null);
         }}
         project={agentVaultRequestAccessProject}
-        subTitle="Requesting access to Agent Vault. You may include an optional note for admins to review your request."
+        subTitle={t("projects.requesting-access", { product: "Agent Vault" })}
       />
 
       <CertManagerNotConfiguredModal
