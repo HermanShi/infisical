@@ -92,21 +92,6 @@ export const licenseServiceFactory = ({
 
   const init = async () => {
     try {
-      if (envConfig.LICENSE_SERVER_V2_SERVICE_KEY) {
-        instanceType = InstanceType.Cloud;
-        logger.info(`Instance type: ${InstanceType.Cloud}`);
-        return;
-      }
-
-      // Self-hosted online license: features resolve from License Server v2. The key authenticates via
-      // the token endpoint (handled inside the license client); a successful entitlements sync validates it.
-      if (licenseKeyConfig.isValid && licenseKeyConfig.type === LicenseType.Online) {
-        await syncSelfHostedFeatures(true);
-        instanceType = InstanceType.EnterpriseOnPrem;
-        logger.info(`Instance type: ${InstanceType.EnterpriseOnPrem}`);
-        return;
-      }
-
       if (licenseKeyConfig.isValid && licenseKeyConfig.type === LicenseType.Offline) {
         let isValidOfflineLicense = true;
         const contents = JSON.parse(
