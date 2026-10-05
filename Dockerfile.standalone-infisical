@@ -188,9 +188,9 @@ RUN mkdir frontend-build
 # OpenSSL 3.5.6 supplies the PQC (ML-DSA / SLH-DSA) algorithms the certificate
 # stack needs. It is built here rather than in the production stage so the
 # toolchain it requires does not ship in the runtime image.
-# Pre-fetched openssl tarball. Empty by default; build hosts with slow GitHub
-# access pass --build-context openssl-src=<dir with openssl-3.5.6.tar.gz> and
-# skip the download. The sha256 check below applies either way.
+# Pre-fetched openssl tarball. Empty by default; pass
+# --build-context openssl-src=<dir with openssl-3.5.6.tar.gz> to skip the
+# download. The sha256 check below applies either way.
 FROM scratch AS openssl-src
 
 FROM base AS openssl-pqc-builder
@@ -207,7 +207,9 @@ RUN --mount=type=bind,from=openssl-src,target=/openssl-src \
     if [ -f /openssl-src/openssl-3.5.6.tar.gz ]; then \
       cp /openssl-src/openssl-3.5.6.tar.gz .; \
     else \
-      wget -q https://github.com/openssl/openssl/releases/download/openssl-3.5.6/openssl-3.5.6.tar.gz; \
+      # Debian's orig tarball is byte-identical to the upstream release (same
+      # sha256 in openssl_3.5.6-1~deb13u1.dsc); GitHub is too slow from our hosts.
+      wget -q -O openssl-3.5.6.tar.gz https://mirrors.aliyun.com/debian/pool/main/o/openssl/openssl_3.5.6.orig.tar.gz; \
     fi \
     && echo "deae7c80cba99c4b4f940ecadb3c3338b13cb77418409238e57d7f31f2a3b736  openssl-3.5.6.tar.gz" | sha256sum -c - \
     && tar -xf openssl-3.5.6.tar.gz \
