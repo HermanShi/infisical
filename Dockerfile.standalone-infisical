@@ -64,6 +64,9 @@ USER 1001
 FROM golang:1.26-trixie AS go-builder
 WORKDIR /app
 COPY backend-go/go.mod backend-go/go.sum ./
+# proxy.golang.org is unreachable from our build hosts; override with --build-arg GOPROXY=...
+ARG GOPROXY=https://goproxy.cn,direct
+ENV GOPROXY=$GOPROXY
 RUN go mod download
 COPY backend-go/ .
 RUN CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o /go-sidecar ./cmd/infisical/main.go
