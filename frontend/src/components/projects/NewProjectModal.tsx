@@ -1,4 +1,5 @@
 import { FC, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
@@ -56,19 +57,24 @@ import { INTERNAL_KMS_KEY_ID } from "@app/hooks/api/kms/types";
 import { ProjectType } from "@app/hooks/api/projects/types";
 import { InfisicalProjectTemplate, useListProjectTemplates } from "@app/hooks/api/projectTemplates";
 
-const formSchema = z.object({
-  name: z.string().trim().min(1, "Required").max(64, "Too long, maximum length is 64 characters"),
+const buildFormSchema = (t: (key: string) => string) =>
+  z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, t("projects.name-required"))
+    .max(64, t("projects.name-too-long")),
   description: z
     .string()
     .trim()
-    .max(1024, "Description too long, max length is 1024 characters")
+    .max(1024, t("projects.description-too-long"))
     .optional(),
   type: z.nativeEnum(ProjectType),
   kmsKeyId: z.string(),
   template: z.string()
 });
 
-type TAddProjectFormData = z.infer<typeof formSchema>;
+type TAddProjectFormData = z.infer<ReturnType<typeof buildFormSchema>>;
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -84,6 +90,7 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
   const navigate = useNavigate();
   const { currentOrg } = useOrganization();
   const { permission } = useOrgPermission();
+  const { t } = useTranslation();
   const { user } = useUser();
   const createWs = useCreateWorkspace();
   const { refetch: refetchWorkspaces } = useGetUserProjects();
@@ -106,7 +113,7 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
     watch,
     formState: { isSubmitting, errors }
   } = useForm<TAddProjectFormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(buildFormSchema(t)),
     defaultValues: {
       kmsKeyId: INTERNAL_KMS_KEY_ID,
       template: InfisicalProjectTemplate.Default,
@@ -186,11 +193,11 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
           defaultValue=""
           render={({ field, fieldState: { error } }) => (
             <Field>
-              <FieldLabel htmlFor="new-project-name">Project Name</FieldLabel>
+              <FieldLabel htmlFor="new-project-name">{t("projects.project-name")}</FieldLabel>
               <Input
                 id="new-project-name"
                 {...field}
-                placeholder="Type your project name"
+                placeholder={t("projects.project-name-placeholder")}
                 isError={Boolean(error)}
                 autoComplete="off"
                 name="new-project-name"
@@ -206,11 +213,11 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
           render={({ field, fieldState: { error } }) => (
             <Field>
               <FieldLabel htmlFor="new-project-description">
-                Project Description <span className="text-muted">- Optional</span>
+                {t("projects.project-description")} <span className="text-muted">- {t("projects.optional")}</span>
               </FieldLabel>
               <TextArea
                 id="new-project-description"
-                placeholder="Project description"
+                placeholder={t("projects.project-description-placeholder")}
                 {...field}
                 rows={3}
                 isError={Boolean(error)}
@@ -223,7 +230,7 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
       </div>
       <Accordion type="single" collapsible variant="ghost">
         <AccordionItem value="advance-settings" className="border-b-0">
-          <AccordionTrigger>Advanced Settings</AccordionTrigger>
+          <AccordionTrigger>{t("projects.advanced-settings")}</AccordionTrigger>
           <AccordionContent>
             <div className="flex flex-col gap-4">
               <Controller
@@ -351,11 +358,11 @@ const NewProjectForm = ({ onOpenChange, projectType: fixedProjectType }: NewProj
       <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="ghost">
-            Cancel
+            {t("common.cancel")}
           </Button>
         </DialogClose>
         <Button type="submit" variant="project" isPending={isSubmitting} isDisabled={isSubmitting}>
-          Create Project
+          {t("projects.create-project")}
         </Button>
       </DialogFooter>
       <UpgradePlanModal
@@ -374,13 +381,21 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   onOpenChange,
   projectType
 }) => {
+  const { t } = useTranslation();
+  const typeTitle =
+    projectType === ProjectType.SecretManager
+      ? t("nav.secrets-management-title")
+      : projectType
+        ? getProjectTitle(projectType)
+        : "";
   const title = projectType
-    ? `Create a New ${getProjectTitle(projectType)} Project`
-    : "Create a New Project";
+    ? t("projects.create-new-typed", { type: typeTitle })
+    : t("projects.create-new");
 
   const subTitle =
-    (projectType && getProjectDescription(projectType)) ||
-    "This project will contain your secrets and configurations.";
+    projectType === ProjectType.SecretManager
+      ? t("projects.default-description")
+      : (projectType && getProjectDescription(projectType)) || t("projects.default-description");
 
   const ProjectIcon = projectType ? getProjectLucideIcon(projectType) : null;
 

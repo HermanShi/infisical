@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { FolderIcon, GitCommitHorizontalIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -67,6 +68,7 @@ export const CommitRestoreView = ({
   onBack,
   onRestored
 }: Props) => {
+  const { t } = useTranslation();
   const [isDeepRollback, setIsDeepRollback] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedFolderId, setSelectedFolderId] = useState(folderId);
@@ -112,7 +114,7 @@ export const CommitRestoreView = ({
         name:
           (change.type === "secret"
             ? (change as { secretKey?: string }).secretKey
-            : (change as { folderName?: string }).folderName) || "Unnamed",
+            : (change as { folderName?: string }).folderName) || t("commit-history.unnamed"),
         versions: (change as { versions?: { version: number }[] }).versions,
         isRollback: true
       })
@@ -121,7 +123,7 @@ export const CommitRestoreView = ({
 
   const handleRollback = async () => {
     await rollback(message);
-    createNotification({ type: "success", text: "Restore completed successfully" });
+    createNotification({ type: "success", text: t("commit-history.restore-success") });
     setIsConfirmOpen(false);
     onRestored();
   };
@@ -130,8 +132,8 @@ export const CommitRestoreView = ({
     return (
       <>
         <SheetHeader className="gap-3">
-          <CommitSheetBackLink label="Commit Details" onClick={onBack} />
-          <SheetTitle className="sr-only">Restore Commit</SheetTitle>
+          <CommitSheetBackLink label={t("commit-history.details")} onClick={onBack} />
+          <SheetTitle className="sr-only">{t("commit-history.restore")}</SheetTitle>
           <CommitRestoreHeaderSkeleton />
         </SheetHeader>
         <CommitCardsSkeleton />
@@ -147,13 +149,14 @@ export const CommitRestoreView = ({
       a={ProjectPermissionSub.Commits}
     >
       <SheetHeader className="gap-3">
-        <CommitSheetBackLink label="Commit Details" onClick={onBack} />
-        <SheetTitle className="sr-only">Restore Commit</SheetTitle>
+        <CommitSheetBackLink label={t("commit-history.details")} onClick={onBack} />
+        <SheetTitle className="sr-only">{t("commit-history.restore")}</SheetTitle>
         <p className="text-sm text-accent">
-          Restoring returns <code className="font-mono text-foreground">{secretPath}</code> to how
-          it looked at commit{" "}
-          <code className="font-mono text-foreground">{commitId.substring(0, 8)}</code>. Every
-          change made after this commit is undone.
+          <Trans
+            i18nKey="commit-history.restore-intro"
+            values={{ path: secretPath, commit: commitId.substring(0, 8) }}
+            components={{ code: <code className="font-mono text-foreground" /> }}
+          />
         </p>
         <div className="flex items-center gap-2">
           <Checkbox
@@ -162,7 +165,7 @@ export const CommitRestoreView = ({
             isChecked={isDeepRollback}
             onCheckedChange={(checked) => setIsDeepRollback(checked === true)}
           />
-          <Label htmlFor="deep-rollback">Restore all child folders</Label>
+          <Label htmlFor="deep-rollback">{t("commit-history.restore-children")}</Label>
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="flex items-center text-muted">
@@ -170,7 +173,7 @@ export const CommitRestoreView = ({
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              Also returns every nested folder to its state at this commit.
+              {t("commit-history.restore-children-tooltip")}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -198,7 +201,7 @@ export const CommitRestoreView = ({
               )}
             </button>
             <div className="border-b border-border px-4 py-2 text-xs text-label">
-              Child folders to restore
+              {t("commit-history.child-folders")}
             </div>
             {nestedFolders.map((folder) => (
               <button
@@ -251,17 +254,21 @@ export const CommitRestoreView = ({
                 <EmptyMedia variant="icon">
                   {isError ? <TriangleAlertIcon /> : <GitCommitHorizontalIcon />}
                 </EmptyMedia>
-                <EmptyTitle>{isError ? "Preview Unavailable" : "Nothing To Restore"}</EmptyTitle>
+                <EmptyTitle>
+                  {isError
+                    ? t("commit-history.preview-unavailable-title")
+                    : t("commit-history.nothing-to-restore-title")}
+                </EmptyTitle>
                 <EmptyDescription>
                   {isError
-                    ? "We could not work out what restoring this commit would change, so restoring is blocked."
-                    : "This folder already matches its state at this commit."}
+                    ? t("commit-history.preview-unavailable-description")
+                    : t("commit-history.nothing-to-restore-description")}
                 </EmptyDescription>
               </EmptyHeader>
               {isError && (
                 <EmptyContent>
                   <Button variant="outline" size="sm" onClick={() => refetch()}>
-                    Try Again
+                    {t("commit-history.try-again")}
                   </Button>
                 </EmptyContent>
               )}
@@ -273,13 +280,13 @@ export const CommitRestoreView = ({
       <div className="flex items-end gap-2 border-t border-border p-4">
         <Field className="flex-1">
           <FieldLabel htmlFor="restore-message" size="sm">
-            Restore message
+            {t("commit-history.restore-message-label")}
           </FieldLabel>
           <Input
             id="restore-message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Why are you restoring this commit?"
+            placeholder={t("commit-history.restore-message-placeholder")}
             maxLength={MAX_RESTORE_MESSAGE_LENGTH}
           />
         </Field>
@@ -288,23 +295,25 @@ export const CommitRestoreView = ({
           onClick={() => setIsConfirmOpen(true)}
           isDisabled={!message.length || !hasAnyChanges || isPlaceholderData}
         >
-          Restore
+          {t("commit-history.restore-button")}
         </Button>
       </div>
 
       <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore Commit {commitId.substring(0, 8)}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("commit-history.restore-confirm-title", { commit: commitId.substring(0, 8) })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {isDeepRollback
-                ? "This returns this folder and every child folder to its state at this commit."
-                : "This returns this folder to its state at this commit."}{" "}
-              Changes made after this commit are permanently removed.
+                ? t("commit-history.restore-confirm-deep")
+                : t("commit-history.restore-confirm")}{" "}
+              {t("commit-history.restore-confirm-removed")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             {/* Plain Button, not AlertDialogAction, so the dialog stays open while the
                 restore runs and on failure */}
             <Button
@@ -314,7 +323,7 @@ export const CommitRestoreView = ({
               isPending={isRollingBack}
               onClick={handleRollback}
             >
-              Restore
+              {t("commit-history.restore-button")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

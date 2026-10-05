@@ -330,12 +330,15 @@ const ProjectTypeContent = ({
     "requestAccessConfirmation"
   ] as const);
 
-  const typeTitle = getProjectTitle(projectType);
+  const typeTitle =
+    projectType === ProjectType.SecretManager
+      ? t("nav.secrets-management-title")
+      : getProjectTitle(projectType);
 
   return (
     <div className="mx-auto flex max-w-8xl flex-col gap-8">
       <Helmet>
-        <title>{typeTitle} Projects</title>
+        <title>{t("projects.type-projects-title", { type: typeTitle })}</title>
         <link rel="icon" href="/infisical.ico" />
       </Helmet>
       <PageHeader
@@ -345,7 +348,7 @@ const ProjectTypeContent = ({
         backLink={
           <Link to="/organizations/$orgId/projects" params={{ orgId }}>
             <ChevronLeftIcon aria-hidden className="size-4" />
-            Organization
+            {t("nav.organization")}
           </Link>
         }
       />
@@ -551,7 +554,9 @@ const MyProjectsForType = ({
                 </Link>
               </CardDescription>
               <p className="truncate text-sm leading-5 text-muted">
-                {getProjectTitle(workspace.type)}
+                {workspace.type === ProjectType.SecretManager
+                  ? t("nav.secrets-management-title")
+                  : getProjectTitle(workspace.type)}
               </p>
             </div>
           </div>
@@ -1209,7 +1214,10 @@ const EmptyState = ({
   isAddingProjectsAllowed: boolean;
 }) => {
   const { t } = useTranslation();
-  const typeTitle = getProjectTitle(projectType);
+  const typeTitle =
+    projectType === ProjectType.SecretManager
+      ? t("nav.secrets-management-title")
+      : getProjectTitle(projectType);
 
   return (
     <Empty className="border">

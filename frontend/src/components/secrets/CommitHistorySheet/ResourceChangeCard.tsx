@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FolderIcon, KeyIcon, MaximizeIcon, MinimizeIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -41,9 +42,9 @@ export type ResourceChange = {
 };
 
 const OPERATION_BADGE = {
-  create: { label: "Added", variant: "success" as const },
-  update: { label: "Updated", variant: "warning" as const },
-  delete: { label: "Deleted", variant: "danger" as const }
+  create: { labelKey: "commit-history.added", variant: "success" as const },
+  update: { labelKey: "commit-history.updated", variant: "warning" as const },
+  delete: { labelKey: "commit-history.deleted", variant: "danger" as const }
 };
 
 const getFieldSummary = (change: ResourceChange) => {
@@ -95,6 +96,7 @@ export const ResourceChangeCard = ({
   isFullState,
   onToggleFullState
 }: Props) => {
+  const { t } = useTranslation();
   const { changedCount, identityLabel, singleChangedLabel } = getFieldSummary(change);
   const badge = OPERATION_BADGE[change.operationType];
   const TypeIcon = change.type === "secret" ? KeyIcon : FolderIcon;
@@ -103,13 +105,16 @@ export const ResourceChangeCard = ({
 
   let changedLabel: string | null = null;
   if (isUpdate) {
-    if (changedCount === 1) changedLabel = `${singleChangedLabel.toLowerCase()} changed`;
-    else changedLabel = `${changedCount} fields changed`;
+    if (changedCount === 1)
+      changedLabel = t("commit-history.field-changed", { field: singleChangedLabel.toLowerCase() });
+    else changedLabel = t("commit-history.fields-changed", { count: changedCount });
   }
 
-  let compactToggleLabel = `Show ${identityLabel.toLowerCase()} only`;
-  if (isUpdate) compactToggleLabel = "Show changed properties only";
-  else if (change.operationType === "create") compactToggleLabel = "Show set properties only";
+  let compactToggleLabel = t("commit-history.show-identity-only", {
+    field: identityLabel.toLowerCase()
+  });
+  if (isUpdate) compactToggleLabel = t("commit-history.show-changed-only");
+  else if (change.operationType === "create") compactToggleLabel = t("commit-history.show-set-only");
 
   const diffView = (() => {
     if (change.type === "secret") {
@@ -175,14 +180,14 @@ export const ResourceChangeCard = ({
             {change.name}
           </span>
           {changedLabel && <span className="shrink-0 text-xs text-accent">{changedLabel}</span>}
-          <Badge variant={badge.variant}>{badge.label}</Badge>
+          <Badge variant={badge.variant}>{t(badge.labelKey)}</Badge>
         </AccordionTrigger>
         <AccordionContent className="p-3">
           {diffView}
           <div className="mt-2">
             <Button variant="ghost" size="xs" className="-ml-2" onClick={onToggleFullState}>
               {isFullState ? <MinimizeIcon /> : <MaximizeIcon />}
-              {isFullState ? compactToggleLabel : "Show full state"}
+              {isFullState ? compactToggleLabel : t("commit-history.show-full-state")}
             </Button>
           </div>
         </AccordionContent>

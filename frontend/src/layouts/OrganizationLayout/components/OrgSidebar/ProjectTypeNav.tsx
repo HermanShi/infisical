@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { ActivityIcon, ChevronLeft, Server, Share2, SlidersHorizontal } from "lucide-react";
 
@@ -20,6 +21,7 @@ export const ProjectTypeNav = () => {
   };
   const { pathname } = useLocation();
   const { currentOrg } = useOrganization();
+  const { t } = useTranslation();
   const resolvedOrgId = orgId ?? currentOrg.id;
 
   // KMIP servers and Secret Sharing live at literal /projects/<slug>/<resource> paths (no $type
@@ -47,7 +49,7 @@ export const ProjectTypeNav = () => {
           className="cursor-pointer hover:bg-foreground/[0.025]"
         >
           <ChevronLeft />
-          <span>Organization</span>
+          <span>{t("nav.organization")}</span>
         </Link>
       </SidebarGroupLabel>
       <SidebarMenu>
@@ -63,14 +65,14 @@ export const ProjectTypeNav = () => {
               !isOnSecretManagementInsights &&
               !isOnSecretManagementProductSettings
             }
-            tooltip="Projects"
+            tooltip={t("nav.projects")}
           >
             <Link
               to="/organizations/$orgId/projects/$type"
               params={{ orgId: resolvedOrgId, type: typeSlug ?? "" }}
             >
               <ProjectIcon className="size-4" />
-              <span>Projects</span>
+              <span>{t("nav.projects")}</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -82,14 +84,14 @@ export const ProjectTypeNav = () => {
               asChild
               closeOnMobile
               isActive={isOnKmipServers}
-              tooltip="KMIP Servers"
+              tooltip={t("nav.kmip-servers")}
             >
               <Link
                 to="/organizations/$orgId/projects/kms/kmip-servers"
                 params={{ orgId: resolvedOrgId }}
               >
                 <Server className="size-4" />
-                <span>KMIP Servers</span>
+                <span>{t("nav.kmip-servers")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -102,14 +104,14 @@ export const ProjectTypeNav = () => {
               asChild
               closeOnMobile
               isActive={isOnSecretManagementInsights}
-              tooltip="Insights"
+              tooltip={t("nav.insights")}
             >
               <Link
                 to="/organizations/$orgId/projects/secret-management/insights"
                 params={{ orgId: resolvedOrgId }}
               >
                 <ActivityIcon className="size-4" />
-                <span>Insights</span>
+                <span>{t("nav.insights")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -122,14 +124,14 @@ export const ProjectTypeNav = () => {
               asChild
               closeOnMobile
               isActive={isOnSecretSharing}
-              tooltip="Secret Sharing"
+              tooltip={t("nav.secret-sharing")}
             >
               <Link
                 to="/organizations/$orgId/projects/secret-management/secret-sharing"
                 params={{ orgId: resolvedOrgId }}
               >
                 <Share2 className="size-4" />
-                <span>Secret Sharing</span>
+                <span>{t("nav.secret-sharing")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -142,14 +144,14 @@ export const ProjectTypeNav = () => {
               asChild
               closeOnMobile
               isActive={isOnSecretManagementProductSettings}
-              tooltip="Product Settings"
+              tooltip={t("nav.product-settings")}
             >
               <Link
                 to="/organizations/$orgId/projects/secret-management/product-settings"
                 params={{ orgId: resolvedOrgId }}
               >
                 <SlidersHorizontal className="size-4" />
-                <span>Product Settings</span>
+                <span>{t("nav.product-settings")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

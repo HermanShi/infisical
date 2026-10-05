@@ -1,4 +1,5 @@
 import { Controller, FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -18,52 +19,54 @@ type Props = {
   onSubmit: (formData: FormData) => void;
 };
 
-const formSchema = z.object({
-  provider: z.literal(LogProvider.Splunk),
-  credentials: z.object({
-    hostname: z
-      .string()
-      .trim()
-      .min(1)
-      .max(255)
-      .superRefine((val, ctx) => {
-        if (val.includes("://")) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Hostname should not include protocol"
-          });
-          return;
-        }
-
-        try {
-          const url = new URL(`https://${val}`);
-          if (url.hostname !== val) {
+const buildFormSchema = (t: (key: string) => string) =>
+  z.object({
+    provider: z.literal(LogProvider.Splunk),
+    credentials: z.object({
+      hostname: z
+        .string()
+        .trim()
+        .min(1)
+        .max(255)
+        .superRefine((val, ctx) => {
+          if (val.includes("://")) {
             ctx.addIssue({
               code: "custom",
-              message: "Must be a valid hostname without port or path"
+              message: t("audit-logs.hostname-no-protocol")
             });
+            return;
           }
-        } catch {
-          ctx.addIssue({ code: "custom", message: "Invalid hostname" });
-        }
-      }),
-    port: z.coerce
-      .number({ invalid_type_error: "Port must be a number" })
-      .int("Port must be a whole number")
-      .min(1, "Port must be between 1 and 65535")
-      .max(65535, "Port must be between 1 and 65535"),
-    token: z.string().uuid().trim().min(1)
-  }),
-  ...auditLogStreamFiltersSchema.shape
-});
 
-type FormData = z.infer<typeof formSchema>;
+          try {
+            const url = new URL(`https://${val}`);
+            if (url.hostname !== val) {
+              ctx.addIssue({
+                code: "custom",
+                message: t("audit-logs.hostname-invalid-shape")
+              });
+            }
+          } catch {
+            ctx.addIssue({ code: "custom", message: t("audit-logs.hostname-invalid") });
+          }
+        }),
+      port: z.coerce
+        .number({ invalid_type_error: t("audit-logs.port-number") })
+        .int(t("audit-logs.port-whole"))
+        .min(1, t("audit-logs.port-range"))
+        .max(65535, t("audit-logs.port-range")),
+      token: z.string().uuid().trim().min(1)
+    }),
+    ...auditLogStreamFiltersSchema.shape
+  });
+
+type FormData = z.infer<ReturnType<typeof buildFormSchema>>;
 
 export const SplunkProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const isUpdate = Boolean(auditLogStream);
 
   const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(buildFormSchema(t)),
     defaultValues: auditLogStream
       ? {
           ...auditLogStream,
@@ -90,7 +93,7 @@ export const SplunkProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
             shouldUnregister
             render={({ field, fieldState: { error } }) => (
               <Field className="mb-4">
-                <FieldLabel htmlFor="hostname">Hostname</FieldLabel>
+                <FieldLabel htmlFor="hostname">{t("audit-logs.hostname")}</FieldLabel>
                 <Input
                   id="hostname"
                   {...field}
@@ -107,7 +110,7 @@ export const SplunkProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
             shouldUnregister
             render={({ field, fieldState: { error } }) => (
               <Field className="mb-4 w-28">
-                <FieldLabel htmlFor="port">Port</FieldLabel>
+                <FieldLabel htmlFor="port">{t("audit-logs.port")}</FieldLabel>
                 <Input id="port" type="number" {...field} isError={Boolean(error?.message)} />
                 <FieldError errors={[error]} />
               </Field>
@@ -120,7 +123,7 @@ export const SplunkProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
           shouldUnregister
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="token">Splunk Token</FieldLabel>
+              <FieldLabel htmlFor="token">{t("audit-logs.splunk-token")}</FieldLabel>
               <SecretInput
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -149,7 +152,9 @@ export const SplunkProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
           )}
         />
         <ProductsField />
-        <AuditLogStreamFormFooter submitLabel={isUpdate ? "Update" : "Create Log Stream"} />
+        <AuditLogStreamFormFooter
+          submitLabel={isUpdate ? t("audit-logs.update") : t("audit-logs.create-stream")}
+        />
       </form>
     </FormProvider>
   );

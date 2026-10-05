@@ -1,4 +1,5 @@
 import { Controller, FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleHelp, Info } from "lucide-react";
 import { z } from "zod";
@@ -43,6 +44,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export const CriblProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const isUpdate = Boolean(auditLogStream);
   // Only streams already on "single" (legacy) can change mode — and only to "batch".
   const isSingleStream = auditLogStream?.streamMode === StreamMode.Single;
@@ -75,18 +77,13 @@ export const CriblProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
               <FieldLabel htmlFor="cribl-url">
-                Cribl Stream URL
+                {t("audit-logs.cribl-url")}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Info />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-sm">
-                    To derive your Stream URL: Obtain your Cribl hostname (e.g. cribl.example.com),
-                    Infisical HTTP data source port (e.g. 20000), and HTTP event API path (e.g.
-                    /infisical).
-                    <br />
-                    <br />
-                    If your Infisical Data Source has TLS enabled, then use the https protocol.
+                    {t("audit-logs.cribl-url-tooltip")}
                   </TooltipContent>
                 </Tooltip>
               </FieldLabel>
@@ -106,7 +103,7 @@ export const CriblProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="cribl-token">Cribl Stream Token</FieldLabel>
+              <FieldLabel htmlFor="cribl-token">{t("audit-logs.cribl-token")}</FieldLabel>
               <SecretInput
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -144,13 +141,13 @@ export const CriblProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
                 <div className="mb-4">
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="stream-batch-mode" className="text-sm">
-                      Batch delivery
+                      {t("audit-logs.batch-delivery")}
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <CircleHelp />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-md">
-                          Send events as a newline-delimited JSON (NDJSON) batch.
+                          {t("audit-logs.batch-ndjson")}
                         </TooltipContent>
                       </Tooltip>
                     </FieldLabel>
@@ -167,14 +164,11 @@ export const CriblProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
                   {isSingleStream &&
                     (isBatch ? (
                       <p className="mt-2 text-xs text-warning">
-                        Switching from single to batch delivery cannot be undone. Make sure your
-                        Cribl source accepts newline-delimited JSON (NDJSON) batches.
+                        {t("audit-logs.batch-cribl-warning")}
                       </p>
                     ) : (
                       <p className="mt-2 text-xs text-muted">
-                        This stream uses legacy single-event delivery (one event per request).
-                        Enable batch delivery to send events as a newline-delimited JSON (NDJSON)
-                        batch.
+                        {t("audit-logs.batch-cribl-hint")}
                       </p>
                     ))}
                 </div>

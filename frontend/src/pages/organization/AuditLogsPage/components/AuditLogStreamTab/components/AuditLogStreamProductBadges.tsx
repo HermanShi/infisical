@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import {
@@ -31,12 +32,13 @@ const ProductBadge = ({
   product: AuditLogStreamProduct;
   className?: string;
 }) => {
+  const { t } = useTranslation();
   const Icon = PRODUCT_ICONS[product];
 
   return (
     <Badge variant="neutral" isTruncatable className={twMerge("max-w-[10rem]", className)}>
       <Icon />
-      <span>{AUDIT_LOG_STREAM_PRODUCT_LABELS[product]}</span>
+      <span>{t(AUDIT_LOG_STREAM_PRODUCT_LABELS[product])}</span>
     </Badge>
   );
 };
@@ -45,15 +47,16 @@ export const AuditLogStreamProductBadges = ({
   products,
   maxVisible = DEFAULT_MAX_VISIBLE
 }: Props) => {
+  const { t } = useTranslation();
   // No products configured means the stream receives every product.
   if (products.length === 0) {
-    return <span className="text-sm text-muted">All products</span>;
+    return <span className="text-sm text-muted">{t("audit-logs.all-products")}</span>;
   }
 
   // Sort by displayed label so order is stable regardless of how the list was stored.
   const sortedProducts = [...products].sort((a, b) =>
-    AUDIT_LOG_STREAM_PRODUCT_LABELS[a].localeCompare(
-      AUDIT_LOG_STREAM_PRODUCT_LABELS[b],
+    t(AUDIT_LOG_STREAM_PRODUCT_LABELS[a]).localeCompare(
+      t(AUDIT_LOG_STREAM_PRODUCT_LABELS[b]),
       undefined,
       {
         sensitivity: "base"
@@ -80,7 +83,7 @@ export const AuditLogStreamProductBadges = ({
                 </Badge>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent>Click to view additional products</TooltipContent>
+            <TooltipContent>{t("audit-logs.more-products")}</TooltipContent>
           </Tooltip>
           <PopoverContent
             side="right"

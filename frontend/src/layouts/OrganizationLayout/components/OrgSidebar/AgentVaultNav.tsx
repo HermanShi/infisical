@@ -1,5 +1,6 @@
 import { FileText, IdCard, Info, Package, Route, Shield } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import { useAgentVaultIntro } from "@app/components/agent-vault/AgentVaultIntro";
 import {
   SidebarCollapsibleGroup,
@@ -14,6 +15,7 @@ import { ProjectNavList } from "./ProjectNavLink";
 import type { NavItem, Submenu } from "./types";
 
 export const AgentVaultNav = ({ onSubmenuOpen }: { onSubmenuOpen: (submenu: Submenu) => void }) => {
+  const { t } = useTranslation();
   const { hasProjectRole } = useProjectPermission();
   const { setOpen: setIsIntroOpen } = useAgentVaultIntro();
   const isAdmin = hasProjectRole(ProjectMembershipRole.Admin);
@@ -25,7 +27,7 @@ export const AgentVaultNav = ({ onSubmenuOpen }: { onSubmenuOpen: (submenu: Subm
 
   const governanceItems: NavItem[] = isAdmin
     ? [
-        { label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" },
+        { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
         {
           label: "Access Control",
           icon: Shield,

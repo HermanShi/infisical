@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ListFilter } from "lucide-react";
@@ -74,6 +75,7 @@ const getActiveFilterCount = (filter: TAuditLogFilterFormData) => {
 };
 
 export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
+  const { t } = useTranslation();
   const { data: workspaces = [] } = useGetUserProjects();
   const { currentOrg } = useOrganization();
   const scopeVariant = useScopeVariant();
@@ -132,7 +134,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
           variant="outline"
           size="sm"
           className="relative"
-          aria-label={`Filter audit logs, ${activeFilterCount} active ${activeFilterCount === 1 ? "filter" : "filters"}`}
+          aria-label={t(activeFilterCount === 1 ? "audit-logs.filter-aria-one" : "audit-logs.filter-aria", { count: activeFilterCount })}
         >
           <ListFilter />
           {activeFilterCount > 0 && (
@@ -144,13 +146,13 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        aria-label="Audit log filters"
+        aria-label={t("audit-logs.filters")}
         className="max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-1rem)] overflow-y-auto"
       >
         <form onSubmit={handleSubmit(setFilter)} className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">Filters</span>
+              <span className="text-sm font-medium">{t("audit-logs.filters")}</span>
               <Badge isSquare variant="info">
                 {activeFilterCount}
               </Badge>
@@ -169,20 +171,20 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
               variant="ghost"
               size="xs"
             >
-              Clear Filters
+              {t("audit-logs.clear-filters")}
             </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <LogFilterItem label="Events" className="sm:col-span-2">
+            <LogFilterItem label={t("audit-logs.events")} className="sm:col-span-2">
               <Controller
                 control={control}
                 name="eventType"
                 render={({ field }) => (
                   <Field>
                     <Combobox
-                      aria-label="Events"
-                      clearAriaLabel="Clear events"
+                      aria-label={t("audit-logs.events")}
+                      clearAriaLabel={t("audit-logs.clear-events")}
                       value={filteredEventTypes.filter((eventType) =>
                         field.value.includes(eventType.value as EventType)
                       )}
@@ -192,7 +194,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                       onValueChange={(options) =>
                         field.onChange(options.map((option) => option.value))
                       }
-                      placeholder="All events"
+                      placeholder={t("audit-logs.all-events")}
                       options={filteredEventTypes}
                       getOptionValue={(option) => option.value}
                       getOptionLabel={(option) => option.label}
@@ -201,15 +203,15 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                 )}
               />
             </LogFilterItem>
-            <LogFilterItem label="Source">
+            <LogFilterItem label={t("common.source")}>
               <Controller
                 control={control}
                 name="userAgentType"
                 render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <Field>
                     <Combobox
-                      aria-label="Source"
-                      clearAriaLabel="Clear source"
+                      aria-label={t("common.source")}
+                      clearAriaLabel={t("audit-logs.clear-source")}
                       value={
                         userAgentTypes.find(
                           (userAgentType) => value === (userAgentType.value as UserAgentType)
@@ -217,7 +219,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                       }
                       isClearable
                       onValueChange={(option) => onChange(option?.value ?? null)}
-                      placeholder="All sources"
+                      placeholder={t("audit-logs.all-sources")}
                       options={userAgentTypes}
                       getOptionValue={(option) => option.value}
                       getOptionLabel={(option) => option.label}
@@ -229,15 +231,15 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
               />
             </LogFilterItem>
             {!project && (
-              <LogFilterItem label="Project">
+              <LogFilterItem label={t("audit-logs.project")}>
                 <Controller
                   control={control}
                   name="project"
                   render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Field>
                       <Combobox
-                        aria-label="Project"
-                        clearAriaLabel="Clear project"
+                        aria-label={t("audit-logs.project")}
+                        clearAriaLabel={t("audit-logs.clear-project")}
                         value={value ?? null}
                         isClearable
                         onValueChange={(e) => {
@@ -248,7 +250,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                           setValue("environment", null, { shouldDirty: true });
                           onChange(e);
                         }}
-                        placeholder="All projects"
+                        placeholder={t("audit-logs.all-projects")}
                         options={workspacesInOrg.map(({ name, id, type }) => ({
                           name,
                           id,
@@ -267,14 +269,14 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
             {showSecretsSection && (
               <div className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2">
                 <div className="flex items-center gap-3 sm:col-span-2">
-                  <p className="text-xs text-muted">Secrets</p>
+                  <p className="text-xs text-muted">{t("audit-logs.secrets")}</p>
                   <Separator className="flex-1" />
                 </div>
                 <LogFilterItem
-                  label="Environment"
+                  label={t("common.environment")}
                   hoverTooltip={
                     !selectedProject
-                      ? "Select a project before filtering by environment."
+                      ? t("audit-logs.select-project-environment")
                       : undefined
                   }
                   className={twMerge("sm:col-span-2", !selectedProject && "opacity-50")}
@@ -285,13 +287,13 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                     render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <Field>
                         <Combobox
-                          aria-label="Environment"
-                          clearAriaLabel="Clear environment"
+                          aria-label={t("common.environment")}
+                          clearAriaLabel={t("audit-logs.clear-environment")}
                           value={value ?? null}
                           isClearable
                           isDisabled={!selectedProject}
                           onValueChange={onChange}
-                          placeholder="All environments"
+                          placeholder={t("audit-logs.all-environments")}
                           options={availableEnvironments.map(({ name, slug }) => ({
                             name,
                             slug
@@ -306,11 +308,11 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                   />
                 </LogFilterItem>
                 <LogFilterItem
-                  label="Secret Path"
-                  tooltipText="Enter the exact secret path (wildcards like * are not supported)"
+                  label={t("audit-logs.secret-path")}
+                  tooltipText={t("audit-logs.secret-path-tooltip")}
                   hoverTooltip={
                     !selectedProject
-                      ? "Select a project before filtering by secret path."
+                      ? t("audit-logs.select-project-path")
                       : undefined
                   }
                   className={twMerge(!selectedProject && "opacity-50")}
@@ -321,7 +323,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                     render={({ field: { onChange, value, ...field } }) => (
                       <Field>
                         <Input
-                          placeholder="Enter secret path"
+                          placeholder={t("audit-logs.secret-path-placeholder")}
                           disabled={!selectedProject}
                           {...field}
                           value={value}
@@ -335,12 +337,12 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                 <LogFilterItem
                   hoverTooltip={
                     !selectedProject
-                      ? "Select a project before filtering by secret key."
+                      ? t("audit-logs.select-project-key")
                       : undefined
                   }
-                  tooltipText="Enter the exact secret key name (wildcards like * are not supported)"
+                  tooltipText={t("audit-logs.secret-key-tooltip")}
                   className={twMerge(!selectedProject && "opacity-50")}
-                  label="Secret Key"
+                  label={t("audit-logs.secret-key")}
                 >
                   <Controller
                     control={control}
@@ -350,7 +352,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
                         <Input
                           disabled={!selectedProject}
                           {...field}
-                          placeholder="Enter secret key"
+                          placeholder={t("audit-logs.secret-key-placeholder")}
                           value={value}
                           onChange={(e) =>
                             setValue("secretKey", e.target.value, { shouldDirty: true })
@@ -365,7 +367,7 @@ export const LogsFilter = ({ presets, setFilter, filter, project }: Props) => {
           </div>
           <div className="flex justify-end">
             <Button size="sm" type="submit" variant={scopeVariant} isDisabled={!formState.isDirty}>
-              Apply
+              {t("audit-logs.apply")}
             </Button>
           </div>
         </form>

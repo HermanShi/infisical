@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ChevronDownIcon, FilterIcon, SearchIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
@@ -53,6 +54,7 @@ type LogStreamFilters = {
 };
 
 export const AuditLogStreamTable = () => {
+  const { t } = useTranslation();
   const { isPending, data: logStreams = [] } = useListAuditLogStreams();
   const scopeVariant = useScopeVariant();
 
@@ -163,13 +165,13 @@ export const AuditLogStreamTable = () => {
           <InputGroupInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search audit log streams..."
+            placeholder={t("audit-logs.search-streams")}
           />
         </InputGroup>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton
-              aria-label="Filter Log Streams"
+              aria-label={t("audit-logs.filter-streams")}
               variant={isTableFiltered ? scopeVariant : "outline"}
             >
               <FilterIcon />
@@ -180,7 +182,7 @@ export const AuditLogStreamTable = () => {
             className="max-h-[70vh] thin-scrollbar overflow-y-auto"
             align="end"
           >
-            <DropdownMenuLabel>Filter by Provider</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("audit-logs.filter-by-provider")}</DropdownMenuLabel>
             {logStreams.length ? (
               [...new Set(logStreams.map(({ provider }) => provider))].map((provider) => {
                 const providerDetails = AUDIT_LOG_STREAM_PROVIDER_MAP[provider];
@@ -221,7 +223,7 @@ export const AuditLogStreamTable = () => {
               })
             ) : (
               <DropdownMenuLabel className="font-normal text-muted">
-                No Providers Configured
+                {t("audit-logs.no-providers")}
               </DropdownMenuLabel>
             )}
           </DropdownMenuContent>
@@ -233,13 +235,13 @@ export const AuditLogStreamTable = () => {
             <EmptyHeader>
               <EmptyTitle>
                 {logStreams.length
-                  ? "No log streams match search"
-                  : "No log streams have been configured"}
+                  ? t("audit-logs.no-match-title")
+                  : t("audit-logs.none-configured-title")}
               </EmptyTitle>
               <EmptyDescription>
                 {logStreams.length
-                  ? "Adjust your search or filters to view log streams."
-                  : "Add a log stream to send audit logs to an external destination."}
+                  ? t("audit-logs.no-match-description")
+                  : t("audit-logs.none-configured-description")}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -252,17 +254,17 @@ export const AuditLogStreamTable = () => {
                     className="cursor-pointer"
                     onClick={() => handleSort(LogStreamsOrderBy.Provider)}
                   >
-                    Provider
+                    {t("audit-logs.provider")}
                     {renderSortIcon(LogStreamsOrderBy.Provider)}
                   </TableHead>
                   <TableHead
                     className="w-full cursor-pointer"
                     onClick={() => handleSort(LogStreamsOrderBy.Url)}
                   >
-                    Endpoint URL
+                    {t("audit-logs.endpoint-url")}
                     {renderSortIcon(LogStreamsOrderBy.Url)}
                   </TableHead>
-                  <TableHead>Products</TableHead>
+                  <TableHead>{t("audit-logs.products")}</TableHead>
                   <TableHead className="w-5" />
                 </TableRow>
               </TableHeader>

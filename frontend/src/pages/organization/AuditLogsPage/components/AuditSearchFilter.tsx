@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Plus, Search, TriangleAlert, X } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@app/components/v3";
@@ -25,6 +26,7 @@ type Suggestion = { value: string; label: string; actorType?: ActorType };
 type FilterProperty = {
   key: string;
   displayLabel?: string;
+  displayLabelKey?: string;
   hints: string;
   suggestions?: Suggestion[];
 };
@@ -32,7 +34,8 @@ type FilterProperty = {
 const FILTER_PROPERTIES: FilterProperty[] = [
   {
     key: "event",
-    hints: "add-project-member, remove-project-member, ...",
+    displayLabelKey: "common.event",
+    hints: "audit-logs.hint-event",
     suggestions: Object.entries(eventToNameMap).map(([value, label]) => ({
       value,
       label: `${value} (${label})`
@@ -40,25 +43,40 @@ const FILTER_PROPERTIES: FilterProperty[] = [
   },
   {
     key: "actor",
-    hints: "user, identity, unknownUser, ...",
+    displayLabelKey: "audit-logs.tag-actor",
+    hints: "audit-logs.hint-actor",
     suggestions: Object.values(ActorType).map((val) => ({ value: val, label: val }))
   },
   {
     key: "actor_id",
-    hints: "filter by specific user or identity ID"
+    displayLabelKey: "audit-logs.tag-actor",
+    hints: "audit-logs.hint-actor-id"
   },
   {
     key: "source",
-    hints: "web, cli, k8-operator, terraform, ...",
+    displayLabelKey: "common.source",
+    hints: "audit-logs.hint-source",
     suggestions: Object.entries(userAgentTypeToNameMap).map(([value, label]) => ({
       value,
       label: `${value} (${label})`
     }))
   },
-  { key: "project", hints: "project ID" },
-  { key: "environment", hints: "e.g. production, staging, dev" },
-  { key: "secret_path", hints: "e.g. /, /app, /services" },
-  { key: "secret_key", hints: "e.g. DATABASE_URL, API_KEY" }
+  { key: "project", displayLabelKey: "audit-logs.project", hints: "audit-logs.hint-project" },
+  {
+    key: "environment",
+    displayLabelKey: "common.environment",
+    hints: "audit-logs.hint-environment"
+  },
+  {
+    key: "secret_path",
+    displayLabelKey: "audit-logs.secret-path",
+    hints: "audit-logs.hint-secret-path"
+  },
+  {
+    key: "secret_key",
+    displayLabelKey: "audit-logs.secret-key",
+    hints: "audit-logs.hint-secret-key"
+  }
 ];
 
 const PROJECT_DEPENDENT_KEYS = new Set(["environment", "secret_path", "secret_key"]);
@@ -74,8 +92,8 @@ const PRODUCT_FILTER_KEYS: Partial<Record<ProjectType, string[]>> = {
 
 // Per-product example hints for the free-text event filter (products not listed use the default)
 const PRODUCT_EVENT_HINTS: Partial<Record<ProjectType, string>> = {
-  [ProjectType.PAM]: "pam-account-access, pam-session-start, ...",
-  [ProjectType.AgentVault]: "agent-vault-session-mint, agent-vault-proxy-enroll, ..."
+  [ProjectType.PAM]: "audit-logs.hint-event-pam",
+  [ProjectType.AgentVault]: "audit-logs.hint-event-agent-vault"
 };
 
 const getProductFilterProperties = (projectType?: ProjectType) => {
@@ -103,8 +121,11 @@ const getProductFilterProperties = (projectType?: ProjectType) => {
   });
 };
 
-const getDisplayLabel = (key: string) =>
-  FILTER_PROPERTIES.find((prop) => prop.key === key)?.displayLabel || key;
+const getDisplayLabel = (key: string, t: (key: string) => string) => {
+  const prop = FILTER_PROPERTIES.find((candidate) => candidate.key === key);
+  if (prop?.displayLabelKey) return t(prop.displayLabelKey);
+  return prop?.displayLabel || key;
+};
 
 type Props = {
   filters: AppliedFilter[];
@@ -121,6 +142,7 @@ export const AuditSearchFilter = ({
   projectId,
   projectType
 }: Props) => {
+  const { t } = useTranslation();
   const availableProperties = useMemo(() => getProductFilterProperties(projectType), [projectType]);
   const currentActorType = filters.find((f) => f.property === "actor")?.value as
     | ActorType
@@ -339,7 +361,7 @@ export const AuditSearchFilter = ({
       key="composing"
       className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border py-1 pr-1 pl-1.5 font-mono text-xs"
     >
-      <span className="text-muted">{getDisplayLabel(propertyKey || "")}:</span>
+      <span className="text-muted">{getDisplayLabel(propertyKey || "", t)}:</span>
       <input
         ref={inputRef}
         type="text"
@@ -370,18 +392,18 @@ export const AuditSearchFilter = ({
     const actorIdFilter = filters.find((f) => f.property === "actor_id");
     if (!actorIdFilter) return null;
     // Warn when no actor type is set — backend defaults to userId key
-    if (!currentActorType) return "An actor type filter is required for accurate results";
+    if (!currentActorType) return t("audit-logs.actor-type-required");
     // Warn if a suggestion-picked value doesn't match the current actor type's list
     if (!actorIdFilter.label) return null;
     if (!actorIdSuggestions.some((s) => s.value === actorIdFilter.value)) {
-      return "This ID does not match the selected actor type and may not return results";
+      return t("audit-logs.actor-id-mismatch");
     }
     return null;
   }, [filters, actorIdSuggestions, currentActorType]);
 
   const getChipWarning = (filter: AppliedFilter): string | null => {
     if (!hasProjectFilter && PROJECT_DEPENDENT_KEYS.has(filter.property)) {
-      return "Requires a project ID filter to take effect";
+      return t("audit-logs.project-required");
     }
     if (filter.property === "actor_id" && actorIdWarning) {
       return actorIdWarning;
@@ -408,7 +430,7 @@ export const AuditSearchFilter = ({
             editFilter(index);
           }}
         >
-          <span className="text-muted">{getDisplayLabel(filter.property)}:</span>
+          <span className="text-muted">{getDisplayLabel(filter.property, t)}:</span>
           {filter.label || filter.value}
         </button>
         <button
@@ -459,7 +481,11 @@ export const AuditSearchFilter = ({
           <input
             ref={inputRef}
             type="text"
-            placeholder={filters.length > 0 ? "Add filter..." : "Search audit logs..."}
+            placeholder={
+              filters.length > 0
+                ? t("audit-logs.add-filter-placeholder")
+                : t("audit-logs.search-placeholder")
+            }
             className="min-w-[120px] flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
             value={query}
             onChange={(inputEvent) => {
@@ -476,7 +502,7 @@ export const AuditSearchFilter = ({
       {showPropertyDropdown && (
         <div className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-md border border-border bg-popover shadow-md">
           <div className="p-1">
-            <div className={dropdownHeadingClass}>Add a filter</div>
+            <div className={dropdownHeadingClass}>{t("audit-logs.add-filter")}</div>
             {filteredProperties.map((prop, index) => (
               <button
                 key={prop.key}
@@ -490,26 +516,30 @@ export const AuditSearchFilter = ({
                 <span className="font-mono text-xs font-medium text-foreground">
                   {prop.displayLabel || prop.key}:
                 </span>
-                <span className="truncate text-xs text-muted">{prop.hints}</span>
+                <span className="truncate text-xs text-muted">{t(prop.hints)}</span>
               </button>
             ))}
           </div>
           <div className="flex items-center justify-end gap-4 border-t border-border px-3 py-2">
             <span className="text-xs text-muted">
-              Press{" "}
-              <kbd className="rounded border border-border bg-container px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-                enter
-              </kbd>{" "}
-              to select
+              <Trans
+                i18nKey="audit-logs.press-enter"
+                components={{
+                  kbd: (
+                    <kbd className="rounded border border-border bg-container px-1.5 py-0.5 font-mono text-[10px] text-foreground" />
+                  )
+                }}
+              />
             </span>
             <span className="text-xs text-muted">
-              <kbd className="rounded border border-border bg-container px-1 py-0.5 font-mono text-[10px] text-foreground">
-                ↑
-              </kbd>{" "}
-              <kbd className="rounded border border-border bg-container px-1 py-0.5 font-mono text-[10px] text-foreground">
-                ↓
-              </kbd>{" "}
-              to navigate
+              <Trans
+                i18nKey="audit-logs.navigate"
+                components={{
+                  kbd: (
+                    <kbd className="rounded border border-border bg-container px-1 py-0.5 font-mono text-[10px] text-foreground" />
+                  )
+                }}
+              />
             </span>
           </div>
         </div>
@@ -527,7 +557,7 @@ export const AuditSearchFilter = ({
                   (s) => s.actorType === ActorType.USER
                 ) && (
                   <>
-                    <div className={dropdownHeadingClass}>Users</div>
+                    <div className={dropdownHeadingClass}>{t("audit-logs.users")}</div>
                     {(valueSuggestions as ActorSuggestion[]).map((suggestion, index) =>
                       suggestion.actorType === ActorType.USER ? (
                         <button
@@ -542,7 +572,7 @@ export const AuditSearchFilter = ({
                           <Plus className="size-3 shrink-0 text-muted" />
                           <span className="font-mono text-xs text-foreground">
                             <span className="font-medium">
-                              {getDisplayLabel(propertyKey || "")}:
+                              {getDisplayLabel(propertyKey || "", t)}:
                             </span>
                             <span className="ml-0.5">{suggestion.label}</span>
                           </span>
@@ -555,7 +585,7 @@ export const AuditSearchFilter = ({
                   (s) => s.actorType === ActorType.IDENTITY
                 ) && (
                   <>
-                    <div className={dropdownHeadingClass}>Identities</div>
+                    <div className={dropdownHeadingClass}>{t("audit-logs.identities")}</div>
                     {(valueSuggestions as ActorSuggestion[]).map((suggestion, index) =>
                       suggestion.actorType === ActorType.IDENTITY ? (
                         <button
@@ -570,7 +600,7 @@ export const AuditSearchFilter = ({
                           <Plus className="size-3 shrink-0 text-muted" />
                           <span className="font-mono text-xs text-foreground">
                             <span className="font-medium">
-                              {getDisplayLabel(propertyKey || "")}:
+                              {getDisplayLabel(propertyKey || "", t)}:
                             </span>
                             <span className="ml-0.5">{suggestion.label}</span>
                           </span>
@@ -582,7 +612,7 @@ export const AuditSearchFilter = ({
               </>
             ) : (
               <>
-                <div className={dropdownHeadingClass}>Suggestions</div>
+                <div className={dropdownHeadingClass}>{t("audit-logs.suggestions")}</div>
                 {valueSuggestions.map((suggestion, index) => (
                   <button
                     key={suggestion.value}
@@ -595,7 +625,7 @@ export const AuditSearchFilter = ({
                   >
                     <Plus className="size-3 shrink-0 text-muted" />
                     <span className="font-mono text-xs text-foreground">
-                      <span className="font-medium">{getDisplayLabel(propertyKey || "")}:</span>
+                      <span className="font-medium">{getDisplayLabel(propertyKey || "", t)}:</span>
                       <span className="ml-0.5">{suggestion.label}</span>
                     </span>
                   </button>

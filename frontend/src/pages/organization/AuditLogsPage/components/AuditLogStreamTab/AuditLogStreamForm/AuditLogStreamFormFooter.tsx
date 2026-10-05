@@ -1,4 +1,5 @@
 import { useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { Button, SheetFooter } from "@app/components/v3";
 import { useScopeVariant } from "@app/hooks";
@@ -21,6 +22,7 @@ export const AuditLogStreamFormFooter = ({
   isDisabled,
   allowPristineSubmit
 }: Props) => {
+  const { t } = useTranslation();
   const { onCancel } = useAuditLogStreamForm();
   const {
     formState: { isSubmitting, isDirty }
@@ -38,7 +40,7 @@ export const AuditLogStreamFormFooter = ({
         {submitLabel}
       </Button>
       <Button type="button" variant="outline" onClick={onCancel} isDisabled={isSubmitting}>
-        Cancel
+        {t("common.cancel")}
       </Button>
     </SheetFooter>
   );

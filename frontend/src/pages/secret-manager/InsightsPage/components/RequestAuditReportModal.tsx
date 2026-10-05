@@ -1,4 +1,5 @@
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -57,6 +58,7 @@ type Props = {
 export const RequestAuditReportModal = ({ isOpen, onOpenChange, projectId }: Props) => {
   const requestAuditReport = useRequestAuditReport();
 
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -97,10 +99,8 @@ export const RequestAuditReportModal = ({ isOpen, onOpenChange, projectId }: Pro
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Generate Report</DialogTitle>
-          <DialogDescription>
-            Select the reports to generate. They will be emailed as CSV attachments once ready.
-          </DialogDescription>
+          <DialogTitle>{t("insights.generate-report")}</DialogTitle>
+          <DialogDescription>{t("insights.generate-description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Controller
@@ -111,7 +111,7 @@ export const RequestAuditReportModal = ({ isOpen, onOpenChange, projectId }: Pro
               return (
                 <Field>
                   <div className="flex items-center justify-between">
-                    <FieldLabel>Reports</FieldLabel>
+                    <FieldLabel>{t("insights.reports")}</FieldLabel>
                     <button
                       type="button"
                       className="cursor-pointer text-xs font-medium text-muted transition-colors hover:text-label"
@@ -119,7 +119,7 @@ export const RequestAuditReportModal = ({ isOpen, onOpenChange, projectId }: Pro
                         field.onChange(allSelected ? [] : [...AUDIT_REPORT_TYPES_ORDERED])
                       }
                     >
-                      {allSelected ? "Deselect All" : "Select All"}
+                      {allSelected ? t("insights.deselect-all") : t("insights.select-all")}
                     </button>
                   </div>
                   <FieldContent>

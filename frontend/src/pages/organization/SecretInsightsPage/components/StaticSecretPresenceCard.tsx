@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { format, parseISO } from "date-fns";
 import { KeyIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import {
@@ -70,6 +71,12 @@ const ChartTooltip = ({
 };
 
 export const StaticSecretPresenceCard = ({ data }: { data: TOrgStaticSecretUsage }) => {
+  const { t } = useTranslation();
+  const trendLabels: Record<string, string> = {
+    Increasing: t("insights.increasing"),
+    Decreasing: t("insights.decreasing"),
+    Steady: t("insights.steady")
+  };
   const weeks = useMemo<WeekPoint[]>(
     () =>
       data.weeks.map((week) => ({
@@ -86,14 +93,14 @@ export const StaticSecretPresenceCard = ({ data }: { data: TOrgStaticSecretUsage
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>New Secrets Created</CardTitle>
-        <CardDescription>Secrets created across all projects, past 12 weeks.</CardDescription>
+        <CardTitle>{t("insights.new-secrets")}</CardTitle>
+        <CardDescription>{t("insights.new-secrets-description")}</CardDescription>
         {trend && (
           <CardAction>
             <Badge variant={trend.variant}>
               {trend.label === "Decreasing" && <TrendingDownIcon />}
               {trend.label === "Increasing" && <TrendingUpIcon />}
-              {trend.label}
+              {trendLabels[trend.label] ?? trend.label}
             </Badge>
           </CardAction>
         )}

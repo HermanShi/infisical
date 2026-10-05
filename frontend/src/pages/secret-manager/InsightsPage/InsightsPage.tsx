@@ -1,5 +1,6 @@
 import { Fragment, ReactNode, useEffect } from "react";
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import {
   FingerprintIcon,
   FolderIcon,
@@ -36,6 +37,7 @@ import {
 export const InsightsPage = withProjectPermission(
   () => {
     const { subscription } = useSubscription();
+    const { t } = useTranslation();
     const { currentProject, projectId } = useProject();
     const { permission } = useProjectPermission();
     const { popUp, handlePopUpOpen, handlePopUpToggle } = usePopUp(["upgradePlan"] as const);
@@ -115,13 +117,13 @@ export const InsightsPage = withProjectPermission(
     return (
       <>
         <Helmet>
-          <title>Insights</title>
+          <title>{t("insights.project-title")}</title>
         </Helmet>
         <PageHeader
           className="mb-4 dashboard:mb-10"
           scope={ProjectType.SecretManager}
-          title="Secret Insights"
-          description="Monitor upcoming secret rotations and reminders across your project."
+          title={t("insights.project-title")}
+          description={t("insights.project-description")}
         >
           {headerStats.length > 0 && renderStatStrip("hidden justify-end dashboard:flex")}
         </PageHeader>
@@ -146,7 +148,7 @@ export const InsightsPage = withProjectPermission(
           onOpenChange={(isOpen) => {
             handlePopUpToggle("upgradePlan", isOpen);
           }}
-          text="Your current plan does not include access to secret insights. To unlock this feature, please upgrade your Infisical plan."
+          text={t("insights.upgrade")}
         />
       </>
     );

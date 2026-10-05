@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { format } from "date-fns";
 import {
@@ -78,6 +79,7 @@ export const CommitDetailsView = ({
   onCommitReverted,
   onGoToRestore
 }: Props) => {
+  const { t } = useTranslation();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const [fullStateIds, setFullStateIds] = useState<Record<string, boolean>>({});
   const [isRevertOpen, setIsRevertOpen] = useState(false);
@@ -118,8 +120,8 @@ export const CommitDetailsView = ({
     return (
       <>
         <SheetHeader className="gap-3">
-          <CommitSheetBackLink label="Commit History" onClick={onBack} />
-          <SheetTitle className="sr-only">Commit Details</SheetTitle>
+          <CommitSheetBackLink label={t("commit-history.title")} onClick={onBack} />
+          <SheetTitle className="sr-only">{t("commit-history.details")}</SheetTitle>
           <CommitDetailsHeaderSkeleton />
         </SheetHeader>
         <CommitCardsSkeleton />
@@ -135,8 +137,8 @@ export const CommitDetailsView = ({
     return (
       <>
         <SheetHeader>
-          <CommitSheetBackLink label="Commit History" onClick={onBack} />
-          <SheetTitle className="sr-only">Commit Details</SheetTitle>
+          <CommitSheetBackLink label={t("commit-history.title")} onClick={onBack} />
+          <SheetTitle className="sr-only">{t("commit-history.details")}</SheetTitle>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 p-4">
           <Empty>
@@ -144,17 +146,21 @@ export const CommitDetailsView = ({
               <EmptyMedia variant="icon">
                 {isMissing ? <GitCommitHorizontalIcon /> : <TriangleAlertIcon />}
               </EmptyMedia>
-              <EmptyTitle>{isMissing ? "Commit Not Found" : "Unable To Load Commit"}</EmptyTitle>
+              <EmptyTitle>
+                {isMissing
+                  ? t("commit-history.not-found-title")
+                  : t("commit-history.load-commit-error-title")}
+              </EmptyTitle>
               <EmptyDescription>
                 {isMissing
-                  ? "This commit is no longer part of this folder's history."
-                  : "Something went wrong loading the changes in this commit."}
+                  ? t("commit-history.not-found-description")
+                  : t("commit-history.load-commit-error-description")}
               </EmptyDescription>
             </EmptyHeader>
             {!isMissing && (
               <EmptyContent>
                 <Button variant="outline" size="sm" onClick={() => refetch()}>
-                  Try Again
+                  {t("commit-history.try-again")}
                 </Button>
               </EmptyContent>
             )}
@@ -176,7 +182,7 @@ export const CommitDetailsView = ({
         id: change.id,
         type: isSecret ? "secret" : "folder",
         operationType,
-        name: (isSecret ? change.secretKey : change.folderName) || "Unnamed",
+        name: (isSecret ? change.secretKey : change.folderName) || t("commit-history.unnamed"),
         versions: change.versions
       });
     })
@@ -213,13 +219,13 @@ export const CommitDetailsView = ({
   return (
     <>
       <SheetHeader className="gap-3">
-        <CommitSheetBackLink label="Commit History" onClick={onBack} />
-        <SheetTitle className="sr-only">Commit Details</SheetTitle>
+        <CommitSheetBackLink label={t("commit-history.title")} onClick={onBack} />
+        <SheetTitle className="sr-only">{t("commit-history.details")}</SheetTitle>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex min-w-0 items-center gap-2">
               <h2 className="truncate text-lg font-semibold text-foreground">
-                {commit.message || <span className="text-muted italic">No message</span>}
+                {commit.message || <span className="text-muted italic">{t("commit-history.no-message")}</span>}
               </h2>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-accent">
@@ -232,7 +238,7 @@ export const CommitDetailsView = ({
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
-                    Generated automatically by the platform as part of an automated event.
+                    {t("commit-history.platform-generated")}
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -244,7 +250,7 @@ export const CommitDetailsView = ({
               </time>
               <span className="flex items-center gap-1">
                 <code className="font-mono">{commit.id.substring(0, 8)}</code>
-                <CopyButton value={commit.id} ariaLabel="Copy commit ID" size="2xs" />
+                <CopyButton value={commit.id} ariaLabel={t("commit-history.copy-id")} size="2xs" />
               </span>
               <span aria-hidden className="text-muted">
                 &middot;
@@ -261,7 +267,7 @@ export const CommitDetailsView = ({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" isDisabled={!isAllowed}>
-                    Restore Options
+                    {t("commit-history.restore-options")}
                     <ChevronDownIcon />
                   </Button>
                 </DropdownMenuTrigger>
@@ -269,11 +275,10 @@ export const CommitDetailsView = ({
                   {!commit.isLatest && (
                     <DropdownMenuItem onClick={onGoToRestore} className="flex-col items-start">
                       <span className="text-sm font-medium text-foreground">
-                        Roll Back to This Commit
+                        {t("commit-history.roll-back")}
                       </span>
                       <span className="text-xs leading-snug whitespace-normal text-accent">
-                        Return this folder to its exact state at this commit, discarding every
-                        change made after it.
+                        {t("commit-history.roll-back-description")}
                       </span>
                     </DropdownMenuItem>
                   )}
@@ -281,9 +286,11 @@ export const CommitDetailsView = ({
                     onClick={() => setIsRevertOpen(true)}
                     className="flex-col items-start"
                   >
-                    <span className="text-sm font-medium text-foreground">Revert Changes</span>
+                    <span className="text-sm font-medium text-foreground">
+                      {t("commit-history.revert-changes")}
+                    </span>
                     <span className="text-xs leading-snug whitespace-normal text-accent">
-                      Restore the previous version of the resources this commit touched.
+                      {t("commit-history.revert-changes-description")}
                     </span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -296,7 +303,12 @@ export const CommitDetailsView = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-foreground">
-                {changes.length} {changes.length === 1 ? "resource" : "resources"} changed
+                {t(
+                  changes.length === 1
+                    ? "commit-history.resources-changed-one"
+                    : "commit-history.resources-changed",
+                  { count: changes.length }
+                )}
               </span>
               <CommitChangeSummaryText summary={summary} showLabels />
             </div>
@@ -313,7 +325,9 @@ export const CommitDetailsView = ({
               }
             >
               {isEveryFullState ? <MinimizeIcon /> : <MaximizeIcon />}
-              {isEveryFullState ? "Collapse all to summary" : "Expand all to full state"}
+              {isEveryFullState
+                ? t("commit-history.collapse-all")
+                : t("commit-history.expand-all")}
             </Button>
           </div>
         )}
@@ -341,7 +355,7 @@ export const CommitDetailsView = ({
               <EmptyMedia variant="icon">
                 <GitCommitHorizontalIcon />
               </EmptyMedia>
-              <EmptyTitle>No Changes Found</EmptyTitle>
+              <EmptyTitle>{t("commit-history.no-changes-title")}</EmptyTitle>
             </EmptyHeader>
           </Empty>
         )}
@@ -354,15 +368,14 @@ export const CommitDetailsView = ({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Revert Changes</AlertDialogTitle>
+            <AlertDialogTitle>{t("commit-history.revert-changes")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This undoes every change made in this commit by restoring the previous version of the
-              resources it touched.
+              {t("commit-history.revert-dialog-description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogConfirmationField inputProps={{ disabled: isReverting }} />
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={isReverting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={isReverting}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               isDisabled={isReverting}
@@ -372,7 +385,7 @@ export const CommitDetailsView = ({
                 handleRevert();
               }}
             >
-              Revert Changes
+              {t("commit-history.revert-changes")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { FileTextIcon, LockIcon } from "lucide-react";
@@ -75,6 +76,7 @@ export const SecretInsightsPage = withPermission(
     const { currentOrg } = useOrganization();
     const { config } = useServerConfig();
     const { subscription } = useSubscription();
+    const { t } = useTranslation();
     const isClickhouseEnabled = Boolean(config.isClickhouseAuditLogEnabled);
     const hasInsightsPlan = Boolean(subscription?.secretAccessInsights);
 
@@ -161,7 +163,7 @@ export const SecretInsightsPage = withPermission(
     return (
       <>
         <Helmet>
-          <title>Secret Insights | Infisical</title>
+          <title>{t("insights.org-title")}</title>
           <link rel="icon" href="/infisical.ico" />
         </Helmet>
         <div className="h-full">
@@ -169,14 +171,16 @@ export const SecretInsightsPage = withPermission(
             <PageHeader
               className="mb-4 dashboard:mb-10"
               scope={ProjectType.SecretManager}
-              title="Insights"
-              description="Organization-wide visibility into secret health, access patterns, and authentication hygiene."
+              title={t("insights.org-title")}
+              description={t("insights.org-description")}
             >
               <div className="flex items-center gap-3">
                 {lastSentReport && (
                   <span className="flex items-center gap-1.5 text-xs whitespace-nowrap text-label">
                     <FileTextIcon className="size-3.5" />
-                    Last report sent {format(new Date(lastSentReport.createdAt), "MMM d, yyyy")}
+                    {t("insights.last-report", {
+                      date: format(new Date(lastSentReport.createdAt), "MMM d, yyyy")
+                    })}
                   </span>
                 )}
                 <OrgPermissionCan
@@ -193,7 +197,7 @@ export const SecretInsightsPage = withPermission(
                           handlePopUpOpen(hasInsightsPlan ? "requestOrgReport" : "upgradePlan")
                         }
                       >
-                        Generate Report
+                        {t("insights.generate-report")}
                       </Button>
                     );
                     if (!hasInFlightReport) return generateButton;
@@ -203,9 +207,7 @@ export const SecretInsightsPage = withPermission(
                           <TooltipTrigger asChild>
                             <span className="inline-flex">{generateButton}</span>
                           </TooltipTrigger>
-                          <TooltipContent>
-                            A report is already being generated. Please wait for it to finish.
-                          </TooltipContent>
+                          <TooltipContent>{t("insights.report-in-flight")}</TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
                     );

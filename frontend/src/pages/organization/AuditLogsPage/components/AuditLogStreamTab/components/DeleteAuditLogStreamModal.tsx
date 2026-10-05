@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Trash2Icon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export const DeleteAuditLogStreamModal = ({ isOpen, onOpenChange, auditLogStream }: Props) => {
+  const { t } = useTranslation();
   const deleteAuditLogStream = useDeleteAuditLogStream();
 
   if (!auditLogStream) return null;
@@ -41,7 +43,7 @@ export const DeleteAuditLogStreamModal = ({ isOpen, onOpenChange, auditLogStream
       });
 
       createNotification({
-        text: `Successfully deleted ${providerDetails.name} stream`,
+        text: t("audit-logs.deleted", { provider: providerDetails.name }),
         type: "success"
       });
 
@@ -58,21 +60,20 @@ export const DeleteAuditLogStreamModal = ({ isOpen, onOpenChange, auditLogStream
           <AlertDialogMedia>
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Delete {providerDetails.name} log stream?</AlertDialogTitle>
+          <AlertDialogTitle>{t("audit-logs.delete-title", { provider: providerDetails.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will stop audit logs from being sent to this destination. This action cannot be
-            undone.
+            {t("audit-logs.delete-description")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <Button
             variant="danger"
             isPending={deleteAuditLogStream.isPending}
             isDisabled={deleteAuditLogStream.isPending}
             onClick={handleDelete}
           >
-            Delete
+            {t("audit-logs.delete")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

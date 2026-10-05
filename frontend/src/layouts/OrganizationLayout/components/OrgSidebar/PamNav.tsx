@@ -8,6 +8,7 @@ import {
   Video
 } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import { SidebarCollapsibleGroup } from "@app/components/v3";
 import { useGetPamAccessCapabilities, useGetPamAccessRequestCount } from "@app/hooks/api/pam";
 
@@ -15,6 +16,7 @@ import { ProjectNavList } from "./ProjectNavLink";
 import type { NavItem, Submenu } from "./types";
 
 export const PamNav = ({ onSubmenuOpen }: { onSubmenuOpen: (submenu: Submenu) => void }) => {
+  const { t } = useTranslation();
   const { data: capabilities } = useGetPamAccessCapabilities();
   const { data: accessRequestCount } = useGetPamAccessRequestCount();
   const isProductAdmin = Boolean(capabilities?.isProductAdmin);
@@ -46,7 +48,7 @@ export const PamNav = ({ onSubmenuOpen }: { onSubmenuOpen: (submenu: Submenu) =>
           }
         ]
       : []),
-    ...(canViewAuditLogs ? [{ label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" }] : [])
+    ...(canViewAuditLogs ? [{ label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" }] : [])
   ];
 
   const configureItems: NavItem[] = [

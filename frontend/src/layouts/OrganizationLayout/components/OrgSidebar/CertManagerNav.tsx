@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "@tanstack/react-router";
 import {
   Bell,
@@ -38,6 +39,7 @@ export const CertManagerNav = ({
 }: {
   onSubmenuOpen: (submenu: Submenu) => void;
 }) => {
+  const { t } = useTranslation();
   const { hasProjectRole } = useProjectPermission();
   const { currentProject } = useProject();
   const { search: locationSearch } = useLocation();
@@ -193,7 +195,7 @@ export const CertManagerNav = ({
       pathSuffix: "access-management",
       activeMatch: /\/access-management|\/groups\/|\/identities\/|\/members\/|\/roles\//
     },
-    { label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" },
+    { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
     { label: "Settings", icon: Settings, pathSuffix: "settings" }
   ];
 

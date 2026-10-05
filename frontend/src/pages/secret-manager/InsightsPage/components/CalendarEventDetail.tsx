@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "@tanstack/react-router";
 import { format, formatDistanceToNow } from "date-fns";
 import { BanIcon, BellIcon, ExternalLink, RefreshCwIcon, XIcon } from "lucide-react";
@@ -66,6 +67,7 @@ const getDateString = (event: CalendarEvent): string => {
 };
 
 export const CalendarEventDetail = ({ event }: { event: CalendarEvent }) => {
+  const { t } = useTranslation();
   const { orgId, projectId } = useParams({
     strict: false,
     select: (p) => ({
@@ -85,17 +87,17 @@ export const CalendarEventDetail = ({ event }: { event: CalendarEvent }) => {
         <h3 className="truncate text-sm font-semibold">{title}</h3>
         <Badge variant={isRotation ? "info" : "warning"}>
           {isRotation ? <RefreshCwIcon /> : <BellIcon />}
-          {isRotation ? "Rotation" : "Reminder"}
+          {isRotation ? t("insights.rotation") : t("insights.reminder")}
         </Badge>
       </div>
       <Separator />
       <DetailGroup>
         <Detail>
-          <DetailLabel>Date</DetailLabel>
+          <DetailLabel>{t("insights.date")}</DetailLabel>
           <DetailValue>{dateStr}</DetailValue>
         </Detail>
         <Detail>
-          <DetailLabel>Environment</DetailLabel>
+          <DetailLabel>{t("insights.environment")}</DetailLabel>
           <DetailValue>{environment}</DetailValue>
         </Detail>
         <Detail>
