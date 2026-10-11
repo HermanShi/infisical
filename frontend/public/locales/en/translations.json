@@ -308,7 +308,31 @@
     "product-settings": "Product Settings",
     "kmip-servers": "KMIP Servers",
     "my-projects": "My Projects",
-    "secrets-management-title": "Secrets Management"
+    "secrets-management-title": "Secrets Management",
+    "cert-manager": {
+      "dashboard": "Dashboard",
+      "inventory": "Inventory",
+      "discovery": "Discovery",
+      "approval-requests": "Approval Requests",
+      "applications": "Applications",
+      "code-signing": "Code Signing",
+      "signers": "Signers",
+      "certificate-resources": "Certificate Resources",
+      "certificate-authorities": "Certificate Authorities",
+      "certificate-policies": "Certificate Policies",
+      "certificate-profiles": "Certificate Profiles",
+      "legacy": "Legacy",
+      "alerts": "Alerts",
+      "approval-policies": "Approval Policies",
+      "certificate-syncs": "Certificate Syncs",
+      "certificates": "Certificates",
+      "certificate-requests": "Certificate Requests",
+      "jobs": "Jobs",
+      "installations": "Installations",
+      "requests": "Requests",
+      "policies": "Policies",
+      "app-connections": "App Connections"
+    }
   },
   "section": {
     "api-key": {

@@ -308,7 +308,31 @@
     "product-settings": "产品设置",
     "kmip-servers": "KMIP 服务器",
     "my-projects": "我的项目",
-    "secrets-management-title": "密钥管理"
+    "secrets-management-title": "密钥管理",
+    "cert-manager": {
+      "dashboard": "仪表盘",
+      "inventory": "资产清单",
+      "discovery": "发现",
+      "approval-requests": "审批请求",
+      "applications": "应用",
+      "code-signing": "代码签名",
+      "signers": "签名者",
+      "certificate-resources": "证书资源",
+      "certificate-authorities": "证书颁发机构",
+      "certificate-policies": "证书策略",
+      "certificate-profiles": "证书配置",
+      "legacy": "旧版",
+      "alerts": "告警",
+      "approval-policies": "审批策略",
+      "certificate-syncs": "证书同步",
+      "certificates": "证书",
+      "certificate-requests": "证书请求",
+      "jobs": "任务",
+      "installations": "安装位置",
+      "requests": "请求",
+      "policies": "策略",
+      "app-connections": "应用连接"
+    }
   },
   "section": {
     "api-key": {

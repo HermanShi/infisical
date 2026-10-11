@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearch } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 
@@ -25,6 +26,7 @@ export const ProjectSubmenuView = ({
   submenu: Submenu;
   onBack: () => void;
 }) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const { currentProject } = useProject();
   const { pathname } = useLocation();
@@ -49,12 +51,13 @@ export const ProjectSubmenuView = ({
           onClick={onBack}
         >
           <ChevronLeft />
-          <span>{submenu.title}</span>
+          <span>{submenu.titleKey ? t(submenu.titleKey) : submenu.title}</span>
         </button>
       </SidebarGroupLabel>
       <SidebarMenu>
         {submenu.items.map((sub) => {
           const matchesDetail = Boolean(sub.activeMatch?.test(pathname));
+          const label = sub.labelKey ? t(sub.labelKey) : sub.label;
           const isActive =
             matchesDetail ||
             (isOnExactPage &&
@@ -69,7 +72,7 @@ export const ProjectSubmenuView = ({
                 asChild
                 closeOnMobile
                 isActive={isActive}
-                tooltip={sub.label}
+                tooltip={label}
               >
                 <Link
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -84,7 +87,7 @@ export const ProjectSubmenuView = ({
                   search={{ selectedTab: sub.tab } as any}
                 >
                   <sub.icon className="size-4" />
-                  <span>{sub.label}</span>
+                  <span>{label}</span>
                 </Link>
               </SidebarMenuButton>
               {Boolean(sub.badgeCount) && (

@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import {
   Bell,
@@ -99,16 +99,16 @@ export const CertManagerNav = ({
   const hasAnyLegacy = hasLegacyAlerts || hasLegacySyncs || hasLegacyPolicies;
 
   const overviewItems: NavItem[] = [
-    { label: "Dashboard", icon: LayoutDashboard, pathSuffix: "overview" },
-    { label: "Inventory", icon: FileKey, pathSuffix: "inventory" },
+    { label: t("nav.cert-manager.dashboard"), icon: LayoutDashboard, pathSuffix: "overview" },
+    { label: t("nav.cert-manager.inventory"), icon: FileKey, pathSuffix: "inventory" },
     {
-      label: "Discovery",
+      label: t("nav.cert-manager.discovery"),
       icon: Search,
       pathSuffix: "discovery",
       activeMatch: /\/discovery/
     },
     {
-      label: "Approval Requests",
+      label: t("nav.cert-manager.approval-requests"),
       icon: Inbox,
       pathSuffix: "requests",
       badgeCount: pendingRequestsCount || undefined
@@ -128,7 +128,7 @@ export const CertManagerNav = ({
 
   const applicationItems: NavItem[] = [
     {
-      label: "Applications",
+      label: t("nav.cert-manager.applications"),
       icon: ResourceIcon,
       pathSuffix: "applications",
       activeMatch: (pathname, search) => isApplicationSourcedDetail(pathname, search)
@@ -137,7 +137,7 @@ export const CertManagerNav = ({
 
   const codeSigningItems: NavItem[] = [
     {
-      label: "Signers",
+      label: t("nav.cert-manager.signers"),
       icon: PenTool,
       pathSuffix: "code-signing",
       activeMatch: hasSignerContext ? /\/code-signing|\/approvals\/[^/]+/ : /\/code-signing/
@@ -146,14 +146,14 @@ export const CertManagerNav = ({
 
   const certificateResourcesItems: NavItem[] = [
     {
-      label: "Certificate Authorities",
+      label: t("nav.cert-manager.certificate-authorities"),
       icon: Landmark,
       pathSuffix: "certificate-authorities",
       activeMatch: (pathname, search) =>
         /\/ca\//.test(pathname) && !isApplicationSourcedDetail(pathname, search)
     },
     {
-      label: "Certificate Policies",
+      label: t("nav.cert-manager.certificate-policies"),
       icon: ShieldCheck,
       pathSuffix: "certificate-policies",
       exactPath: true,
@@ -161,7 +161,7 @@ export const CertManagerNav = ({
         /\/certificate-policies\//.test(pathname) && !isApplicationSourcedDetail(pathname, search)
     },
     {
-      label: "Certificate Profiles",
+      label: t("nav.cert-manager.certificate-profiles"),
       icon: FileBadge,
       pathSuffix: "certificate-profiles",
       exactPath: true,
@@ -171,16 +171,21 @@ export const CertManagerNav = ({
   ];
 
   const legacyItems: NavItem[] = [
-    { label: "Alerts", icon: Bell, pathSuffix: "alerting", hidden: !hasLegacyAlerts },
     {
-      label: "Approval Policies",
+      label: t("nav.cert-manager.alerts"),
+      icon: Bell,
+      pathSuffix: "alerting",
+      hidden: !hasLegacyAlerts
+    },
+    {
+      label: t("nav.cert-manager.approval-policies"),
       icon: ShieldCheck,
       pathSuffix: "approvals",
       search: { selectedTab: "policies" },
       hidden: !hasLegacyPolicies
     },
     {
-      label: "Certificate Syncs",
+      label: t("nav.cert-manager.certificate-syncs"),
       icon: GitCompare,
       pathSuffix: "integrations",
       search: { selectedTab: "pki-syncs" },
@@ -190,13 +195,13 @@ export const CertManagerNav = ({
 
   const administrationItems: NavItem[] = [
     {
-      label: "Access Control",
+      label: t("nav.access-control"),
       icon: Shield,
       pathSuffix: "access-management",
       activeMatch: /\/access-management|\/groups\/|\/identities\/|\/members\/|\/roles\//
     },
     { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
-    { label: "Settings", icon: Settings, pathSuffix: "settings" }
+    { label: t("nav.settings"), icon: Settings, pathSuffix: "settings" }
   ];
 
   const generalItemsForRole = isCertManagerAdmin
@@ -207,25 +212,25 @@ export const CertManagerNav = ({
     <>
       <ProjectNavList items={generalItemsForRole} onSubmenuOpen={onSubmenuOpen} />
       {isLegacyCertManagerProject ? null : (
-        <SidebarCollapsibleGroup label="Applications">
+        <SidebarCollapsibleGroup label={t("nav.cert-manager.applications")}>
           <ProjectNavList items={applicationItems} onSubmenuOpen={onSubmenuOpen} />
         </SidebarCollapsibleGroup>
       )}
-      <SidebarCollapsibleGroup label="Code Signing">
+      <SidebarCollapsibleGroup label={t("nav.cert-manager.code-signing")}>
         <ProjectNavList items={codeSigningItems} onSubmenuOpen={onSubmenuOpen} />
       </SidebarCollapsibleGroup>
       {isCertManagerAdmin ? (
-        <SidebarCollapsibleGroup label="Certificate Resources">
+        <SidebarCollapsibleGroup label={t("nav.cert-manager.certificate-resources")}>
           <ProjectNavList items={certificateResourcesItems} onSubmenuOpen={onSubmenuOpen} />
         </SidebarCollapsibleGroup>
       ) : null}
       {isCertManagerAdmin && hasAnyLegacy ? (
-        <SidebarCollapsibleGroup label="Legacy" defaultOpen={false}>
+        <SidebarCollapsibleGroup label={t("nav.cert-manager.legacy")} defaultOpen={false}>
           <ProjectNavList items={legacyItems} onSubmenuOpen={onSubmenuOpen} />
         </SidebarCollapsibleGroup>
       ) : null}
       {isCertManagerAdmin ? (
-        <SidebarCollapsibleGroup label="Administration">
+        <SidebarCollapsibleGroup label={t("nav.administration")}>
           <ProjectNavList items={administrationItems} onSubmenuOpen={onSubmenuOpen} />
         </SidebarCollapsibleGroup>
       ) : null}
