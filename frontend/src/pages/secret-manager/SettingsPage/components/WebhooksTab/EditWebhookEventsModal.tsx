@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { components, OptionProps } from "react-select";
 import { CheckIcon } from "lucide-react";
 
@@ -80,6 +81,7 @@ export const EditWebhookEventsModal = ({
   onOpenChange,
   onSave
 }: Props) => {
+  const { t } = useTranslation();
   const defaultSettings = DEFAULT_ENABLED_EVENTS;
   const [eventSettings, setEventSettings] = useState<TWebhookEventSettings>(defaultSettings);
 
@@ -129,13 +131,13 @@ export const EditWebhookEventsModal = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Edit Webhook Events</DialogTitle>
-          <DialogDescription>Select which events should trigger this webhook.</DialogDescription>
+          <DialogTitle>{t("settings-tabs.webhooks.edit-title")}</DialogTitle>
+          <DialogDescription>{t("settings-tabs.webhooks.edit-desc")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSave} className="flex flex-col gap-6">
           <Field>
-            <FieldLabel htmlFor="webhook-events">Events</FieldLabel>
+            <FieldLabel htmlFor="webhook-events">{t("settings-tabs.webhooks.events")}</FieldLabel>
             <FilterableSelect
               isMulti
               inputId="webhook-events"
@@ -144,22 +146,20 @@ export const EditWebhookEventsModal = ({
               onChange={(selected) => handleChange(selected as readonly TWebhookEventOption[])}
               getOptionValue={(option) => option.value}
               getOptionLabel={(option) => option.label}
-              placeholder="Select events..."
+              placeholder={t("settings-tabs.webhooks.select-events")}
               menuPlacement="bottom"
               closeMenuOnSelect={false}
               hideSelectedOptions={false}
               components={{ Option: OptionWithDescription }}
             />
             {!hasSelection && (
-              <FieldDescription>
-                No events selected. The webhook will trigger on all events by default.
-              </FieldDescription>
+              <FieldDescription>{t("settings-tabs.webhooks.no-events-default")}</FieldDescription>
             )}
           </Field>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="ghost">
-                Cancel
+                {t("settings-tabs.webhooks.cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -168,7 +168,7 @@ export const EditWebhookEventsModal = ({
               isPending={isSubmitting}
               isDisabled={isSubmitting}
             >
-              Save Changes
+              {t("settings-tabs.webhooks.save-changes")}
             </Button>
           </DialogFooter>
         </form>

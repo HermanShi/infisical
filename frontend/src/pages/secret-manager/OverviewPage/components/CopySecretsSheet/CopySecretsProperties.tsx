@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { SlidersHorizontalIcon } from "lucide-react";
 
 import {
@@ -14,17 +15,7 @@ import {
 
 import type { CopySecretsAttributes } from "./copySecrets.types";
 
-const properties = [
-  { key: "value", label: "Secret value", description: "Copy values where you have read access." },
-  { key: "comment", label: "Comment", description: "Include the note attached to each secret." },
-  { key: "tags", label: "Tags", description: "Include assigned tags." },
-  { key: "metadata", label: "Metadata", description: "Include custom key/value metadata." },
-  {
-    key: "skipMultilineEncoding",
-    label: "Multi-line encoding",
-    description: "Preserve the multi-line encoding setting."
-  }
-] as const;
+const PROPERTY_KEYS = ["value", "comment", "tags", "metadata", "skipMultilineEncoding"] as const;
 
 export const CopySecretsProperties = ({
   attributes,
@@ -35,13 +26,45 @@ export const CopySecretsProperties = ({
   onChange: (attributes: CopySecretsAttributes) => void;
   isDisabled: boolean;
 }) => {
+  const { t } = useTranslation();
   const includedPropertyCount = Object.values(attributes).filter(Boolean).length;
+  const properties = [
+    {
+      key: "value" as const,
+      label: t("secret-actions.copy.secret-value"),
+      description: t("secret-actions.copy.secret-value-description")
+    },
+    {
+      key: "comment" as const,
+      label: t("secret-actions.copy.comment"),
+      description: t("secret-actions.copy.comment-description")
+    },
+    {
+      key: "tags" as const,
+      label: t("secret-actions.copy.tags"),
+      description: t("secret-actions.copy.tags-description")
+    },
+    {
+      key: "metadata" as const,
+      label: t("secret-actions.copy.metadata"),
+      description: t("secret-actions.copy.metadata-description")
+    },
+    {
+      key: "skipMultilineEncoding" as const,
+      label: t("secret-actions.copy.multiline-encoding"),
+      description: t("secret-actions.copy.multiline-encoding-description")
+    }
+  ];
 
   return (
     <Popover modal>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="sm" isDisabled={isDisabled}>
-          <SlidersHorizontalIcon /> Properties ({includedPropertyCount}/{properties.length})
+          <SlidersHorizontalIcon />{" "}
+          {t("secret-actions.copy.properties", {
+            included: includedPropertyCount,
+            total: PROPERTY_KEYS.length
+          })}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -55,8 +78,7 @@ export const CopySecretsProperties = ({
             Include Properties
           </h3>
           <p className="text-xs text-muted">
-            Keys are always copied. Unselected properties keep their existing destination values, or
-            use defaults for new secrets.
+            {t("secret-actions.copy.include-properties-description")}
           </p>
         </div>
         {properties.map(({ key, label, description }) => (

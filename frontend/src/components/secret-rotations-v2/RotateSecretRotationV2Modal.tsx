@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { createNotification } from "@app/components/notifications";
 import { Button, Modal, ModalClose, ModalContent } from "@app/components/v2";
 import { SECRET_ROTATION_MAP } from "@app/helpers/secretRotationsV2";
@@ -62,6 +64,7 @@ const Content = ({ secretRotation, onComplete }: ContentProps) => {
 };
 
 export const RotateSecretRotationV2Modal = ({ isOpen, onOpenChange, secretRotation }: Props) => {
+  const { t } = useTranslation();
   if (!secretRotation) return null;
 
   const rotationType = SECRET_ROTATION_MAP[secretRotation.type].name;
@@ -69,8 +72,8 @@ export const RotateSecretRotationV2Modal = ({ isOpen, onOpenChange, secretRotati
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
       <ModalContent
-        title="Rotate Secrets"
-        subTitle={`Rotate the secrets for this ${rotationType}.`}
+        title={t("secret-rotation.rotate-secrets")}
+        subTitle={t("secret-rotation.rotate-subtitle", { type: rotationType })}
       >
         <Content secretRotation={secretRotation} onComplete={() => onOpenChange(false)} />
       </ModalContent>

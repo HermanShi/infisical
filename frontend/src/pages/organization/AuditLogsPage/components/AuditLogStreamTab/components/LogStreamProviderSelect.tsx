@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Loader2Icon } from "lucide-react";
 
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export const LogStreamProviderSelect = ({ onSelect }: Props) => {
+  const { t } = useTranslation();
   const { popUp, handlePopUpOpen, handlePopUpToggle } = usePopUp(["upgradePlan"]);
 
   const { isPending, data: logStreamOptions } = useGetAuditLogStreamOptions();
@@ -36,7 +38,7 @@ export const LogStreamProviderSelect = ({ onSelect }: Props) => {
     return (
       <div className="flex h-full flex-col items-center justify-center py-10">
         <Loader2Icon className="size-8 animate-spin text-accent" />
-        <p className="mt-4 text-sm text-muted">Loading options...</p>
+        <p className="mt-4 text-sm text-muted">{t("audit-logs.loading-options")}</p>
       </div>
     );
   }
@@ -68,7 +70,7 @@ export const LogStreamProviderSelect = ({ onSelect }: Props) => {
                   style={{
                     width: `${size}px`
                   }}
-                  alt={`${name} logo`}
+                  alt={t("audit-logs.provider-logo", { name })}
                 />
               )}
               {icon && (
@@ -87,7 +89,7 @@ export const LogStreamProviderSelect = ({ onSelect }: Props) => {
         paywallKey="organization.log-stream-provider-select"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="Your current plan does not include access to this audit log stream provider. To unlock this feature, please upgrade to Infisical Enterprise plan."
+        text={t("audit-logs.provider-plan-required")}
         isEnterpriseFeature={popUp.upgradePlan.data?.isEnterpriseFeature}
       />
     </div>

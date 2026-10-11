@@ -1,4 +1,5 @@
 import { Controller, FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -33,6 +34,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const isUpdate = Boolean(auditLogStream);
 
   const form = useForm<FormData>({
@@ -53,7 +55,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="tenantId">Tenant ID</FieldLabel>
+              <FieldLabel htmlFor="tenantId">{t("audit-logs.tenant-id")}</FieldLabel>
               <Input
                 id="tenantId"
                 {...field}
@@ -70,7 +72,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="clientId">Client ID</FieldLabel>
+              <FieldLabel htmlFor="clientId">{t("audit-logs.client-id")}</FieldLabel>
               <Input
                 id="clientId"
                 {...field}
@@ -87,7 +89,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="clientSecret">Client Secret</FieldLabel>
+              <FieldLabel htmlFor="clientSecret">{t("audit-logs.client-secret")}</FieldLabel>
               <SecretInput
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -121,7 +123,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="dceUrl">Data Collection Endpoint URL</FieldLabel>
+              <FieldLabel htmlFor="dceUrl">{t("audit-logs.dce-url")}</FieldLabel>
               <Input
                 id="dceUrl"
                 {...field}
@@ -138,7 +140,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="dcrId">Data Collection Rule Immutable ID</FieldLabel>
+              <FieldLabel htmlFor="dcrId">{t("audit-logs.dcr-id")}</FieldLabel>
               <Input
                 id="dcrId"
                 {...field}
@@ -155,7 +157,7 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="cltName">Custom Log Table Name</FieldLabel>
+              <FieldLabel htmlFor="cltName">{t("audit-logs.custom-table")}</FieldLabel>
               <Input
                 id="cltName"
                 {...field}
@@ -167,7 +169,9 @@ export const AzureProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Pr
           )}
         />
         <ProductsField />
-        <AuditLogStreamFormFooter submitLabel={isUpdate ? "Update" : "Create Log Stream"} />
+        <AuditLogStreamFormFooter
+          submitLabel={isUpdate ? t("audit-logs.update") : t("audit-logs.create-stream")}
+        />
       </form>
     </FormProvider>
   );

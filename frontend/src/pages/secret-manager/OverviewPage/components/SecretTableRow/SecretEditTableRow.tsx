@@ -1,6 +1,7 @@
 /* eslint-disable no-nested-ternary */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Trans, useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   BanIcon,
@@ -223,6 +224,7 @@ export const SecretEditTableRow = ({
   onCopySecret,
   onExpandedChange
 }: Props) => {
+  const { t } = useTranslation();
   const { handlePopUpOpen, handlePopUpToggle, handlePopUpClose, popUp } = usePopUp([
     "editSecret",
     "accessInsightsUpgrade",
@@ -298,7 +300,7 @@ export const SecretEditTableRow = ({
         ? {
             key: isBatchMode && hasPendingChange && pendingKeyName ? pendingKeyName : secretName,
             comment: comment ?? "",
-            tags: tags?.map((t) => ({ id: t.id, slug: t.slug })) ?? [],
+            tags: tags?.map((tag) => ({ id: tag.id, slug: tag.slug })) ?? [],
             metadata:
               secretMetadata?.map((m) => ({
                 key: m.key,
@@ -366,7 +368,7 @@ export const SecretEditTableRow = ({
   }, [popUp.editSecret.isOpen]);
 
   const originalCommentRef = useRef(comment ?? "");
-  const originalTagsRef = useRef(tags?.map((t) => ({ id: t.id, slug: t.slug })) ?? []);
+  const originalTagsRef = useRef(tags?.map((tag) => ({ id: tag.id, slug: tag.slug })) ?? []);
   const originalMetadataRef = useRef(
     secretMetadata?.map((m) => ({
       key: m.key,
@@ -383,7 +385,7 @@ export const SecretEditTableRow = ({
     if (!isSingleEnvView || hasPendingChange) return;
 
     originalCommentRef.current = comment ?? "";
-    originalTagsRef.current = tags?.map((t) => ({ id: t.id, slug: t.slug })) ?? [];
+    originalTagsRef.current = tags?.map((tag) => ({ id: tag.id, slug: tag.slug })) ?? [];
     originalMetadataRef.current =
       secretMetadata?.map((m) => ({
         key: m.key,
@@ -401,7 +403,7 @@ export const SecretEditTableRow = ({
     (newTags: { id: string; slug: string }[]) =>
       setValue(
         "tags",
-        newTags.map((t) => ({ id: t.id, slug: t.slug }))
+        newTags.map((tag) => ({ id: tag.id, slug: tag.slug }))
       ),
     [setValue]
   );
@@ -459,8 +461,8 @@ export const SecretEditTableRow = ({
 
   const areTagsEqual = (a: { id: string; slug: string }[], b: { id: string; slug: string }[]) => {
     if (a.length !== b.length) return false;
-    const aIds = a.map((t) => t.id).sort();
-    const bIds = b.map((t) => t.id).sort();
+    const aIds = a.map((tag) => tag.id).sort();
+    const bIds = b.map((tag) => tag.id).sort();
     return aIds.every((id, i) => id === bIds[i]);
   };
 
@@ -576,7 +578,7 @@ export const SecretEditTableRow = ({
         if (isTaken) {
           createNotification({
             type: "error",
-            text: "A secret with this name already exists"
+            text: t("row-menu.name-exists")
           });
           effectiveKeyDirty = false;
         }
@@ -705,12 +707,12 @@ export const SecretEditTableRow = ({
         await window.navigator.clipboard.writeText(data?.value ?? "");
       }
       setIsCopied(true);
-      createNotification({ type: "success", text: "Copied secret to clipboard" });
+      createNotification({ type: "success", text: t("row-menu.copied") });
     } catch (e) {
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to fetch secret value."
+        text: t("row-menu.fetch-failed")
       });
     }
   };
@@ -744,19 +746,21 @@ export const SecretEditTableRow = ({
       if ("approval" in result) {
         createNotification({
           type: "info",
-          text: "Requested change has been sent for review"
+          text: t("row-menu.change-sent")
         });
       } else {
         createNotification({
           type: "success",
-          text: `Multi-line encoding ${skipMultilineEncoding ? "disabled" : "enabled"}`
+          text: t("secret-row.multiline-toggled", {
+            state: t(skipMultilineEncoding ? "secret-row.disabled" : "secret-row.enabled")
+          })
         });
       }
     } catch (e) {
       console.error(e);
       createNotification({
         type: "error",
-        text: "Failed to update multi-line encoding setting."
+        text: t("row-menu.encoding-failed")
       });
     }
   };
@@ -933,18 +937,18 @@ export const SecretEditTableRow = ({
 
   const getTooltipContentForSecretSharing = () => {
     if (!currentProject.secretSharing) {
-      return "Secret Sharing Disabled";
+      return t("secret-row.sharing-disabled");
     }
 
     if (secretValueHidden) {
-      return "Access Denied";
+      return t("secret-row.access-denied");
     }
 
     if (isCreatable && !importedSecret) {
-      return "Create Secret to Share";
+      return t("secret-row.create-to-share");
     }
 
-    return "Share Secret";
+    return t("secret-row.share-secret");
   };
 
   const nameInput = isSingleEnvView ? (
@@ -955,7 +959,7 @@ export const SecretEditTableRow = ({
         <Input
           autoComplete="off"
           readOnly={isPendingDelete || isImportedSecret || isManagedSecret || !canEditSecretValue}
-          placeholder={error?.message || "Secret name"}
+          placeholder={error?.message || t("secret-row.secret-name")}
           title={field.value ?? secretName}
           isError={Boolean(error)}
           {...field}
@@ -989,10 +993,10 @@ export const SecretEditTableRow = ({
       <DeleteConfirmDialog
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
-        title={`Are you sure you want to delete ${secretName}?`}
-        description="This will permanently remove the secret from this environment. This action cannot be undone."
+        title={t("secret-row.delete-confirm-title", { name: secretName })}
+        description={t("secret-row.delete-confirm-description")}
         confirmKey={secretName}
-        confirmLabel="Delete Secret"
+        confirmLabel={t("secret-row.delete-secret")}
         isPending={isDeleting}
         onConfirm={handleDeleteSecret}
       />
@@ -1004,8 +1008,9 @@ export const SecretEditTableRow = ({
               <EyeOffIcon className="size-4 text-secret" />
             </TooltipTrigger>
             <TooltipContent>
-              You do not have access to view the current value
-              {canEditSecretValue && !isManagedSecret ? ", but you can set a new one" : "."}
+              {canEditSecretValue && !isManagedSecret
+                ? t("secret-row.cannot-view-value-can-set")
+                : t("secret-row.cannot-view-value")}
             </TooltipContent>
           </Tooltip>
         )}
@@ -1040,7 +1045,7 @@ export const SecretEditTableRow = ({
                     : isFetchingSharedValue
                       ? HIDDEN_SECRET_VALUE
                       : isErrorFetchingSharedValue
-                        ? "Error fetching secret value..."
+                        ? t("secret-row.fetch-error")
                         : (field.value as string)
                 }
                 key="secret-input-shared"
@@ -1071,7 +1076,7 @@ export const SecretEditTableRow = ({
                       <MessageSquareIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has comment</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-comment")}</TooltipContent>
                 </Tooltip>
               )}
               {canReadTags && tags?.length && !isImportedSecret ? (
@@ -1082,7 +1087,9 @@ export const SecretEditTableRow = ({
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {tags.length} tag{tags.length > 1 ? "s" : ""}
+                    {t(tags.length > 1 ? "secret-row.tag-count-plural" : "secret-row.tag-count", {
+                      count: tags.length
+                    })}
                   </TooltipContent>
                 </Tooltip>
               ) : null}
@@ -1093,7 +1100,7 @@ export const SecretEditTableRow = ({
                       <BellIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has reminder</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-reminder")}</TooltipContent>
                 </Tooltip>
               )}
               {secretMetadata?.length && !isImportedSecret ? (
@@ -1103,7 +1110,7 @@ export const SecretEditTableRow = ({
                       <CodeXmlIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Has metadata</TooltipContent>
+                  <TooltipContent>{t("row-menu.has-metadata")}</TooltipContent>
                 </Tooltip>
               ) : null}
               {skipMultilineEncoding && !isImportedSecret && (
@@ -1113,7 +1120,7 @@ export const SecretEditTableRow = ({
                       <WrapTextIcon className="size-3.5" />
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Multi-line encoding disabled</TooltipContent>
+                  <TooltipContent>{t("secret-row.multiline-disabled")}</TooltipContent>
                 </Tooltip>
               )}
             </div>
@@ -1130,7 +1137,7 @@ export const SecretEditTableRow = ({
           >
             <Badge variant="danger">
               <BanIcon className="size-3.5" />
-              Secret share revoked
+              {t("secret-row.share-revoked")}
             </Badge>
           </div>
         )}
@@ -1292,7 +1299,7 @@ export const SecretEditTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="Discard pending secret changes"
+                  aria-label={t("secret-row.discard-changes")}
                   variant="ghost"
                   className="size-7 border-0 hover:text-danger"
                   size="xs"
@@ -1301,7 +1308,7 @@ export const SecretEditTableRow = ({
                   <Undo2Icon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Discard pending changes</TooltipContent>
+              <TooltipContent>{t("row-menu.discard")}</TooltipContent>
             </Tooltip>
           )}
           {!isImportedSecret &&
@@ -1313,7 +1320,7 @@ export const SecretEditTableRow = ({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
-                        aria-label="View secret comment"
+                        aria-label={t("secret-row.view-comment")}
                         variant="ghost"
                         size="xs"
                         className="size-7 border-0"
@@ -1322,14 +1329,14 @@ export const SecretEditTableRow = ({
                         <MessageSquareIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Comment</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-comment")}</TooltipContent>
                   </Tooltip>
                 )}
                 {canReadTags && tags?.length ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
-                        aria-label="View secret tags"
+                        aria-label={t("secret-row.view-tags")}
                         variant="ghost"
                         size="xs"
                         className="size-7 border-0"
@@ -1338,14 +1345,14 @@ export const SecretEditTableRow = ({
                         <TagsIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Tags</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-tags")}</TooltipContent>
                   </Tooltip>
                 ) : null}
                 {reminder && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
-                        aria-label="View secret reminder"
+                        aria-label={t("secret-row.view-reminder")}
                         variant="ghost"
                         size="xs"
                         className="size-7 border-0"
@@ -1354,14 +1361,14 @@ export const SecretEditTableRow = ({
                         <BellIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Reminder</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-reminder")}</TooltipContent>
                   </Tooltip>
                 )}
                 {secretMetadata?.length ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
-                        aria-label="View secret metadata"
+                        aria-label={t("secret-row.view-metadata")}
                         variant="ghost"
                         size="xs"
                         className="size-7 border-0"
@@ -1370,7 +1377,7 @@ export const SecretEditTableRow = ({
                         <CodeXmlIcon className="size-3.5" />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent>View Metadata</TooltipContent>
+                    <TooltipContent>{t("row-menu.view-metadata")}</TooltipContent>
                   </Tooltip>
                 ) : null}
                 <div className="mx-0.5 h-4 w-px bg-border" />
@@ -1379,7 +1386,7 @@ export const SecretEditTableRow = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
-                aria-label="Edit secret value"
+                aria-label={t("secret-row.edit-value")}
                 variant="ghost"
                 size="xs"
                 className="size-7 border-0"
@@ -1398,22 +1405,22 @@ export const SecretEditTableRow = ({
             </TooltipTrigger>
             <TooltipContent>
               {isImportedSecret
-                ? "Cannot Edit Imported Secret"
+                ? t("secret-row.cannot-edit-imported")
                 : isHoneyTokenSecret
-                  ? "Cannot Edit Honey Token Secret"
+                  ? t("secret-row.cannot-edit-honey")
                   : isRotatedSecret
-                    ? "Cannot Edit Rotated Secret"
+                    ? t("secret-row.cannot-edit-rotated")
                     : (isCreatable ? !canCreate : !canEditSecretValue)
-                      ? "Access Denied"
+                      ? t("secret-row.access-denied")
                       : isCreatable
-                        ? "Add Value"
-                        : "Edit Value"}
+                        ? t("secret-row.add-value")
+                        : t("secret-row.edit-value-tooltip")}
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
-                aria-label="Copy secret value"
+                aria-label={t("secret-row.copy-secret-value")}
                 variant="ghost"
                 size="xs"
                 className="size-7 border-0"
@@ -1430,11 +1437,11 @@ export const SecretEditTableRow = ({
             <TooltipContent>
               {!canCopySecret
                 ? canReadSecretValue
-                  ? "No Secret Value"
-                  : "Access Denied"
+                  ? t("secret-row.no-secret-value")
+                  : t("secret-row.access-denied")
                 : isCopied
-                  ? "Copied"
-                  : "Copy Secret"}
+                  ? t("secret-row.copied")
+                  : t("secret-row.copy-secret")}
             </TooltipContent>
           </Tooltip>
           <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
@@ -1442,7 +1449,7 @@ export const SecretEditTableRow = ({
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
                   <IconButton
-                    aria-label="More secret actions"
+                    aria-label={t("secret-row.more-actions")}
                     variant="ghost"
                     size="xs"
                     className="size-7 border-0"
@@ -1451,7 +1458,7 @@ export const SecretEditTableRow = ({
                   </IconButton>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent>Secret Actions</TooltipContent>
+              <TooltipContent>{t("row-menu.actions")}</TooltipContent>
             </Tooltip>
             <DropdownMenuContent
               align="end"
@@ -1479,7 +1486,7 @@ export const SecretEditTableRow = ({
                   )}
                 >
                   <PencilLineIcon />
-                  Annotate
+                  {t("secret-row.annotate")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="min-w-[185px]">
                   <DropdownMenuItem
@@ -1487,7 +1494,9 @@ export const SecretEditTableRow = ({
                     onClick={() => setPendingAnnotation("comment")}
                   >
                     <MessageSquareIcon className={twMerge(comment && "text-project")} />
-                    {comment ? "View Comment" : "Add Comment"}
+                    {comment
+                      ? t("secret-row.view-comment-action")
+                      : t("secret-row.add-comment-action")}
                   </DropdownMenuItem>
                   <Tooltip open={!canReadTags ? undefined : false} disableHoverableContent>
                     <TooltipTrigger className="block w-full">
@@ -1499,10 +1508,12 @@ export const SecretEditTableRow = ({
                         <TagsIcon
                           className={twMerge(canReadTags && tags?.length && "text-project")}
                         />
-                        {tags?.length ? "View Tags" : "Add Tags"}
+                        {tags?.length
+                          ? t("secret-row.view-tags-action")
+                          : t("secret-row.add-tags-action")}
                       </DropdownMenuItem>
                     </TooltipTrigger>
-                    <TooltipContent side="left">Access Denied</TooltipContent>
+                    <TooltipContent side="left">{t("row-menu.access-denied")}</TooltipContent>
                   </Tooltip>
                   <Tooltip
                     open={!secretId || isPendingCreate ? undefined : false}
@@ -1515,23 +1526,29 @@ export const SecretEditTableRow = ({
                         onClick={() => setPendingAnnotation("reminder")}
                       >
                         <BellIcon className={twMerge(reminder && "text-project")} />
-                        {reminder ? "View Reminder" : "Add Reminder"}
+                        {reminder
+                          ? t("secret-row.view-reminder-action")
+                          : t("secret-row.add-reminder-action")}
                       </DropdownMenuItem>
                     </TooltipTrigger>
-                    <TooltipContent side="left">Create Secret to Add Reminder</TooltipContent>
+                    <TooltipContent side="left">{t("row-menu.create-to-remind")}</TooltipContent>
                   </Tooltip>
                   <DropdownMenuItem
                     className="px-2.5 py-1.5"
                     onClick={() => setPendingAnnotation("metadata")}
                   >
                     <CodeXmlIcon className={twMerge(secretMetadata?.length && "text-project")} />
-                    {secretMetadata?.length ? "View Metadata" : "Add Metadata"}
+                    {secretMetadata?.length
+                      ? t("secret-row.view-metadata-action")
+                      : t("secret-row.add-metadata-action")}
                   </DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
 
               <div className="my-1" />
-              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">Insights</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">
+                {t("row-menu.insights")}
+              </DropdownMenuLabel>
               <Tooltip
                 open={!canReadSecretValue || !secretId || isEmpty ? undefined : false}
                 disableHoverableContent
@@ -1543,11 +1560,13 @@ export const SecretEditTableRow = ({
                     isDisabled={!canReadSecretValue || !secretId || isEmpty}
                   >
                     <WorkflowIcon />
-                    Secret References
+                    {t("secret-row.secret-references")}
                   </DropdownMenuItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
-                  {!canReadSecretValue ? "Access Denied" : "Create Secret to View References"}
+                  {!canReadSecretValue
+                    ? t("secret-row.access-denied")
+                    : t("secret-row.create-to-view-references")}
                 </TooltipContent>
               </Tooltip>
               <ProjectPermissionCan
@@ -1576,17 +1595,17 @@ export const SecretEditTableRow = ({
                         }
                       >
                         <HistoryIcon />
-                        Version History
+                        {t("secret-row.version-history")}
                       </DropdownMenuItem>
                     </TooltipTrigger>
                     <TooltipContent side="left">
                       {isPendingBatchChange
-                        ? "Discard Pending Changes First"
+                        ? t("secret-row.discard-first")
                         : !isAllowed
-                          ? "Access Denied"
+                          ? t("secret-row.access-denied")
                           : isImportedSecret
-                            ? "Cannot View Version History for Imported Secret"
-                            : "Create Secret to View History"}
+                            ? t("secret-row.cannot-view-history-imported")
+                            : t("secret-row.create-to-view-history")}
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -1610,20 +1629,22 @@ export const SecretEditTableRow = ({
                     }
                   >
                     <UsersIcon />
-                    View Access
+                    {t("secret-row.view-access-action")}
                   </DropdownMenuItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
                   {isPendingBatchChange
-                    ? "Discard Pending Changes First"
+                    ? t("secret-row.discard-first")
                     : isImportedSecret
-                      ? "Cannot View Access for Imported Secret"
-                      : "Create Secret to View Access"}
+                      ? t("secret-row.cannot-view-access-imported")
+                      : t("secret-row.create-to-view-access")}
                 </TooltipContent>
               </Tooltip>
 
               <div className="my-1" />
-              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">Manage</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2.5 py-0.5 text-[10px]">
+                {t("row-menu.manage")}
+              </DropdownMenuLabel>
               <Tooltip
                 open={
                   isPendingDelete || isCreatable || isImportedSecret || !canEditSecretValue
@@ -1647,16 +1668,16 @@ export const SecretEditTableRow = ({
                     className="px-2.5 py-1.5"
                   >
                     <WrapTextIcon />
-                    Multi-line Encoding
+                    {t("secret-row.multiline-encoding")}
                   </DropdownMenuCheckboxItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
                   {isImportedSecret
-                    ? "Cannot Edit Multi-line Encoding on Imported Secret"
+                    ? t("secret-row.cannot-edit-multiline-imported")
                     : isCreatable
-                      ? "Create Secret to Edit Multi-line Encoding"
+                      ? t("secret-row.create-to-edit-multiline")
                       : !canEditSecretValue
-                        ? "Access Denied"
+                        ? t("secret-row.access-denied")
                         : ""}
                 </TooltipContent>
               </Tooltip>
@@ -1685,21 +1706,21 @@ export const SecretEditTableRow = ({
                     }
                   >
                     <GitBranchIcon />
-                    Add Override
+                    {t("secret-row.add-override")}
                   </DropdownMenuItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
                   {isPendingBatchChange
-                    ? "Discard Pending Changes First"
+                    ? t("secret-row.discard-first")
                     : !canCreatePersonalOverride
-                      ? "Access Denied"
+                      ? t("secret-row.access-denied")
                       : isOverride
-                        ? "Override Already Exists"
+                        ? t("secret-row.override-exists")
                         : isImportedSecret
-                          ? "Cannot Override Imported Secret"
+                          ? t("secret-row.cannot-override-imported")
                           : isCreatable
-                            ? "Create Secret First"
-                            : "Add Personal Override"}
+                            ? t("secret-row.create-secret-first")
+                            : t("secret-row.add-personal-override")}
                 </TooltipContent>
               </Tooltip>
               <Tooltip
@@ -1736,19 +1757,19 @@ export const SecretEditTableRow = ({
                       } else {
                         createNotification({
                           type: "error",
-                          title: "Failed to fetch secret value",
-                          text: (error as Error)?.message ?? "Please try again later"
+                          title: t("row-menu.fetch-failed-title"),
+                          text: (error as Error)?.message ?? t("secret-row.try-again")
                         });
                       }
                     }}
                   >
                     <ForwardIcon />
-                    Share Secret
+                    {t("secret-row.share-secret")}
                   </DropdownMenuItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
                   {isPendingBatchChange
-                    ? "Discard Pending Changes First"
+                    ? t("secret-row.discard-first")
                     : getTooltipContentForSecretSharing()}
                 </TooltipContent>
               </Tooltip>
@@ -1774,21 +1795,21 @@ export const SecretEditTableRow = ({
                     }
                   >
                     <CopyPlus />
-                    Copy Secret
+                    {t("secret-row.copy-secret")}
                   </DropdownMenuItem>
                 </TooltipTrigger>
                 <TooltipContent side="left">
                   {isPendingBatchChange
-                    ? "Discard Pending Changes First"
+                    ? t("secret-row.discard-first")
                     : !canDuplicateSecret
-                      ? "Access Denied"
+                      ? t("secret-row.access-denied")
                       : isCreatable
-                        ? "Create Secret First"
+                        ? t("secret-row.create-secret-first")
                         : isHoneyTokenSecret
-                          ? "Cannot Copy Honey Token Secret"
+                          ? t("secret-row.cannot-copy-honey")
                           : isRotatedSecret
-                            ? "Cannot Copy Rotated Secret"
-                            : "Copy Secret"}
+                            ? t("secret-row.cannot-copy-rotated")
+                            : t("secret-row.copy-secret")}
                 </TooltipContent>
               </Tooltip>
 
@@ -1826,21 +1847,21 @@ export const SecretEditTableRow = ({
                         variant="danger"
                       >
                         <TrashIcon />
-                        Delete Secret
+                        {t("secret-row.delete-secret")}
                       </DropdownMenuItem>
                     </TooltipTrigger>
                     <TooltipContent side="left">
                       {isPendingBatchChange
-                        ? "Discard Pending Changes First"
+                        ? t("secret-row.discard-first")
                         : isHoneyTokenSecret
-                          ? "Cannot Delete Honey Token Secret"
+                          ? t("secret-row.cannot-delete-honey")
                           : isRotatedSecret
-                            ? "Cannot Delete Rotated Secret"
+                            ? t("secret-row.cannot-delete-rotated")
                             : isImportedSecret
-                              ? "Cannot Delete Imported Secret"
+                              ? t("secret-row.cannot-delete-imported")
                               : isCreatable
-                                ? "No Secret to Delete"
-                                : "Delete"}
+                                ? t("secret-row.no-secret-to-delete")
+                                : t("secret-row.delete")}
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -1852,10 +1873,8 @@ export const SecretEditTableRow = ({
       <Dialog open={isSecretReferenceOpen} onOpenChange={setIsSecretReferenceOpen}>
         <DialogContent className="max-w-3xl" onOpenAutoFocus={(e) => e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle>Secret Reference Details</DialogTitle>
-            <DialogDescription>
-              Visual breakdown of secrets referenced by this secret.
-            </DialogDescription>
+            <DialogTitle>{t("row-menu.reference-details")}</DialogTitle>
+            <DialogDescription>{t("secret-row.reference-description")}</DialogDescription>
           </DialogHeader>
           <SecretReferenceTree
             secretPath={secretPath}
@@ -1868,8 +1887,8 @@ export const SecretEditTableRow = ({
       <Sheet open={isVersionHistoryOpen} onOpenChange={setIsVersionHistoryOpen}>
         <SheetContent onOpenAutoFocus={(e) => e.preventDefault()} className="gap-y-0" side="right">
           <SheetHeader>
-            <SheetTitle>Version History</SheetTitle>
-            <SheetDescription>Audit secret history and rollback changes</SheetDescription>
+            <SheetTitle>{t("row-menu.version-history")}</SheetTitle>
+            <SheetDescription>{t("row-menu.version-history-description")}</SheetDescription>
           </SheetHeader>
           <div className="bg-container p-4 text-foreground">
             <p className="truncate">{secretName}</p>
@@ -1897,10 +1916,8 @@ export const SecretEditTableRow = ({
           side="right"
         >
           <SheetHeader>
-            <SheetTitle>Secret Access Insights</SheetTitle>
-            <SheetDescription>
-              View and manage user, group, and machine identity access to this secret
-            </SheetDescription>
+            <SheetTitle>{t("row-menu.access-insights")}</SheetTitle>
+            <SheetDescription>{t("secret-row.access-description")}</SheetDescription>
           </SheetHeader>
           <div className="bg-container p-4 text-foreground">
             <p className="truncate">{secretName}</p>
@@ -1922,7 +1939,7 @@ export const SecretEditTableRow = ({
         paywallKey="secret-manager.secret-edit-table-row"
         isOpen={popUp.accessInsightsUpgrade.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("accessInsightsUpgrade", isOpen)}
-        text="Secret access insights can be unlocked if you upgrade to Infisical Pro plan."
+        text={t("secret-row.upgrade-insights")}
       />
 
       <AlertDialog
@@ -1934,10 +1951,9 @@ export const SecretEditTableRow = ({
             <AlertDialogMedia>
               <SaveIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Update this secret?</AlertDialogTitle>
+            <AlertDialogTitle>{t("secret-row.update-secret-title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This secret is referenced by other secrets in your project. Saving these changes will
-              update everywhere it&apos;s referenced.
+              {t("secret-row.update-secret-description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {importedBy && importedBy.length > 0 && (
@@ -1955,20 +1971,23 @@ export const SecretEditTableRow = ({
           >
             <Field>
               <FieldLabel>
-                Type <span className="font-bold">confirm</span> to proceed
+                <Trans
+                  i18nKey="secret-row.type-confirm"
+                  components={{ 1: <span className="font-bold" /> }}
+                />
               </FieldLabel>
               <FieldContent>
                 <Input
                   value={editConfirmation}
                   onChange={(e) => setEditConfirmation(e.target.value)}
-                  placeholder="Type confirm here"
+                  placeholder={t("secret-row.type-confirm-placeholder")}
                   autoComplete="off"
                 />
               </FieldContent>
             </Field>
           </form>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("row-menu.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="project"
               onClick={(e) => {
@@ -1977,7 +1996,7 @@ export const SecretEditTableRow = ({
               }}
               disabled={editConfirmation !== "confirm" || isEditing}
             >
-              Save Changes
+              {t("secret-row.save-changes")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useController, useFormContext } from "react-hook-form";
 import { components, MultiValue, OptionProps } from "react-select";
 import { Building2Icon, CheckIcon, GlobeIcon, Info, type LucideIcon } from "lucide-react";
@@ -28,13 +29,13 @@ export const auditLogStreamFiltersSchema = z.object({
 
 // Display labels for each product. Shared with the stream table so naming stays consistent.
 export const AUDIT_LOG_STREAM_PRODUCT_LABELS: Record<AuditLogStreamProduct, string> = {
-  [AuditLogStreamProduct.SecretManager]: "Secret Management",
-  [AuditLogStreamProduct.CertificateManager]: "Certificate Manager",
-  [AuditLogStreamProduct.KMS]: "KMS",
-  [AuditLogStreamProduct.SecretScanning]: "Secret Scanning",
-  [AuditLogStreamProduct.PAM]: "PAM",
-  [AuditLogStreamProduct.AgentVault]: "Agent Vault",
-  [AuditLogStreamProduct.Organization]: "Organization"
+  [AuditLogStreamProduct.SecretManager]: "audit-logs.product-secret-management",
+  [AuditLogStreamProduct.CertificateManager]: "audit-logs.product-certificate-manager",
+  [AuditLogStreamProduct.KMS]: "audit-logs.product-kms",
+  [AuditLogStreamProduct.SecretScanning]: "audit-logs.product-secret-scanning",
+  [AuditLogStreamProduct.PAM]: "audit-logs.product-pam",
+  [AuditLogStreamProduct.AgentVault]: "audit-logs.product-agent-vault",
+  [AuditLogStreamProduct.Organization]: "audit-logs.product-organization"
 };
 
 // Reuse the shared project icons so the select (and the stream table) match the Projects pages.
@@ -112,6 +113,7 @@ const ProductOptionItem = ({ isSelected, children, ...props }: OptionProps<Produ
 };
 
 export const ProductsField = () => {
+  const { t } = useTranslation();
   const { control } = useFormContext<FilterFormShape>();
   const { field } = useController({ control, name: "filters.products" });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -132,15 +134,13 @@ export const ProductsField = () => {
   return (
     <Field>
       <FieldLabel htmlFor="products">
-        Products <span className="text-muted">(optional)</span>
+        {t("audit-logs.products")} <span className="text-muted">{t("audit-logs.optional")}</span>
         <Tooltip>
           <TooltipTrigger asChild>
             <Info />
           </TooltipTrigger>
           <TooltipContent className="max-w-sm">
-            Only stream audit logs for the selected products. Leave empty to stream every product.
-            Select &apos;Organization&apos; to include org-level events (e.g. SSO, members,
-            settings).
+            {t("audit-logs.products-tooltip")}
           </TooltipContent>
         </Tooltip>
       </FieldLabel>
@@ -166,9 +166,9 @@ export const ProductsField = () => {
             // so normalize it back to an empty list.
             field.onChange(next.length === PRODUCTS.length ? [] : next);
           }}
-          placeholder="All products"
+          placeholder={t("audit-logs.all-products")}
           getOptionValue={(option) => option.value}
-          getOptionLabel={(option) => option.label}
+          getOptionLabel={(option) => t(option.label)}
           components={{ Option: ProductOptionItem }}
           menuPortalTarget={menuPortalTarget ?? undefined}
           menuPosition="fixed"

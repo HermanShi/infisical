@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoIcon, SendHorizontalIcon } from "lucide-react";
 import { z } from "zod";
@@ -58,6 +59,7 @@ type Props = {
 };
 
 export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant }: Props) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const { currentProject } = useProject();
   const { permission: projectPermission } = useProjectPermission();
@@ -124,7 +126,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
     if (currentProject.version === ProjectVersion.V1) {
       createNotification({
         type: "error",
-        text: "Please upgrade your project to invite new members to the project."
+        text: t("secret-actions.invite.upgrade")
       });
       return;
     }
@@ -147,7 +149,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
 
     createNotification({
       type: "success",
-      text: "Invites sent. Your teammates will get an email to join."
+      text: t("secret-actions.invite.sent")
     });
     handlePopUpToggle("inviteMembers", false);
     reset();
@@ -168,11 +170,8 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Invite your team</DialogTitle>
-          <DialogDescription>
-            Infisical is better with your team. Bring your team in to review, rotate, and manage
-            secrets together.
-          </DialogDescription>
+          <DialogTitle>{t("secret-actions.invite.title")}</DialogTitle>
+          <DialogDescription>{t("secret-actions.invite.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onInvite)} className="flex flex-col gap-4">
           <Controller
@@ -180,13 +179,15 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
             name="emails"
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="invite-members-emails">Emails</FieldLabel>
+                <FieldLabel htmlFor="invite-members-emails">
+                  {t("secret-actions.invite.emails")}
+                </FieldLabel>
                 <TextArea
                   id="invite-members-emails"
                   rows={1}
                   className="min-h-8"
                   isError={Boolean(error)}
-                  placeholder="email@example.com, email2@example.com..."
+                  placeholder={t("secret-actions.invite.emails-placeholder")}
                   {...field}
                 />
                 <FieldError>{error?.message}</FieldError>
@@ -202,7 +203,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
                   htmlFor="invite-members-project-role"
                   className="flex items-center gap-1.5"
                 >
-                  Project role
+                  {t("secret-actions.invite.project-role")}
                   <Tooltip>
                     <TooltipTrigger tabIndex={-1} asChild>
                       <span>
@@ -210,7 +211,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
                       </span>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-md">
-                      Select which role to assign to the invited members in this project.
+                      {t("secret-actions.invite.role-help")}
                     </TooltipContent>
                   </Tooltip>
                 </FieldLabel>
@@ -222,7 +223,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
                   options={filteredRoles}
                   getOptionValue={(option) => option.slug}
                   getOptionLabel={(option) => option.name}
-                  placeholder="Select role..."
+                  placeholder={t("secret-actions.invite.select-role")}
                   isError={Boolean(error)}
                   components={{ Option: RoleOption }}
                 />
@@ -240,7 +241,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
                 reset();
               }}
             >
-              Maybe later
+              {t("secret-actions.invite.maybe-later")}
             </Button>
             <Button
               type="submit"
@@ -249,7 +250,7 @@ export const InviteMembersModal = ({ popUp, handlePopUpToggle, experimentVariant
               isDisabled={isSubmitting}
             >
               <SendHorizontalIcon />
-              Send invites
+              {t("secret-actions.invite.send")}
             </Button>
           </DialogFooter>
         </form>

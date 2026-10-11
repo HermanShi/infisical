@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PlusIcon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -38,6 +39,7 @@ import { SecretTagsTable } from "./SecretTagsTable";
 type DeleteModalData = { name: string; id: string };
 
 export const SecretTagsSection = (): JSX.Element => {
+  const { t } = useTranslation();
   const { popUp, handlePopUpToggle, handlePopUpClose, handlePopUpOpen } = usePopUp([
     "CreateSecretTag",
     "deleteTagConfirmation",
@@ -59,7 +61,7 @@ export const SecretTagsSection = (): JSX.Element => {
     });
 
     createNotification({
-      text: "Successfully deleted tag",
+      text: t("settings-tabs.tags.deleted"),
       type: "success"
     });
 
@@ -70,11 +72,8 @@ export const SecretTagsSection = (): JSX.Element => {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Secret Tags</CardTitle>
-        <CardDescription>
-          Every secret can be assigned to one or more tags. Here you can add and remove tags for the
-          current project.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.tags.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.tags.description")}</CardDescription>
         <CardAction>
           <ProjectPermissionCan I={ProjectPermissionActions.Create} a={ProjectPermissionSub.Tags}>
             {(isAllowed) => (
@@ -87,7 +86,7 @@ export const SecretTagsSection = (): JSX.Element => {
                 isDisabled={!isAllowed}
               >
                 <PlusIcon className="size-4" />
-                Create Tag
+                {t("settings-tabs.tags.create")}
               </Button>
             )}
           </ProjectPermissionCan>
@@ -119,16 +118,12 @@ export const SecretTagsSection = (): JSX.Element => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Tag</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this tag? This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("settings-tabs.tags.delete-title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("settings-tabs.tags.delete-desc")}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="w-full pb-4">
             <p className="mb-2 text-sm text-muted">
-              Enter the tag slug{" "}
-              <span className="font-medium text-foreground">{deleteTagData?.name ?? ""}</span> to
-              confirm the deletion
+              {t("settings-tabs.tags.delete-confirm", { slug: deleteTagData?.name ?? "" })}
             </p>
             <Input
               value={deleteConfirmation}
@@ -137,13 +132,13 @@ export const SecretTagsSection = (): JSX.Element => {
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("settings-tabs.tags.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               onClick={onDeleteApproved}
               disabled={!deleteTagData?.name || deleteConfirmation !== deleteTagData.name}
             >
-              Delete
+              {t("settings-tabs.tags.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

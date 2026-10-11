@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, TrashIcon } from "lucide-react";
 import { z } from "zod";
@@ -21,18 +22,20 @@ import { useProject, useProjectPermission } from "@app/context";
 import { useUpdateProject } from "@app/hooks/api";
 import { ProjectMembershipRole } from "@app/hooks/api/roles/types";
 
-const formSchema = z.object({
-  ignoreValues: z
-    .object({
-      value: z.string().trim().min(1, "Secret value is required")
-    })
-    .array()
-    .default([])
-});
+const createFormSchema = (t: (key: string) => string) =>
+  z.object({
+    ignoreValues: z
+      .object({
+        value: z.string().trim().min(1, t("settings-tabs.detection.value-required"))
+      })
+      .array()
+      .default([])
+  });
 
-type TForm = z.infer<typeof formSchema>;
+type TForm = z.infer<ReturnType<typeof createFormSchema>>;
 
 export const SecretDetectionIgnoreValuesSection = () => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { hasProjectRole } = useProjectPermission();
   const { mutateAsync: updateProject } = useUpdateProject();
@@ -43,7 +46,7 @@ export const SecretDetectionIgnoreValuesSection = () => {
     handleSubmit,
     reset
   } = useForm<TForm>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(createFormSchema(t)),
     defaultValues: {
       ignoreValues: []
     }
@@ -71,7 +74,7 @@ export const SecretDetectionIgnoreValuesSection = () => {
     });
 
     createNotification({
-      text: "Successfully updated secret detection ignore values",
+      text: t("settings-tabs.detection.updated"),
       type: "success"
     });
   };
@@ -83,12 +86,8 @@ export const SecretDetectionIgnoreValuesSection = () => {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Secret Detection</CardTitle>
-        <CardDescription>
-          Define secret values to ignore when scanning designated parameter folders. Add values here
-          to prevent false positives or allow approved sensitive data. These ignored values will not
-          trigger policy violation alerts.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.detection.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.detection.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(handleIgnoreValuesSubmit)} autoComplete="off">
@@ -100,7 +99,11 @@ export const SecretDetectionIgnoreValuesSection = () => {
                   name={`ignoreValues.${i}.value`}
                   render={({ field, fieldState: { error } }) => (
                     <Field className="grow">
-                      {i === 0 && <span className="text-xs text-accent">Secret Value</span>}
+                      {i === 0 && (
+                        <span className="text-xs text-accent">
+                          {t("settings-tabs.detection.secret-value")}
+                        </span>
+                      )}
                       <Input
                         {...field}
                         placeholder="sk-1234567890abcdef"
@@ -112,7 +115,7 @@ export const SecretDetectionIgnoreValuesSection = () => {
                   )}
                 />
                 <IconButton
-                  aria-label="Delete ignore value"
+                  aria-label={t("settings-tabs.detection.delete")}
                   variant="ghost"
                   size="sm"
                   className={i === 0 ? "mt-[1.4rem]" : ""}
@@ -132,7 +135,7 @@ export const SecretDetectionIgnoreValuesSection = () => {
                 isDisabled={!isAdmin}
               >
                 <PlusIcon className="size-4" />
-                Add value to ignore
+                {t("settings-tabs.detection.add")}
               </Button>
             </div>
           </div>
@@ -143,7 +146,7 @@ export const SecretDetectionIgnoreValuesSection = () => {
             isPending={isSubmitting}
             isDisabled={!isAdmin || !isDirty}
           >
-            Save
+            {t("settings-tabs.detection.save")}
           </Button>
         </form>
       </CardContent>

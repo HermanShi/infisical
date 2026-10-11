@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 
 import { UpgradePlanModal } from "@app/components/license/UpgradePlanModal";
 import {
@@ -43,6 +44,33 @@ import { LogsFilter } from "./LogsFilter";
 import { LogsTable } from "./LogsTable";
 import { Presets, TAuditLogFilterFormData } from "./types";
 
+
+const AuditLogVolumeWarning = () => (
+  <p>
+    <Trans
+      i18nKey="audit-logs.volume-warning"
+      components={{
+        external: (
+          <a
+            href="https://infisical.com/docs/documentation/platform/audit-log-streams/audit-log-streams"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:opacity-80"
+          />
+        ),
+        clickhouse: (
+          <a
+            href="https://infisical.com/docs/documentation/platform/audit-logs-clickhouse-setup"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:opacity-80"
+          />
+        )
+      }}
+    />
+  </p>
+);
+
 type Props = {
   presets?: Presets;
   refetchInterval?: number;
@@ -58,6 +86,7 @@ const LogsSectionComponent = ({
   pageView = false,
   project
 }: Props) => {
+  const { t } = useTranslation();
   const { subscription } = useSubscription();
   const { popUp, handlePopUpOpen, handlePopUpToggle } = usePopUp(["upgradePlan"] as const);
   const { data: postgresStorageStatus } = useGetAuditLogPostgresStorageStatus();
@@ -117,40 +146,21 @@ const LogsSectionComponent = ({
         {showClickHouseWarning && (
           <Alert variant="warning">
             <AlertDescription>
-              <p>
-                Your audit log volume is growing. To keep searches fast and reduce database load, we
-                recommend streaming logs to an{" "}
-                <a
-                  href="https://infisical.com/docs/documentation/platform/audit-log-streams/audit-log-streams"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:opacity-80"
-                >
-                  external destination
-                </a>{" "}
-                like Splunk or using the built-in{" "}
-                <a
-                  href="https://infisical.com/docs/documentation/platform/audit-logs-clickhouse-setup"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:opacity-80"
-                >
-                  ClickHouse integration
-                </a>
-                .
-              </p>
+              <AuditLogVolumeWarning />
             </AlertDescription>
           </Alert>
         )}
         <CardHeader>
           <CardTitle>
-            Audit History
+            {t("audit-logs.history-title")}
             <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/audit-logs" />
           </CardTitle>
           <CardDescription>
-            Search and review a detailed history of events
-            {!project && " across your organization"}
-            {project && !isOrgScopedProduct(project.type) && " in this project"}.
+            {!project && t("audit-logs.history-description-org")}
+            {project &&
+              (isOrgScopedProduct(project.type)
+                ? t("audit-logs.history-description")
+                : t("audit-logs.history-description-project"))}
           </CardDescription>
           {showFilters && (
             <CardAction>
@@ -188,7 +198,12 @@ const LogsSectionComponent = ({
               />
               {searchFilters.length > 0 && (
                 <p className="mt-2 text-xs text-muted">
-                  {searchFilters.length} active filter{searchFilters.length !== 1 ? "s" : ""}
+                  {t(
+                    searchFilters.length === 1
+                      ? "audit-logs.active-filters-one"
+                      : "audit-logs.active-filters",
+                    { count: searchFilters.length }
+                  )}
                 </p>
               )}
             </div>
@@ -219,7 +234,7 @@ const LogsSectionComponent = ({
           onOpenChange={(isOpen) => {
             handlePopUpToggle("upgradePlan", isOpen);
           }}
-          text="Your current plan does not include access to audit logs. To unlock this feature, please upgrade to Infisical Pro plan."
+          text={t("audit-logs.plan-required")}
         />
       </Card>
     );
@@ -229,28 +244,7 @@ const LogsSectionComponent = ({
       {showClickHouseWarning && (
         <Alert variant="warning">
           <AlertDescription>
-            <p>
-              Your audit log volume is growing. To keep searches fast and reduce database load, we
-              recommend streaming logs to an{" "}
-              <a
-                href="https://infisical.com/docs/documentation/platform/audit-log-streams/audit-log-streams"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:opacity-80"
-              >
-                external destination
-              </a>{" "}
-              like Splunk or using the built-in{" "}
-              <a
-                href="https://infisical.com/docs/documentation/platform/audit-logs-clickhouse-setup"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:opacity-80"
-              >
-                ClickHouse integration
-              </a>
-              .
-            </p>
+            <AuditLogVolumeWarning />
           </AlertDescription>
         </Alert>
       )}
@@ -304,7 +298,7 @@ const LogsSectionComponent = ({
         onOpenChange={(isOpen) => {
           handlePopUpToggle("upgradePlan", isOpen);
         }}
-        text="Your current plan does not include access to audit logs. To unlock this feature, please upgrade to Infisical Pro plan."
+        text={t("audit-logs.plan-required")}
       />
     </div>
   );

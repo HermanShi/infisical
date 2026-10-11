@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AlertTriangleIcon } from "lucide-react";
 
 import {
@@ -35,6 +36,7 @@ export const RequestAccessModal = ({
   secretPath?: string;
   environment?: string;
 }) => {
+  const { t } = useTranslation();
   const [isDirty, setIsDirty] = useState(false);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
 
@@ -56,11 +58,8 @@ export const RequestAccessModal = ({
       <Sheet open={isOpen} onOpenChange={handleSheetOpenChange}>
         <SheetContent className="flex h-full flex-col gap-y-0 overflow-y-auto sm:max-w-2xl">
           <SheetHeader className="border-b">
-            <SheetTitle>Request Access</SheetTitle>
-            <SheetDescription>
-              Request access to secrets, folders and other resources based on the predefined
-              policies.
-            </SheetDescription>
+            <SheetTitle>{t("approvals-page.access.request-access")}</SheetTitle>
+            <SheetDescription>{t("approvals-page.request-modal.description")}</SheetDescription>
           </SheetHeader>
           <RequestAccessForm
             onClose={() => handleSheetOpenChange(false)}
@@ -78,15 +77,15 @@ export const RequestAccessModal = ({
             <AlertDialogMedia>
               <AlertTriangleIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Discard access request?</AlertDialogTitle>
+            <AlertDialogTitle>{t("approvals-page.request-modal.discard-title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Your unsaved changes to this access request will be lost.
+              {t("approvals-page.request-modal.discard-desc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep Editing</AlertDialogCancel>
+            <AlertDialogCancel>{t("approvals-page.request-modal.keep-editing")}</AlertDialogCancel>
             <AlertDialogAction variant="danger" onClick={closeSheet}>
-              Discard
+              {t("approvals-page.request-modal.discard")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

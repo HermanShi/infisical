@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import {
@@ -383,6 +384,7 @@ export const InsightsSummaryCards = () => {
   });
 
   const [stalePage, setStalePage] = useState(0);
+  const { t } = useTranslation();
 
   const { data, isPending } = useGetInsightsSummary(
     {
@@ -413,17 +415,23 @@ export const InsightsSummaryCards = () => {
   return (
     <div className="flex flex-col gap-6 xl:flex-row">
       <StatCard
-        title="Upcoming Rotations"
+        title={t("insights.upcoming-rotations")}
         icon={<RefreshCwIcon />}
         iconVariant="info"
         count={upcomingRotations.length}
         totalItems={upcomingRotations.length + failedRotations.length}
-        subtitle="In the next 7 days"
+        subtitle={t("insights.next-7-days")}
         footnote={
-          failedRotations.length ? `${failedRotations.length} failed` : "No failed rotations"
+          failedRotations.length
+            ? t("insights.failed-count", { count: failedRotations.length })
+            : t("insights.no-failed-rotations")
         }
         footnoteVariant={failedRotations.length ? "danger" : "success"}
-        viewLabel={failedRotations.length ? "View Failed Rotations" : "View Rotations"}
+        viewLabel={
+          failedRotations.length
+            ? t("insights.view-failed-rotations")
+            : t("insights.view-rotations")
+        }
         popoverContent={
           <RotationTable
             failed={failedRotations}
@@ -434,17 +442,23 @@ export const InsightsSummaryCards = () => {
         }
       />
       <StatCard
-        title="Upcoming Reminders"
+        title={t("insights.upcoming-reminders")}
         icon={<BellIcon />}
         iconVariant="warning"
         count={upcomingReminders.length}
         totalItems={upcomingReminders.length + overdueReminders.length}
-        subtitle="In the next 7 days"
+        subtitle={t("insights.next-7-days")}
         footnote={
-          overdueReminders.length ? `${overdueReminders.length} overdue` : "No overdue reminders"
+          overdueReminders.length
+            ? t("insights.overdue-count", { count: overdueReminders.length })
+            : t("insights.no-overdue-reminders")
         }
         footnoteVariant={overdueReminders.length ? "danger" : "success"}
-        viewLabel={overdueReminders.length ? "View Overdue Reminders" : "View Upcoming Reminders"}
+        viewLabel={
+          overdueReminders.length
+            ? t("insights.view-overdue-reminders")
+            : t("insights.view-upcoming-reminders")
+        }
         popoverContent={
           <ReminderTable
             overdue={overdueReminders}
@@ -455,19 +469,19 @@ export const InsightsSummaryCards = () => {
         }
       />
       <StatCard
-        title="Stale Secrets"
+        title={t("insights.stale-secrets")}
         icon={<ClockIcon />}
         iconVariant="danger"
         count={totalStaleCount}
         totalItems={totalStaleCount}
-        subtitle="Unmodified > 90 days"
+        subtitle={t("insights.stale-subtitle")}
         footnote={
           totalStaleCount
             ? `${totalStaleCount} need${totalStaleCount === 1 ? "s" : ""} review`
-            : "All secrets up to date"
+            : t("insights.all-up-to-date")
         }
         footnoteVariant={totalStaleCount ? "warning" : "success"}
-        viewLabel="View Stale Secrets"
+        viewLabel={t("insights.view-stale-secrets")}
         popoverContent={
           <StaleSecretsTable
             items={staleSecrets}

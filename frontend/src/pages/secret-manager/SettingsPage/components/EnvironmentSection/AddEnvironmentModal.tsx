@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import slugify from "@sindresorhus/slugify";
 import { z } from "zod";
@@ -21,7 +23,6 @@ import {
 import { useProject } from "@app/context";
 import { useCreateWsEnvironment } from "@app/hooks/api";
 import { ProjectEnv } from "@app/hooks/api/projects/types";
-import { slugSchema } from "@app/lib/schemas";
 
 type Props = {
   isOpen: boolean;
@@ -29,16 +30,33 @@ type Props = {
   onComplete?: (environment: ProjectEnv) => void;
 };
 
-const schema = z.object({
-  environmentName: z
-    .string()
-    .min(1, { message: "Environment Name field must be at least 1 character" }),
-  environmentSlug: slugSchema({ max: 64 })
-});
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-export type FormData = z.infer<typeof schema>;
+const buildSchema = (t: TTranslate) =>
+  z.object({
+    environmentName: z.string().min(1, { message: t("settings-tabs.env.name-min") }),
+    environmentSlug: z
+      .string()
+      .trim()
+      .min(1, {
+        message: t("settings-tabs.env.slug-min", { field: t("settings-tabs.env.slug"), min: 1 })
+      })
+      .max(64, {
+        message: t("settings-tabs.env.slug-max-many", {
+          field: t("settings-tabs.env.slug"),
+          max: 64
+        })
+      })
+      .refine((v) => slugify(v, { lowercase: true }) === v, {
+        message: t("settings-tabs.env.slug-charset", { field: t("settings-tabs.env.slug") })
+      })
+  });
+
+export type FormData = z.infer<ReturnType<typeof buildSchema>>;
 
 export const AddEnvironmentModal = ({ isOpen, onOpenChange, onComplete }: Props) => {
+  const { t } = useTranslation();
+  const schema = useMemo(() => buildSchema(t), [t]);
   const { currentProject } = useProject();
   const { mutateAsync, isPending } = useCreateWsEnvironment();
   const {
@@ -66,7 +84,7 @@ export const AddEnvironmentModal = ({ isOpen, onOpenChange, onComplete }: Props)
     });
 
     createNotification({
-      text: "Successfully created environment",
+      text: t("settings-tabs.env.created"),
       type: "success"
     });
 
@@ -92,7 +110,7 @@ export const AddEnvironmentModal = ({ isOpen, onOpenChange, onComplete }: Props)
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Create a new environment</DialogTitle>
+          <DialogTitle>{t("settings-tabs.env.create-title")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onFormSubmit)} className="flex flex-col gap-6">
           <Controller
@@ -100,7 +118,7 @@ export const AddEnvironmentModal = ({ isOpen, onOpenChange, onComplete }: Props)
             name="environmentName"
             render={({ field: { onChange, ...field }, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="environmentName">Environment Name</FieldLabel>
+                <FieldLabel htmlFor="environmentName">{t("settings-tabs.env.name")}</FieldLabel>
                 <Input
                   id="environmentName"
                   isError={Boolean(error)}
@@ -119,23 +137,21 @@ export const AddEnvironmentModal = ({ isOpen, onOpenChange, onComplete }: Props)
             name="environmentSlug"
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="environmentSlug">Environment Slug</FieldLabel>
+                <FieldLabel htmlFor="environmentSlug">{t("settings-tabs.env.slug")}</FieldLabel>
                 <Input id="environmentSlug" isError={Boolean(error)} {...field} />
                 <FieldError>{error?.message}</FieldError>
-                <FieldDescription>
-                  Slugs are shorthand identifiers used to reference this environment.
-                </FieldDescription>
+                <FieldDescription>{t("settings-tabs.env.slug-help")}</FieldDescription>
               </Field>
             )}
           />
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="ghost" type="button">
-                Cancel
+                {t("settings-tabs.env.cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="project" isPending={isPending} isDisabled={isPending}>
-              Create
+              {t("settings-tabs.env.create")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
+import slugify from "@sindresorhus/slugify";
 import { z } from "zod";
 
 import { createNotification } from "@app/components/notifications";
@@ -22,19 +24,30 @@ import {
 import { useProject } from "@app/context";
 import { useUpdateWsTag } from "@app/hooks/api";
 import { WsTag } from "@app/hooks/api/tags/types";
-import { slugSchema } from "@app/lib/schemas";
 
-const schema = z.object({
-  slug: slugSchema({ min: 1, max: 64, field: "Tag Slug" }),
-  color: z
-    .string()
-    .trim()
-    .refine((value) => value === "" || /^#[0-9A-Fa-f]{6}$/.test(value), {
-      message: "Tag Color must be empty or a six-digit hex color"
-    })
-});
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-type FormData = z.infer<typeof schema>;
+const createSchema = (t: TTranslate) => {
+  const field = t("settings-tabs.tags.slug-field");
+  return z.object({
+    slug: z
+      .string()
+      .trim()
+      .min(1, { message: t("settings-tabs.tags.slug-min", { field, min: 1 }) })
+      .max(64, { message: t("settings-tabs.tags.slug-max-plural", { field, max: 64 }) })
+      .refine((value) => slugify(value, { lowercase: true }) === value, {
+        message: t("settings-tabs.tags.slug-chars", { field })
+      }),
+    color: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || /^#[0-9A-Fa-f]{6}$/.test(value), {
+        message: t("settings-tabs.tags.color-invalid")
+      })
+  });
+};
+
+type FormData = z.infer<ReturnType<typeof createSchema>>;
 
 type Props = {
   tag?: WsTag;
@@ -43,6 +56,8 @@ type Props = {
 };
 
 export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
+  const { t } = useTranslation();
+  const schema = useMemo(() => createSchema(t), [t]);
   const { currentProject } = useProject();
   const updateWsTag = useUpdateWsTag();
   const {
@@ -67,7 +82,7 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
     });
 
     onOpenChange(false);
-    createNotification({ text: "Successfully updated tag", type: "success" });
+    createNotification({ text: t("settings-tabs.tags.updated"), type: "success" });
   };
 
   return (
@@ -80,8 +95,8 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit Tag</DialogTitle>
-          <DialogDescription>Update the tag slug or color for this project.</DialogDescription>
+          <DialogTitle>{t("settings-tabs.tags.edit-title")}</DialogTitle>
+          <DialogDescription>{t("settings-tabs.tags.edit-desc")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onFormSubmit)} className="flex flex-col gap-6">
           <Controller
@@ -89,10 +104,12 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
             name="slug"
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="edit-tag-slug">Tag Slug</FieldLabel>
+                <FieldLabel htmlFor="edit-tag-slug">
+                  {t("settings-tabs.tags.slug-field")}
+                </FieldLabel>
                 <Input
                   id="edit-tag-slug"
-                  placeholder="Type your tag slug"
+                  placeholder={t("settings-tabs.tags.slug-placeholder")}
                   isError={Boolean(error)}
                   {...field}
                 />
@@ -105,7 +122,7 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
             name="color"
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel>Tag Color</FieldLabel>
+                <FieldLabel>{t("settings-tabs.tags.color")}</FieldLabel>
                 <ColorPicker {...field} isError={Boolean(error)} />
                 <FieldError>{error?.message}</FieldError>
               </Field>
@@ -114,7 +131,7 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="ghost" type="button">
-                Cancel
+                {t("settings-tabs.tags.cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -123,7 +140,7 @@ export const EditSecretTagModal = ({ tag, isOpen, onOpenChange }: Props) => {
               isPending={isSubmitting}
               isDisabled={isSubmitting || !tag}
             >
-              Save
+              {t("settings-tabs.tags.save")}
             </Button>
           </DialogFooter>
         </form>

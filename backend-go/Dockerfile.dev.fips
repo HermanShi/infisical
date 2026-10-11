@@ -10,6 +10,9 @@ ENV FIPS_ENABLED=true
 
 # Cache dependencies first.
 COPY go.mod go.sum ./
+# proxy.golang.org is unreachable from our build hosts; override with --build-arg GOPROXY=...
+ARG GOPROXY=https://goproxy.cn,direct
+ENV GOPROXY=$GOPROXY
 RUN go mod download
 
 # Source is volume-mounted at runtime for live reload.

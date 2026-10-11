@@ -1,4 +1,5 @@
 import { Controller, FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -50,6 +51,7 @@ const DATADOG_ENDPOINTS = {
 };
 
 export const DatadogProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const isUpdate = Boolean(auditLogStream);
 
   const form = useForm<FormData>({
@@ -72,14 +74,14 @@ export const DatadogProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: 
           control={control}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="datadog-region">Datadog Region</FieldLabel>
+              <FieldLabel htmlFor="datadog-region">{t("audit-logs.datadog-region")}</FieldLabel>
               <Select value={value} onValueChange={(val) => onChange(val)}>
                 <SelectTrigger
                   id="datadog-region"
                   className="w-full"
                   isError={Boolean(error?.message)}
                 >
-                  <SelectValue placeholder="Select a region" />
+                  <SelectValue placeholder={t("audit-logs.select-region")} />
                 </SelectTrigger>
                 <SelectContent position="popper">
                   {Object.entries(DATADOG_ENDPOINTS).map(([k, v]) => (
@@ -100,7 +102,7 @@ export const DatadogProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: 
           shouldUnregister
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="datadog-token">Datadog Token</FieldLabel>
+              <FieldLabel htmlFor="datadog-token">{t("audit-logs.datadog-token")}</FieldLabel>
               <SecretInput
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -129,7 +131,9 @@ export const DatadogProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: 
           )}
         />
         <ProductsField />
-        <AuditLogStreamFormFooter submitLabel={isUpdate ? "Update" : "Create Log Stream"} />
+        <AuditLogStreamFormFooter
+          submitLabel={isUpdate ? t("audit-logs.update") : t("audit-logs.create-stream")}
+        />
       </form>
     </FormProvider>
   );

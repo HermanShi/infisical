@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@app/components/v3";
 import { WorkflowIntegrationPlatform } from "@app/hooks/api/workflowIntegrations/types";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export const EditWorkflowIntegrationSheet = ({ isOpen, onClose, integration }: Props) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const platformLabel = integration ? WORKFLOW_INTEGRATION_PLATFORM_LABELS[integration] : "";
@@ -30,9 +32,11 @@ export const EditWorkflowIntegrationSheet = ({ isOpen, onClose, integration }: P
       <SheetContent className="sm:max-w-lg">
         <div ref={containerRef} className="flex h-full min-h-0 flex-col">
           <SheetHeader>
-            <SheetTitle>Edit {platformLabel} Integration</SheetTitle>
+            <SheetTitle>
+              {t("settings-tabs.workflow.edit-title", { platform: platformLabel })}
+            </SheetTitle>
             <SheetDescription>
-              Choose which events send notifications to {platformLabel}.
+              {t("settings-tabs.workflow.choose-events", { platform: platformLabel })}
             </SheetDescription>
           </SheetHeader>
           {integration === WorkflowIntegrationPlatform.SLACK && (

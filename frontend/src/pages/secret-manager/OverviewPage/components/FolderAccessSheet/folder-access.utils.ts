@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { TFunction } from "i18next";
 
 import {
   TFolderAccess,
@@ -48,12 +49,15 @@ export const toUserActor = (user: TFolderAccessUser): TFolderAccessActor => {
   };
 };
 
-export const toIdentityActor = (identity: TFolderAccessIdentity): TFolderAccessActor => ({
+export const toIdentityActor = (
+  identity: TFolderAccessIdentity,
+  t?: TFunction
+): TFolderAccessActor => ({
   type: "identity",
   id: identity.identityId,
   membershipId: identity.membership.id,
   name: identity.name,
-  subtitle: "Machine identity",
+  subtitle: t ? t("secret-resources.folder.machine-identity") : "Machine identity",
   initials: initialsOf(identity.name),
   isProjectAdmin: identity.membership.isProjectAdmin,
   roles: sortRoles(identity.membership.roles),
@@ -82,13 +86,18 @@ export const expiryOf = (access: TFolderAccess | null) =>
 
 export const formatExpiryFull = (expiresAt: Date) => format(expiresAt, "MMM d, yyyy, h:mm a");
 
-export const formatExpirationTime = (expiresAt: string, now: number, suffix?: string) => {
+export const formatExpirationTime = (
+  expiresAt: string,
+  now: number,
+  suffix?: string,
+  t?: TFunction
+) => {
   const remainingSeconds = Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / 1000));
   if (remainingSeconds === 0) {
     return {
       expiresAt: new Date(expiresAt),
       isExpired: true,
-      value: "Expired"
+      value: t ? t("secret-resources.folder.expired") : "Expired"
     };
   }
 

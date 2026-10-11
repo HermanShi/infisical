@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BsSlack } from "react-icons/bs";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
@@ -39,6 +40,7 @@ const getChannelNames = (channels: string, channelIdToName: Record<string, strin
     .filter(Boolean);
 
 export const SlackConfigRow = ({ handlePopUpOpen, slackConfig }: Props) => {
+  const { t } = useTranslation();
   const { data: slackChannels, isPending: isSlackChannelsLoading } = useGetSlackIntegrationChannels(
     slackConfig?.integrationId
   );
@@ -77,7 +79,11 @@ export const SlackConfigRow = ({ handlePopUpOpen, slackConfig }: Props) => {
         <div className="flex items-center justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <IconButton variant="ghost" size="xs" aria-label="Actions for Slack integration">
+              <IconButton
+                variant="ghost"
+                size="xs"
+                aria-label={t("settings-tabs.workflow.slack-actions")}
+              >
                 <MoreHorizontal />
               </IconButton>
             </DropdownMenuTrigger>
@@ -96,7 +102,7 @@ export const SlackConfigRow = ({ handlePopUpOpen, slackConfig }: Props) => {
                     }
                   >
                     <Pencil />
-                    Edit
+                    {t("settings-tabs.workflow.edit")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>
@@ -116,7 +122,7 @@ export const SlackConfigRow = ({ handlePopUpOpen, slackConfig }: Props) => {
                     }
                   >
                     <Trash2 />
-                    Remove
+                    {t("settings-tabs.workflow.remove")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>

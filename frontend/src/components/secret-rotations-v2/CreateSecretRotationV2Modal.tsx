@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { SecretRotationV2Form } from "@app/components/secret-rotations-v2/forms";
@@ -61,6 +62,7 @@ const Content = ({
 };
 
 export const CreateSecretRotationV2Modal = ({ onOpenChange, isOpen, ...props }: Props) => {
+  const { t } = useTranslation();
   const [selectedRotation, setSelectedRotation] = useState<SecretRotation | null>(null);
   const [initialFormData, setInitialFormData] = useState<Partial<TSecretRotationV2Form>>();
   const [isDirty, setIsDirty] = useState(false);
@@ -135,14 +137,14 @@ export const CreateSecretRotationV2Modal = ({ onOpenChange, isOpen, ...props }: 
           <SheetHeader>
             {selectedRotation ? (
               <>
-                <SheetTitle className="sr-only">Configure secret rotation</SheetTitle>
+                <SheetTitle className="sr-only">{t("secret-rotation.configure")}</SheetTitle>
                 <SecretRotationV2ModalHeader isConfigured={false} type={selectedRotation} />
               </>
             ) : (
               <>
-                <SheetTitle>Choose a rotation provider</SheetTitle>
+                <SheetTitle>{t("secret-rotation.choose-provider")}</SheetTitle>
                 <SheetDescription>
-                  Select the provider whose credentials Infisical should rotate.
+                  {t("secret-rotation.choose-provider-description")}
                 </SheetDescription>
               </>
             )}
@@ -180,8 +182,8 @@ export const CreateSecretRotationV2Modal = ({ onOpenChange, isOpen, ...props }: 
         open={isDiscardDialogOpen}
         onOpenChange={setIsDiscardDialogOpen}
         onDiscard={confirmDiscard}
-        title="Discard Secret Rotation Setup?"
-        description="Your progress configuring this secret rotation will be lost."
+        title={t("secret-rotation.discard-title")}
+        description={t("secret-rotation.discard-description")}
       />
     </>
   );

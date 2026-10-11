@@ -7,6 +7,7 @@ import {
   useFormState,
   useWatch
 } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BanIcon,
@@ -73,10 +74,6 @@ import { TAccessApprovalPolicy } from "@app/hooks/api/types";
 
 import { getAccessDurationLabel, parseAccessDurationMs } from "../AccessApprovalRequest.utils";
 
-const INVALID_DURATION_MESSAGE = "Enter a duration greater than 0.";
-const policyMaxDurationMessage = (maxTimePeriod: string) =>
-  `Requested access duration is limited to ${maxTimePeriod} by policy`;
-
 type TResourceAction = {
   value: string;
   label: string;
@@ -93,256 +90,259 @@ type TResourceConfig = {
   actions: TResourceAction[];
 };
 
-const RESOURCE_CONFIGS: TResourceConfig[] = [
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
+
+const buildResourceConfigs = (t: TTranslate): TResourceConfig[] => [
   {
     subject: ProjectPermissionSub.Secrets,
-    label: "Secrets",
+    label: t("approvals-page.request.resource-secrets"),
     Icon: KeyIcon,
     iconTileClassName: "border-accent/10 bg-accent/15 text-accent",
     actions: [
       {
         value: ProjectPermissionActions.Read,
-        label: "View",
-        description: "Read secret values",
+        label: t("approvals-page.request.action-view"),
+        description: t("approvals-page.request.desc-secrets-view"),
         Icon: EyeIcon
       },
       {
         value: ProjectPermissionActions.Create,
-        label: "Create",
-        description: "Create new secrets",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-secrets-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionActions.Edit,
-        label: "Modify",
-        description: "Update existing secrets",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-secrets-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionActions.Delete,
-        label: "Delete",
-        description: "Delete existing secrets",
+        label: t("approvals-page.request.action-delete"),
+        description: t("approvals-page.request.desc-secrets-delete"),
         Icon: Trash2Icon
       }
     ]
   },
   {
     subject: ProjectPermissionSub.SecretFolders,
-    label: "Folders",
+    label: t("approvals-page.request.resource-folders"),
     Icon: FolderIcon,
     iconTileClassName: "border-folder/10 bg-folder/15 text-folder",
     actions: [
       {
         value: ProjectPermissionActions.Create,
-        label: "Create",
-        description: "Create new folders to organize secrets",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-folders-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionActions.Edit,
-        label: "Modify",
-        description: "Rename or modify folder properties",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-folders-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionActions.Delete,
-        label: "Delete",
-        description: "Delete folders and their contents",
+        label: t("approvals-page.request.action-delete"),
+        description: t("approvals-page.request.desc-folders-delete"),
         Icon: Trash2Icon
       }
     ]
   },
   {
     subject: ProjectPermissionSub.DynamicSecrets,
-    label: "Dynamic Secrets",
+    label: t("approvals-page.request.resource-dynamic-secrets"),
     Icon: FingerprintIcon,
     iconTileClassName: "border-dynamic-secret/10 bg-dynamic-secret/15 text-dynamic-secret",
     actions: [
       {
         value: ProjectPermissionDynamicSecretActions.ReadRootCredential,
-        label: "View",
-        description: "View the root credentials used for dynamic secret generation",
+        label: t("approvals-page.request.action-view"),
+        description: t("approvals-page.request.desc-dynamic-view"),
         Icon: EyeIcon
       },
       {
         value: ProjectPermissionDynamicSecretActions.CreateRootCredential,
-        label: "Create",
-        description: "Configure new root credentials for dynamic secrets",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-dynamic-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionDynamicSecretActions.EditRootCredential,
-        label: "Modify",
-        description: "Update existing root credentials configuration",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-dynamic-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionDynamicSecretActions.DeleteRootCredential,
-        label: "Delete",
-        description: "Delete root credentials configuration",
+        label: t("approvals-page.request.action-delete"),
+        description: t("approvals-page.request.desc-dynamic-delete"),
         Icon: Trash2Icon
       },
       {
         value: ProjectPermissionDynamicSecretActions.Lease,
-        label: "Lease",
-        description: "Create and revoke dynamic secret leases",
+        label: t("approvals-page.request.action-lease"),
+        description: t("approvals-page.request.desc-dynamic-lease"),
         Icon: TimerIcon
       }
     ]
   },
   {
     subject: ProjectPermissionSub.SecretRotation,
-    label: "Secret Rotation",
+    label: t("approvals-page.request.resource-secret-rotation"),
     Icon: RefreshCwIcon,
     iconTileClassName: "border-secret-rotation/10 bg-secret-rotation/15 text-secret-rotation",
     actions: [
       {
         value: ProjectPermissionSecretRotationActions.Read,
-        label: "View",
-        description: "View secret rotation configurations",
+        label: t("approvals-page.request.action-view"),
+        description: t("approvals-page.request.desc-rotation-view"),
         Icon: EyeIcon
       },
       {
         value: ProjectPermissionSecretRotationActions.ReadGeneratedCredentials,
-        label: "Read Credentials",
-        description: "Access rotated credential values",
+        label: t("approvals-page.request.action-read-credentials"),
+        description: t("approvals-page.request.desc-rotation-credentials"),
         Icon: KeyRoundIcon
       },
       {
         value: ProjectPermissionSecretRotationActions.Create,
-        label: "Create",
-        description: "Create new secret rotation configuration",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-rotation-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionSecretRotationActions.Edit,
-        label: "Modify",
-        description: "Update rotation configuration",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-rotation-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionSecretRotationActions.Delete,
-        label: "Delete",
-        description: "Delete rotation configurations",
+        label: t("approvals-page.request.action-delete"),
+        description: t("approvals-page.request.desc-rotation-delete"),
         Icon: Trash2Icon
       },
       {
         value: ProjectPermissionSecretRotationActions.RotateSecrets,
-        label: "Rotate",
-        description: "Manually trigger secret rotation",
+        label: t("approvals-page.request.action-rotate"),
+        description: t("approvals-page.request.desc-rotation-rotate"),
         Icon: RefreshCwIcon
       }
     ]
   },
   {
     subject: ProjectPermissionSub.SecretImports,
-    label: "Secret Imports",
+    label: t("approvals-page.request.resource-secret-imports"),
     Icon: ImportIcon,
     iconTileClassName: "border-import/10 bg-import/15 text-import",
     actions: [
       {
         value: ProjectPermissionActions.Read,
-        label: "View",
-        description: "View imported secrets from other projects",
+        label: t("approvals-page.request.action-view"),
+        description: t("approvals-page.request.desc-imports-view"),
         Icon: EyeIcon
       },
       {
         value: ProjectPermissionActions.Create,
-        label: "Create",
-        description: "Set up new secret imports",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-imports-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionActions.Edit,
-        label: "Modify",
-        description: "Change import configuration",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-imports-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionActions.Delete,
-        label: "Delete",
-        description: "Remove secret imports",
+        label: t("approvals-page.request.action-delete"),
+        description: t("approvals-page.request.desc-imports-delete"),
         Icon: Trash2Icon
       }
     ]
   },
   {
     subject: ProjectPermissionSub.HoneyTokens,
-    label: "Honey Tokens",
+    label: t("approvals-page.request.resource-honey-tokens"),
     Icon: HexagonIcon,
     iconTileClassName: "border-warning/10 bg-warning/15 text-warning",
     actions: [
       {
         value: ProjectPermissionHoneyTokenActions.Read,
-        label: "View",
-        description: "View honey tokens and events",
+        label: t("approvals-page.request.action-view"),
+        description: t("approvals-page.request.desc-honey-view"),
         Icon: EyeIcon
       },
       {
         value: ProjectPermissionHoneyTokenActions.ReadCredentials,
-        label: "Read Credentials",
-        description: "Reveal honey token credentials",
+        label: t("approvals-page.request.action-read-credentials"),
+        description: t("approvals-page.request.desc-honey-credentials"),
         Icon: KeyRoundIcon
       },
       {
         value: ProjectPermissionHoneyTokenActions.Create,
-        label: "Create",
-        description: "Create honey tokens",
+        label: t("approvals-page.request.action-create"),
+        description: t("approvals-page.request.desc-honey-create"),
         Icon: PlusIcon
       },
       {
         value: ProjectPermissionHoneyTokenActions.Edit,
-        label: "Modify",
-        description: "Update honey token metadata and mappings",
+        label: t("approvals-page.request.action-modify"),
+        description: t("approvals-page.request.desc-honey-modify"),
         Icon: PencilIcon
       },
       {
         value: ProjectPermissionHoneyTokenActions.Reset,
-        label: "Reset",
-        description: "Reset triggered honey tokens",
+        label: t("approvals-page.request.action-reset"),
+        description: t("approvals-page.request.desc-honey-reset"),
         Icon: RotateCcwIcon
       },
       {
         value: ProjectPermissionHoneyTokenActions.Revoke,
-        label: "Revoke",
-        description: "Revoke honey tokens and credentials",
+        label: t("approvals-page.request.action-revoke"),
+        description: t("approvals-page.request.desc-honey-revoke"),
         Icon: BanIcon
       }
     ]
   }
 ];
 
-const requestAccessSchema = z.object({
-  environmentSlug: z.string().min(1),
-  secretPath: z.string().min(1, "Please select a secret path"),
-  resources: z
-    .object({
-      subject: z.nativeEnum(ProjectPermissionSub),
-      actions: z.string().array()
-    })
-    .array()
-    .refine((resources) => resources.some((resource) => resource.actions.length > 0), {
-      message: "Select at least one permission"
-    }),
-  duration: z
-    .object({
-      isTemporary: z.boolean(),
-      temporaryRange: z.string().optional()
-    })
-    .superRefine((val, ctx) => {
-      if (!val.isTemporary) return;
-      if (!parseAccessDurationMs(val.temporaryRange)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["temporaryRange"],
-          message: INVALID_DURATION_MESSAGE
-        });
-      }
-    }),
-  note: z.string().max(255).optional()
-});
+const buildRequestAccessSchema = (t: TTranslate) =>
+  z.object({
+    environmentSlug: z.string().min(1),
+    secretPath: z.string().min(1, t("approvals-page.request.select-secret-path")),
+    resources: z
+      .object({
+        subject: z.nativeEnum(ProjectPermissionSub),
+        actions: z.string().array()
+      })
+      .array()
+      .refine((resources) => resources.some((resource) => resource.actions.length > 0), {
+        message: t("approvals-page.request.select-permission")
+      }),
+    duration: z
+      .object({
+        isTemporary: z.boolean(),
+        temporaryRange: z.string().optional()
+      })
+      .superRefine((val, ctx) => {
+        if (!val.isTemporary) return;
+        if (!parseAccessDurationMs(val.temporaryRange)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["temporaryRange"],
+            message: t("approvals-page.request.duration-invalid")
+          });
+        }
+      }),
+    note: z.string().max(255).optional()
+  });
 
-type TRequestAccessForm = z.infer<typeof requestAccessSchema>;
+type TRequestAccessForm = z.infer<ReturnType<typeof buildRequestAccessSchema>>;
 
 // Self-contained so keystrokes in the Validity input only re-render this field,
 // not the whole form (resource cards, selects, note) above it.
@@ -355,6 +355,7 @@ const DurationField = ({
   matchedPolicy?: TAccessApprovalPolicy;
   maxDurationMs: number | null;
 }) => {
+  const { t } = useTranslation();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const duration = useWatch({ control: form.control, name: "duration" });
   const { errors } = useFormState({ control: form.control, name: "duration" });
@@ -364,7 +365,7 @@ const DurationField = ({
     if (!rangeMs) {
       form.setError(
         "duration.temporaryRange",
-        { type: "custom", message: INVALID_DURATION_MESSAGE },
+        { type: "custom", message: t("approvals-page.request.duration-invalid") },
         { shouldFocus: true }
       );
       return;
@@ -372,7 +373,12 @@ const DurationField = ({
     if (maxDurationMs && matchedPolicy?.maxTimePeriod && rangeMs > maxDurationMs) {
       form.setError(
         "duration.temporaryRange",
-        { type: "custom", message: policyMaxDurationMessage(matchedPolicy.maxTimePeriod) },
+        {
+          type: "custom",
+          message: t("approvals-page.request.duration-limited", {
+            max: matchedPolicy.maxTimePeriod
+          })
+        },
         { shouldFocus: true }
       );
       return;
@@ -389,7 +395,7 @@ const DurationField = ({
 
   return (
     <Field>
-      <FieldLabel>Duration</FieldLabel>
+      <FieldLabel>{t("approvals-page.request.duration")}</FieldLabel>
       <Popover
         open={isPopoverOpen}
         onOpenChange={(nextOpen) => duration.isTemporary && setIsPopoverOpen(nextOpen)}
@@ -402,19 +408,23 @@ const DurationField = ({
           >
             <span className="flex items-center gap-2">
               {duration.isTemporary && <ClockIcon className="size-3.5" />}
-              {getAccessDurationLabel(duration.isTemporary, duration.temporaryRange)}
+              {getAccessDurationLabel(duration.isTemporary, duration.temporaryRange, t)}
             </span>
             <ChevronDownIcon className="size-3.5" />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="flex flex-col gap-4">
-          <div className="text-sm text-foreground">Configure timed access</div>
+          <div className="text-sm text-foreground">
+            {t("approvals-page.request.configure-timed")}
+          </div>
           <Controller
             control={form.control}
             name="duration.temporaryRange"
             render={({ field, fieldState: { error } }) => (
               <Field>
-                <FieldLabel htmlFor="temporaryRange">Duration</FieldLabel>
+                <FieldLabel htmlFor="temporaryRange">
+                  {t("approvals-page.request.duration")}
+                </FieldLabel>
                 <DurationInput
                   id="temporaryRange"
                   value={field.value}
@@ -427,7 +437,7 @@ const DurationField = ({
           />
           <div>
             <Button isFullWidth variant="project" onClick={handleApplyDuration}>
-              Apply
+              {t("approvals-page.request.apply")}
             </Button>
           </div>
         </PopoverContent>
@@ -437,7 +447,7 @@ const DurationField = ({
           htmlFor="expire-access"
           className={cn(!duration.isTemporary && "text-muted opacity-70")}
         >
-          Expire Access
+          {t("approvals-page.request.expire-access")}
         </Label>
         <Checkbox
           id="expire-access"
@@ -450,7 +460,7 @@ const DurationField = ({
       {errors.duration?.temporaryRange && <FieldError errors={[errors.duration.temporaryRange]} />}
       {matchedPolicy?.maxTimePeriod && (
         <FieldDescription>
-          Maximum duration allowed by policy: {matchedPolicy.maxTimePeriod}
+          {t("approvals-page.request.max-duration", { max: matchedPolicy.maxTimePeriod })}
         </FieldDescription>
       )}
     </Field>
@@ -474,9 +484,12 @@ export const RequestAccessForm = ({
   onSuccess?: () => void;
   onDirtyChange?: (isDirty: boolean) => void;
 }) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { subscription } = useSubscription();
   const requestAccess = useCreateAccessRequest();
+  const resourceConfigs = useMemo(() => buildResourceConfigs(t), [t]);
+  const requestAccessSchema = useMemo(() => buildRequestAccessSchema(t), [t]);
 
   const form = useForm<TRequestAccessForm>({
     resolver: zodResolver(requestAccessSchema),
@@ -537,7 +550,7 @@ export const RequestAccessForm = ({
   }, [matchedPolicy]);
 
   const addedSubjects = new Set(resources.map((resource) => resource.subject));
-  const availableResources = RESOURCE_CONFIGS.filter(
+  const availableResources = resourceConfigs.filter(
     (config) =>
       !addedSubjects.has(config.subject) &&
       (config.subject !== ProjectPermissionSub.HoneyTokens || subscription?.honeyTokens)
@@ -563,8 +576,8 @@ export const RequestAccessForm = ({
     if (!currentProject) {
       createNotification({
         type: "error",
-        text: "No workspace found.",
-        title: "Error"
+        text: t("approvals-page.request.no-workspace"),
+        title: t("approvals-page.common.error")
       });
       return;
     }
@@ -577,8 +590,8 @@ export const RequestAccessForm = ({
     ) {
       createNotification({
         type: "error",
-        text: policyMaxDurationMessage(matchedPolicy.maxTimePeriod),
-        title: "Error"
+        text: t("approvals-page.request.duration-limited", { max: matchedPolicy.maxTimePeriod }),
+        title: t("approvals-page.common.error")
       });
       return;
     }
@@ -601,7 +614,7 @@ export const RequestAccessForm = ({
 
     createNotification({
       type: "success",
-      text: "Successfully requested access"
+      text: t("approvals-page.request.requested")
     });
     form.reset();
     onSuccess?.();
@@ -619,7 +632,9 @@ export const RequestAccessForm = ({
             name="environmentSlug"
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="environmentSlug">Environment</FieldLabel>
+                <FieldLabel htmlFor="environmentSlug">
+                  {t("approvals-page.common.environment")}
+                </FieldLabel>
                 <Combobox
                   modal
                   options={currentProject?.environments ?? []}
@@ -637,9 +652,9 @@ export const RequestAccessForm = ({
                   getOptionValue={(environmentOption) => environmentOption.slug}
                   getOptionLabel={(environmentOption) => environmentOption.name}
                   id="environmentSlug"
-                  placeholder="Select an environment"
-                  searchPlaceholder="Search environments..."
-                  searchAriaLabel="Search environments"
+                  placeholder={t("approvals-page.request.select-environment")}
+                  searchPlaceholder={t("approvals-page.request.search-environments")}
+                  searchAriaLabel={t("approvals-page.request.search-environments-aria")}
                 />
               </Field>
             )}
@@ -650,7 +665,9 @@ export const RequestAccessForm = ({
             render={({ field, fieldState: { error } }) => {
               const secretPathField = (
                 <Field>
-                  <FieldLabel htmlFor="secretPath">Secret Path</FieldLabel>
+                  <FieldLabel htmlFor="secretPath">
+                    {t("approvals-page.common.secret-path")}
+                  </FieldLabel>
                   <Combobox
                     modal
                     options={selectablePaths}
@@ -661,9 +678,9 @@ export const RequestAccessForm = ({
                     id="secretPath"
                     isDisabled={!selectablePaths.length}
                     isError={Boolean(error)}
-                    placeholder="Select a secret path"
-                    searchPlaceholder="Search secret paths..."
-                    searchAriaLabel="Search secret paths"
+                    placeholder={t("approvals-page.request.select-secret-path-placeholder")}
+                    searchPlaceholder={t("approvals-page.request.search-secret-paths")}
+                    searchAriaLabel={t("approvals-page.request.search-secret-paths-aria")}
                   />
                   <FieldError errors={[error]} />
                 </Field>
@@ -676,18 +693,16 @@ export const RequestAccessForm = ({
                   <TooltipTrigger asChild>
                     <div className="w-full">{secretPathField}</div>
                   </TooltipTrigger>
-                  <TooltipContent>
-                    The selected environment doesn&apos;t have any policies.
-                  </TooltipContent>
+                  <TooltipContent>{t("approvals-page.request.no-policies")}</TooltipContent>
                 </Tooltip>
               );
             }}
           />
         </div>
         <Field>
-          <FieldLabel>Resources & Permissions</FieldLabel>
+          <FieldLabel>{t("approvals-page.request.resources")}</FieldLabel>
           {resourceFields.map((resourceField, index) => {
-            const config = RESOURCE_CONFIGS.find((c) => c.subject === resourceField.subject);
+            const config = resourceConfigs.find((c) => c.subject === resourceField.subject);
             if (!config) return null;
             const selectedValues = resources[index]?.actions ?? [];
 
@@ -710,7 +725,7 @@ export const RequestAccessForm = ({
                     size="xs"
                     variant="ghost-muted"
                     className="ml-auto"
-                    aria-label={`Remove ${config.label}`}
+                    aria-label={t("approvals-page.request.remove-resource", { name: config.label })}
                     onClick={() => removeResource(index)}
                   >
                     <XIcon />
@@ -754,7 +769,7 @@ export const RequestAccessForm = ({
                   className="border-dashed text-label hover:text-foreground"
                 >
                   <PlusIcon />
-                  Add resource type
+                  {t("approvals-page.request.add-resource")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -788,12 +803,12 @@ export const RequestAccessForm = ({
           name="note"
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor="note">Note</FieldLabel>
+              <FieldLabel htmlFor="note">{t("approvals-page.common.note")}</FieldLabel>
               <TextArea
                 id="note"
                 {...field}
                 maxLength={255}
-                placeholder="Add the reason for this access request..."
+                placeholder={t("approvals-page.request.note-placeholder")}
               />
             </Field>
           )}
@@ -805,7 +820,7 @@ export const RequestAccessForm = ({
           variant="project"
           isPending={form.formState.isSubmitting || requestAccess.isPending}
         >
-          Request Access
+          {t("approvals-page.access.request-access")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
           Cancel

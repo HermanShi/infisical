@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   CodeXmlIcon,
@@ -91,6 +92,7 @@ const ImportSecretsContent = ({
   onComplete,
   onClose
 }: ContentProps) => {
+  const { t } = useTranslation();
   const { permission } = useProjectPermission();
   const [parsedSecrets, setParsedSecrets] = useState<TParsedEnv | null>(null);
   const [isImporting, setIsImporting] = useToggle();
@@ -144,7 +146,7 @@ const ImportSecretsContent = ({
     if (!Object.keys(env).length) {
       createNotification({
         type: "error",
-        text: "No secrets found in the provided data."
+        text: t("secret-actions.import.no-secrets")
       });
       return;
     }
@@ -155,13 +157,13 @@ const ImportSecretsContent = ({
     (file?: File) => {
       if (!file) {
         createNotification({
-          text: "You can't inject files from VS Code. Click 'Reveal in finder', and drag your file directly from the directory where it's located.",
+          text: t("secret-actions.import.vscode-drag"),
           type: "error"
         });
         return;
       }
 
-      parseSecretFile(file, { onParsedSecrets: handleParsedSecrets, onCsvData: setCsvData });
+      parseSecretFile(file, { onParsedSecrets: handleParsedSecrets, onCsvData: setCsvData }, t);
     },
     [handleParsedSecrets]
   );
@@ -182,7 +184,7 @@ const ImportSecretsContent = ({
       });
 
       const slugToTagId = new Map<string, string>();
-      (projectTags || []).forEach((t) => slugToTagId.set(t.slug, t.id));
+      (projectTags || []).forEach((tag) => slugToTagId.set(tag.slug, tag.id));
 
       const missingSlugs = [...requestedSlugs].filter((slug) => !slugToTagId.has(slug));
       let skippedTagsCount = 0;
@@ -207,11 +209,18 @@ const ImportSecretsContent = ({
       }
 
       if (skippedTagsCount > 0) {
+        let skippedTagsKey = "secret-actions.import.tags-skipped-one";
+        if (canCreateTags) {
+          skippedTagsKey =
+            skippedTagsCount > 1
+              ? "secret-actions.import.tags-create-failed-other"
+              : "secret-actions.import.tags-create-failed-one";
+        } else if (skippedTagsCount > 1) {
+          skippedTagsKey = "secret-actions.import.tags-skipped-other";
+        }
         createNotification({
           type: "warning",
-          text: canCreateTags
-            ? `Failed to create ${skippedTagsCount} tag${skippedTagsCount > 1 ? "s" : ""}; those tags were skipped.`
-            : `${skippedTagsCount} tag${skippedTagsCount > 1 ? "s were" : " was"} skipped because ${skippedTagsCount > 1 ? "they don't" : "it doesn't"} exist and you don't have permission to create tags.`
+          text: t(skippedTagsKey, { count: skippedTagsCount })
         });
       }
 
@@ -351,21 +360,26 @@ const ImportSecretsContent = ({
       if (successEnvs.length) {
         createNotification({
           type: "success",
-          text: `Successfully uploaded ${secretCount} secret${secretCount > 1 ? "s" : ""} into ${successEnvs.join(", ")}`
+          text: t("secret-actions.import.uploaded", {
+            count: secretCount,
+            environments: successEnvs.join(", ")
+          })
         });
       }
 
       if (approvalEnvs.length) {
         createNotification({
           type: "info",
-          text: `Change request submitted for ${approvalEnvs.join(", ")}`
+          text: t("secret-actions.import.change-request", { environments: approvalEnvs.join(", ") })
         });
       }
 
       if (failedEnvs.length) {
         createNotification({
           type: "error",
-          text: `Failed to upload secrets into ${failedEnvs.join(", ")}`
+          text: t("secret-actions.import.upload-failed-into", {
+            environments: failedEnvs.join(", ")
+          })
         });
       }
 
@@ -378,7 +392,7 @@ const ImportSecretsContent = ({
       console.error(err);
       createNotification({
         type: "error",
-        text: "Failed to upload secrets"
+        text: t("secret-actions.import.upload-failed")
       });
     } finally {
       setIsImporting.off();
@@ -438,20 +452,20 @@ const ImportSecretsContent = ({
           className="min-h-0 flex-1 gap-0"
         >
           <SheetHeader className="border-0 p-0">
-            <SheetTitle className="sr-only">Upload Secrets</SheetTitle>
+            <SheetTitle className="sr-only">{t("secret-actions.import.upload-secrets")}</SheetTitle>
             <SheetDescription className="sr-only">
-              Upload a file or paste secret values, then review them before uploading.
+              {t("secret-actions.import.upload-description")}
             </SheetDescription>
             <TabsList
               variant="project"
-              aria-label="Secret import method"
+              aria-label={t("secret-actions.import.method")}
               className="h-auto min-h-12 px-4 data-[style=underline]:items-end"
             >
               <TabsTrigger value="upload" className="h-9">
-                Upload File
+                {t("secret-actions.import.upload-file")}
               </TabsTrigger>
               <TabsTrigger value="paste" className="h-9">
-                Paste Secrets
+                {t("secret-actions.import.paste-secrets")}
               </TabsTrigger>
             </TabsList>
           </SheetHeader>
@@ -470,7 +484,7 @@ const ImportSecretsContent = ({
                   <FileDropzone
                     isDisabled={!isAllowed}
                     accept=".txt,.env,.yml,.yaml,.json,.csv,.pfx,.pem,.crt"
-                    description=".env, .json, .yml, .csv, .pfx, .pem, or .crt"
+                    description={t("secret-actions.import.file-types")}
                     onFilesSelect={(files) => parseFile(files[0])}
                   />
                 )}
@@ -486,7 +500,7 @@ const ImportSecretsContent = ({
         </Tabs>
         <SheetFooter className="border-t">
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t("secret-actions.import.cancel")}
           </Button>
           {importMethod === "paste" && (
             <Button
@@ -496,7 +510,7 @@ const ImportSecretsContent = ({
               className="ml-auto"
               isDisabled={!isPasteDirty}
             >
-              Parse Secrets
+              {t("secret-actions.import.parse")}
             </Button>
           )}
         </SheetFooter>
@@ -507,10 +521,16 @@ const ImportSecretsContent = ({
   return (
     <>
       <SheetHeader>
-        <SheetTitle>Review & Upload Secrets</SheetTitle>
+        <SheetTitle>{t("secret-actions.import.review")}</SheetTitle>
         <SheetDescription>
-          {secretCount} secret{secretCount !== 1 ? "s" : ""} found. Select environments to upload
-          to.
+          {t(
+            secretCount === 1
+              ? "secret-actions.import.found-one"
+              : "secret-actions.import.found-other",
+            {
+              count: secretCount
+            }
+          )}
         </SheetDescription>
       </SheetHeader>
 
@@ -524,10 +544,10 @@ const ImportSecretsContent = ({
               <TableHeader className="sticky top-0 z-[1] after:pointer-events-none after:absolute after:inset-x-0 after:-top-px after:h-px after:bg-container">
                 <TableRow className="relative h-9">
                   <TableHead className="bg-container shadow-[inset_0_-1px_0_var(--color-border)]">
-                    Key
+                    {t("secret-actions.import.key")}
                   </TableHead>
                   <TableHead className="bg-container shadow-[inset_0_-1px_0_var(--color-border)]">
-                    Value
+                    {t("secret-actions.import.value")}
                   </TableHead>
                   <TableHead className="w-10 bg-container shadow-[inset_0_-1px_0_var(--color-border)]">
                     <IconButton variant="ghost" size="xs" onClick={toggleAllSecretVisibility}>
@@ -556,7 +576,7 @@ const ImportSecretsContent = ({
                                 setKeyOverrides((prev) => ({ ...prev, [key]: e.target.value }))
                               }
                               isError={!editedKey.trim()}
-                              placeholder="Secret key"
+                              placeholder={t("secret-actions.import.key-placeholder")}
                               className="h-7 font-mono text-xs"
                             />
                           ) : (
@@ -617,14 +637,18 @@ const ImportSecretsContent = ({
                                   <WrapTextIcon className="size-3.5" />
                                 </span>
                               </TooltipTrigger>
-                              <TooltipContent>Multi-line encoding enabled</TooltipContent>
+                              <TooltipContent>
+                                {t("secret-actions.import.multiline-enabled")}
+                              </TooltipContent>
                             </Tooltip>
                           )}
                         </div>
                       </TableCell>
                       <TableCell isTruncatable className="w-1/2 font-mono text-xs whitespace-pre">
                         {isVisible ? (
-                          secretData.value || <span className="text-muted">EMPTY</span>
+                          secretData.value || (
+                            <span className="text-muted">{t("secret-actions.import.empty")}</span>
+                          )
                         ) : (
                           <span className="tracking-widest">••••••••••••••••••••••</span>
                         )}
@@ -646,12 +670,14 @@ const ImportSecretsContent = ({
           </div>
           <Field>
             <FieldLabel htmlFor="target-environments">
-              Target Environments
+              {t("secret-actions.import.target-environments")}
               <Tooltip>
                 <TooltipTrigger>
                   <InfoIcon className="mb-0.5 inline-block size-3 text-accent" />
                 </TooltipTrigger>
-                <TooltipContent>The environments the secrets should be added to</TooltipContent>
+                <TooltipContent>
+                  {t("secret-actions.import.target-environments-help")}
+                </TooltipContent>
               </Tooltip>
             </FieldLabel>
             <FieldContent>
@@ -663,10 +689,10 @@ const ImportSecretsContent = ({
                 value={selectedEnvs}
                 onValueChange={setSelectedEnvs}
                 onClear={() => setSelectedEnvs([])}
-                placeholder="Select environments to upload to..."
-                searchPlaceholder="Search environments..."
-                searchAriaLabel="Search target environments"
-                clearAriaLabel="Clear target environments"
+                placeholder={t("secret-actions.import.select-environments")}
+                searchPlaceholder={t("secret-actions.import.search-environments")}
+                searchAriaLabel={t("secret-actions.import.search-target-environments")}
+                clearAriaLabel={t("secret-actions.import.clear-environments")}
                 getOptionLabel={(option) => option.name}
                 getOptionValue={(option) => option.slug}
               />
@@ -674,15 +700,13 @@ const ImportSecretsContent = ({
           </Field>
           <Field orientation="horizontal" className="w-fit">
             <FieldLabel>
-              Overwrite Existing Secrets
+              {t("secret-actions.import.overwrite")}
               <Tooltip>
                 <TooltipTrigger>
                   <InfoIcon className="mb-0.5 inline-block size-3 text-accent" />
                 </TooltipTrigger>
                 <TooltipContent className="max-w-md text-center">
-                  When enabled, secrets that already exist in the target environment will be updated
-                  with the imported values. When disabled, existing secrets will be skipped and only
-                  new secrets will be created.
+                  {t("secret-actions.import.overwrite-help")}
                 </TooltipContent>
               </Tooltip>
             </FieldLabel>
@@ -698,11 +722,11 @@ const ImportSecretsContent = ({
       <SheetFooter className="border-t">
         {!initialParsedSecrets && (
           <Button variant="outline" onClick={handleBack} className="mr-auto">
-            Back
+            {t("secret-actions.import.back")}
           </Button>
         )}
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t("secret-actions.import.cancel")}
         </Button>
         <Button
           variant="project"
@@ -710,7 +734,12 @@ const ImportSecretsContent = ({
           isDisabled={!selectedEnvs.length || isImporting || isWaitingForTags || hasInvalidKey}
           isPending={isImporting || isWaitingForTags}
         >
-          Upload {secretCount} Secret{secretCount !== 1 ? "s" : ""}
+          {t(
+            secretCount === 1
+              ? "secret-actions.import.upload-count-one"
+              : "secret-actions.import.upload-count-other",
+            { count: secretCount }
+          )}
         </Button>
       </SheetFooter>
     </>

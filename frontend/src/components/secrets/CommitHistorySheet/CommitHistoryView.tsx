@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import {
   ArrowDownWideNarrowIcon,
@@ -64,7 +65,8 @@ const isSameAuthorFilter = (a?: CommitAuthorFilter, b?: CommitAuthorFilter) =>
   a?.actorId === b?.actorId && a?.actorType === b?.actorType;
 
 const CommitRow = ({ commit, onSelect }: { commit: Commit; onSelect: () => void }) => {
-  const resourceSummary = formatCommitResourceSummary(commit.summary);
+  const { t } = useTranslation();
+  const resourceSummary = formatCommitResourceSummary(commit.summary, t);
 
   return (
     <button
@@ -74,7 +76,9 @@ const CommitRow = ({ commit, onSelect }: { commit: Commit; onSelect: () => void 
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-sm text-foreground">
-          {commit.message || <span className="text-muted italic">No message</span>}
+          {commit.message || (
+            <span className="text-muted italic">{t("commit-history.no-message")}</span>
+          )}
         </p>
         <div className="flex min-w-0 items-center gap-2 text-xs text-accent">
           <span className="min-w-0 truncate">{getAuthorName(commit)}</span>
@@ -85,9 +89,7 @@ const CommitRow = ({ commit, onSelect }: { commit: Commit; onSelect: () => void 
                   <InfoIcon className="size-3" />
                 </span>
               </TooltipTrigger>
-              <TooltipContent>
-                Generated automatically by the platform as part of an automated event.
-              </TooltipContent>
+              <TooltipContent>{t("commit-history.platform-generated")}</TooltipContent>
             </Tooltip>
           )}
           <span aria-hidden className="shrink-0 text-muted">
@@ -128,6 +130,7 @@ export const CommitHistoryView = ({
   secretPath,
   onSelectCommit
 }: Props) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 400);
   const [sort, setSort] = useState<"asc" | "desc">("desc");
@@ -158,7 +161,7 @@ export const CommitHistoryView = ({
       <SheetHeader className="gap-2">
         <SheetTitle className="flex items-center gap-2">
           <GitCommitHorizontalIcon className="size-4 text-project" />
-          Commit History
+          {t("commit-history.title")}
         </SheetTitle>
         <div className="flex items-center gap-2 text-xs text-accent">
           <Badge variant="neutral">{environmentName}</Badge>
@@ -169,7 +172,12 @@ export const CommitHistoryView = ({
                 &middot;
               </span>
               <span>
-                {data.total} {data.total === 1 ? "commit" : "commits"}
+                {t(
+                  data.total === 1
+                    ? "commit-history.commit-count-one"
+                    : "commit-history.commit-count",
+                  { count: data.total }
+                )}
               </span>
             </>
           )}
@@ -185,21 +193,27 @@ export const CommitHistoryView = ({
             <InputGroupInput
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search commits, keys, or folders..."
-              aria-label="Search commits"
+              placeholder={t("commit-history.search-placeholder")}
+              aria-label={t("commit-history.search-aria")}
             />
           </InputGroup>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="max-w-56">
                 <span className="min-w-0 truncate">
-                  Author: {selectedAuthor ? getAuthorFilterLabel(selectedAuthor) : "Anyone"}
+                  {t("commit-history.author", {
+                    name: selectedAuthor
+                      ? getAuthorFilterLabel(selectedAuthor)
+                      : t("commit-history.anyone")
+                  })}
                 </span>
                 <ChevronDownIcon />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-w-72">
-              <DropdownMenuItem onClick={() => setAuthor(undefined)}>Anyone</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setAuthor(undefined)}>
+                {t("commit-history.anyone")}
+              </DropdownMenuItem>
               {authors?.map((candidate) => (
                 <DropdownMenuItem
                   key={`${candidate.actorType}-${candidate.actorId ?? "none"}`}
@@ -213,25 +227,27 @@ export const CommitHistoryView = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                {sort === "desc" ? "Newest first" : "Oldest first"}
+                {sort === "desc"
+                  ? t("commit-history.newest-first")
+                  : t("commit-history.oldest-first")}
                 <ChevronDownIcon />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setSort("desc")}>
                 <ArrowDownWideNarrowIcon />
-                Newest First
+                {t("commit-history.newest-first-option")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setSort("asc")}>
                 <ArrowUpWideNarrowIcon />
-                Oldest First
+                {t("commit-history.oldest-first-option")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
 
         <ScrollableContent
-          aria-label="Commit history"
+          aria-label={t("commit-history.history-aria")}
           edgeBehavior="fade"
           outline={false}
           maxHeight="100%"
@@ -246,14 +262,12 @@ export const CommitHistoryView = ({
                 <EmptyMedia variant="icon">
                   <TriangleAlertIcon />
                 </EmptyMedia>
-                <EmptyTitle>Unable To Load Commit History</EmptyTitle>
-                <EmptyDescription>
-                  Something went wrong loading the commits for this path.
-                </EmptyDescription>
+                <EmptyTitle>{t("commit-history.load-error-title")}</EmptyTitle>
+                <EmptyDescription>{t("commit-history.load-error-description")}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button variant="outline" size="sm" onClick={() => refetch()}>
-                  Try Again
+                  {t("commit-history.try-again")}
                 </Button>
               </EmptyContent>
             </Empty>
@@ -265,11 +279,11 @@ export const CommitHistoryView = ({
                 <EmptyMedia variant="icon">
                   <GitCommitHorizontalIcon />
                 </EmptyMedia>
-                <EmptyTitle>No Commits Found</EmptyTitle>
+                <EmptyTitle>{t("commit-history.none-title")}</EmptyTitle>
                 <EmptyDescription>
                   {isFiltered
-                    ? "No commits match your search and filters."
-                    : "Changes to secrets and folders in this path will show up here."}
+                    ? t("commit-history.none-filtered")
+                    : t("commit-history.none-description")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -286,7 +300,12 @@ export const CommitHistoryView = ({
                       &middot;
                     </span>
                     <span className="text-xs text-accent">
-                      {group.commits.length} {group.commits.length === 1 ? "commit" : "commits"}
+                      {t(
+                        group.commits.length === 1
+                          ? "commit-history.commit-count-one"
+                          : "commit-history.commit-count",
+                        { count: group.commits.length }
+                      )}
                     </span>
                   </div>
                   <div className="relative flex flex-col gap-2 pl-6">
@@ -314,8 +333,9 @@ export const CommitHistoryView = ({
                 isDisabled={isFetchingNextPage}
                 isPending={isFetchingNextPage}
               >
-                Load {remainingCount > 0 ? remainingCount : ""}{" "}
-                {sort === "desc" ? "older" : "newer"} commits
+                {t(sort === "desc" ? "commit-history.load-older" : "commit-history.load-newer", {
+                  remaining: remainingCount > 0 ? remainingCount : ""
+                })}
               </Button>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   BanIcon,
   CheckIcon,
@@ -19,33 +20,34 @@ type Props = {
 };
 
 export const ResourceEnvironmentStatusCell = ({ status, hasOverride }: Props) => {
+  const { t } = useTranslation();
   let tooltipContent: string;
   let Icon: LucideIcon;
   let iconClassName: string;
 
   switch (status) {
     case "present":
-      tooltipContent = "Present in environment";
+      tooltipContent = t("secret-resources.env.present");
       iconClassName = "text-success";
       Icon = CheckIcon;
       break;
     case "missing":
-      tooltipContent = "Missing from environment";
+      tooltipContent = t("secret-resources.env.missing");
       iconClassName = "text-muted";
       Icon = MinusIcon;
       break;
     case "empty":
-      tooltipContent = "Empty value in environment";
+      tooltipContent = t("secret-resources.env.empty");
       iconClassName = "text-warning";
       Icon = CircleIcon;
       break;
     case "imported":
-      tooltipContent = "Imported into environment";
+      tooltipContent = t("secret-resources.env.imported");
       Icon = ImportIcon;
       iconClassName = "text-import";
       break;
     case "no-access":
-      tooltipContent = "You do not have permission to view this resource";
+      tooltipContent = t("secret-resources.env.no-access");
       iconClassName = "text-muted";
       Icon = BanIcon;
       break;
@@ -71,7 +73,7 @@ export const ResourceEnvironmentStatusCell = ({ status, hasOverride }: Props) =>
               <GitBranchIcon className="m-auto size-3 text-override" />
             </div>
           </TooltipTrigger>
-          <TooltipContent>Has personal override</TooltipContent>
+          <TooltipContent>{t("secret-resources.env.override")}</TooltipContent>
         </Tooltip>
       )}
       <Tooltip>

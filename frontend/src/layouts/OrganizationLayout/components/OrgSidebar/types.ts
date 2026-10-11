@@ -11,6 +11,7 @@ export const PROJECT_TYPE_PATH: Record<ProjectType, string> = {
 
 export type SubmenuItem = {
   label: string;
+  labelKey?: string;
   icon: React.ComponentType<{ className?: string }>;
   tab: string;
   badgeCount?: number;
@@ -20,6 +21,7 @@ export type SubmenuItem = {
 
 export type Submenu = {
   title: string;
+  titleKey?: string;
   items: SubmenuItem[];
   pathSuffix: string;
   defaultTab: string;

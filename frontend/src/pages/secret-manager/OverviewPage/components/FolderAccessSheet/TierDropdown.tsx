@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CheckIcon, ClockIcon, Trash2Icon } from "lucide-react";
 
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@app/components/v3";
@@ -22,44 +23,49 @@ export const TierDropdown = ({
   onSelectTier,
   onEditTemporaryAccess,
   onRemove,
-  removeLabel = "Remove access"
-}: Props) => (
-  <DropdownMenuContent align="end" className="w-72">
-    {headerNote && (
-      <p className="mb-1 border-b border-border px-3 py-2 text-xs leading-relaxed text-muted">
-        {headerNote}
-      </p>
-    )}
-    {FOLDER_ROLE_TIERS.map((tier) => (
-      <DropdownMenuItem
-        key={tier.value}
-        className="flex-col items-start gap-0.5"
-        onClick={() => onSelectTier(tier.value)}
-      >
-        <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          {tier.label}
-          {activeTier === tier.value && <CheckIcon className="text-project" />}
-        </span>
-        <span className="text-xs leading-relaxed text-muted">{tier.description}</span>
-      </DropdownMenuItem>
-    ))}
-    {activeTier && (
-      <>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onEditTemporaryAccess}>
-          <ClockIcon />
-          {temporaryLabel}
+  removeLabel
+}: Props) => {
+  const { t } = useTranslation();
+  const resolvedRemoveLabel = removeLabel ?? t("secret-resources.folder.remove-access");
+
+  return (
+    <DropdownMenuContent align="end" className="w-72">
+      {headerNote && (
+        <p className="mb-1 border-b border-border px-3 py-2 text-xs leading-relaxed text-muted">
+          {headerNote}
+        </p>
+      )}
+      {FOLDER_ROLE_TIERS.map((tier) => (
+        <DropdownMenuItem
+          key={tier.value}
+          className="flex-col items-start gap-0.5"
+          onClick={() => onSelectTier(tier.value)}
+        >
+          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            {t(tier.labelKey)}
+            {activeTier === tier.value && <CheckIcon className="text-project" />}
+          </span>
+          <span className="text-xs leading-relaxed text-muted">{t(tier.descriptionKey)}</span>
         </DropdownMenuItem>
-      </>
-    )}
-    {onRemove && (
-      <>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="danger" onClick={onRemove}>
-          <Trash2Icon />
-          {removeLabel}
-        </DropdownMenuItem>
-      </>
-    )}
-  </DropdownMenuContent>
-);
+      ))}
+      {activeTier && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onEditTemporaryAccess}>
+            <ClockIcon />
+            {temporaryLabel}
+          </DropdownMenuItem>
+        </>
+      )}
+      {onRemove && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="danger" onClick={onRemove}>
+            <Trash2Icon />
+            {resolvedRemoveLabel}
+          </DropdownMenuItem>
+        </>
+      )}
+    </DropdownMenuContent>
+  );
+};

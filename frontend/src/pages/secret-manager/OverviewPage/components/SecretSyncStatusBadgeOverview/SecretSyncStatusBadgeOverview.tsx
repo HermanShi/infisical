@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AlertTriangleIcon, CheckIcon, RefreshCwIcon } from "lucide-react";
 
@@ -34,6 +35,7 @@ type Props = {
 };
 
 export const SecretSyncStatusBadgeOverview = ({ environmentSlugs }: Props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { projectId } = useProject();
   const orgId = useParams({
@@ -69,35 +71,41 @@ export const SecretSyncStatusBadgeOverview = ({ environmentSlugs }: Props) => {
     if (runningSyncs.length > 0) {
       return {
         variant: "info",
-        label: runningSyncs.length === 1 ? "Syncing" : `Syncing (${runningSyncs.length})`,
+        label:
+          runningSyncs.length === 1
+            ? t("secret-resources.sync.syncing")
+            : t("secret-resources.sync.syncing-count", { count: runningSyncs.length }),
         Icon: RefreshCwIcon,
         isAnimated: true,
-        popoverTitle: "Currently Syncing"
+        popoverTitle: t("secret-resources.sync.currently-syncing")
       };
     }
 
     if (failedSyncs.length > 0) {
       return {
         variant: "danger",
-        label: failedSyncs.length === 1 ? "Sync Failed" : `Sync Failed (${failedSyncs.length})`,
+        label:
+          failedSyncs.length === 1
+            ? t("secret-resources.sync.failed")
+            : t("secret-resources.sync.failed-count", { count: failedSyncs.length }),
         Icon: AlertTriangleIcon,
         isAnimated: false,
-        popoverTitle: "Failed Syncs"
+        popoverTitle: t("secret-resources.sync.failed-list")
       };
     }
 
     if (succeededSyncs.length > 0) {
       return {
         variant: "success",
-        label: "Synced",
+        label: t("secret-resources.sync.synced"),
         Icon: CheckIcon,
         isAnimated: false,
-        popoverTitle: "All Syncs Succeeded"
+        popoverTitle: t("secret-resources.sync.all-succeeded")
       };
     }
 
     return null;
-  }, [filteredSyncs, runningSyncs, failedSyncs, succeededSyncs]);
+  }, [filteredSyncs, runningSyncs, failedSyncs, succeededSyncs, t]);
 
   if (!badgeState) return null;
 
@@ -136,9 +144,11 @@ export const SecretSyncStatusBadgeOverview = ({ environmentSlugs }: Props) => {
             <TableRow>
               <TableHead className="w-[15%] shadow-[inset_0_-1px_0_var(--color-border)]" />
               <TableHead className="w-[85%] shadow-[inset_0_-1px_0_var(--color-border)]">
-                Name
+                {t("secret-resources.table.name")}
               </TableHead>
-              <TableHead className="shadow-[inset_0_-1px_0_var(--color-border)]">Status</TableHead>
+              <TableHead className="shadow-[inset_0_-1px_0_var(--color-border)]">
+                {t("secret-resources.table.status")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -146,7 +156,9 @@ export const SecretSyncStatusBadgeOverview = ({ environmentSlugs }: Props) => {
               <TableRow key={sync.id} onClick={() => handleNavigateToSync(sync)}>
                 <TableCell>
                   <ProviderIcon
-                    alt={`${SECRET_SYNC_MAP[sync.destination].name} sync`}
+                    alt={t("secret-resources.sync.provider-alt", {
+                      name: SECRET_SYNC_MAP[sync.destination].name
+                    })}
                     icon={SECRET_SYNC_MAP[sync.destination].image}
                     className="h-5 w-5"
                   />

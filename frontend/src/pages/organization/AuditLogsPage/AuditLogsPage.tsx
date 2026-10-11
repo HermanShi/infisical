@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { PageHeader } from "@app/components/v2";
@@ -23,6 +24,7 @@ enum AuditLogsPageTabs {
 const AuditLogsTab = () => <LogsSection pageView />;
 
 export const AuditLogsPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isSubOrganization, currentOrg } = useOrganization();
   const { selectedTab } = useSearch({
@@ -30,8 +32,8 @@ export const AuditLogsPage = () => {
   });
 
   const tabs = [
-    { key: AuditLogsPageTabs.AuditLogs, label: "Audit Logs", component: AuditLogsTab },
-    { key: AuditLogsPageTabs.Streams, label: "External Log Streams", component: AuditLogStreamsTab }
+    { key: AuditLogsPageTabs.AuditLogs, label: t("audit-logs.tab-logs"), component: AuditLogsTab },
+    { key: AuditLogsPageTabs.Streams, label: t("audit-logs.tab-streams"), component: AuditLogStreamsTab }
   ];
 
   const activeTab = tabs.some((tab) => tab.key === selectedTab)
@@ -49,7 +51,7 @@ export const AuditLogsPage = () => {
   return (
     <div className="h-full bg-page">
       <Helmet>
-        <title>Infisical | Audit Logs</title>
+        <title>{t("audit-logs.page-title")}</title>
         <link rel="icon" href="/infisical.ico" />
         <meta property="og:image" content="/images/message.png" />
       </Helmet>
@@ -57,8 +59,8 @@ export const AuditLogsPage = () => {
         <div className="w-full max-w-8xl">
           <PageHeader
             scope={isSubOrganization ? "namespace" : "org"}
-            title={`${isSubOrganization ? "Sub-Organization" : "Organization"} Audit Logs`}
-            description="Audit logs for security and compliance teams to monitor information access."
+            title={isSubOrganization ? t("audit-logs.sub-org-title") : t("audit-logs.org-title")}
+            description={t("audit-logs.description")}
           >
             <LookingForOrgPageLink page="auditLogs" target="root" />
           </PageHeader>

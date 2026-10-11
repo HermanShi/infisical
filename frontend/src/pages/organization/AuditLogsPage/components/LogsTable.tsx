@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { useTranslation } from "react-i18next";
 import { Ban, FileText, Loader2Icon } from "lucide-react";
 
 import {
@@ -33,6 +34,7 @@ type Props = {
 const AUDIT_LOG_LIMIT = 30;
 
 export const LogsTable = ({ filter, refetchInterval, timezone }: Props) => {
+  const { t } = useTranslation();
   const { data: status } = useFetchServerStatus();
   const { popUp, handlePopUpOpen, handlePopUpToggle } = usePopUp(["logDetails"] as const);
 
@@ -64,8 +66,8 @@ export const LogsTable = ({ filter, refetchInterval, timezone }: Props) => {
           </EmptyMedia>
           <EmptyTitle>
             {status?.auditLogStorageDisabled
-              ? "Audit log storage is disabled"
-              : "No audit logs on file"}
+              ? t("audit-logs.storage-disabled")
+              : t("audit-logs.none")}
           </EmptyTitle>
         </EmptyHeader>
       </Empty>
@@ -82,8 +84,8 @@ export const LogsTable = ({ filter, refetchInterval, timezone }: Props) => {
                 {isLoading && <Loader2Icon className="size-3.5 animate-spin text-muted" />}
               </span>
             </TableHead>
-            <TableHead className="w-64">Timestamp</TableHead>
-            <TableHead>Event</TableHead>
+            <TableHead className="w-64">{t("common.timestamp")}</TableHead>
+            <TableHead>{t("common.event")}</TableHead>
             <TableHead variant="action" />
           </TableRow>
         </TableHeader>
@@ -132,10 +134,10 @@ export const LogsTable = ({ filter, refetchInterval, timezone }: Props) => {
               isPending={isFetchingNextPage}
               onClick={() => fetchNextPage()}
             >
-              Load More
+              {t("audit-logs.load-more")}
             </Button>
           ) : (
-            <span className="text-xs text-muted">End of logs</span>
+            <span className="text-xs text-muted">{t("audit-logs.end")}</span>
           )}
         </TableAttachedFooter>
       )}

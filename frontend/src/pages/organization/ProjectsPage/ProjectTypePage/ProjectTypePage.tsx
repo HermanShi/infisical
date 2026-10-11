@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { format } from "date-fns";
 import {
@@ -167,6 +168,7 @@ const ProjectTableHeaderRow = ({
   onSortChange: (column: SearchProjectSortBy, direction: TableSortDirection) => void;
   hasStatusColumn?: boolean;
 }) => {
+  const { t } = useTranslation();
   const nameSortDirection = getProjectSortDirection(
     SearchProjectSortBy.Name,
     orderBy,
@@ -192,19 +194,19 @@ const ProjectTableHeaderRow = ({
 
   return (
     <TableRow>
-      <TableHead aria-label="Icon" className="w-0" />
+      <TableHead aria-label={t("projects.icon")} className="w-0" />
       <TableHead
         sortDirection={nameSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.Name, direction)}
       >
-        Name
+        {t("projects.name")}
         <ChevronDownIcon className={getSortIconClassName(nameSortDirection)} />
       </TableHead>
       <TableHead
         sortDirection={descriptionSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.Description, direction)}
       >
-        Description
+        {t("projects.description")}
         <ChevronDownIcon className={getSortIconClassName(descriptionSortDirection)} />
       </TableHead>
       <TableHead
@@ -212,10 +214,10 @@ const ProjectTableHeaderRow = ({
         sortDirection={createdAtSortDirection}
         onSortChange={(direction) => onSortChange(SearchProjectSortBy.CreatedAt, direction)}
       >
-        Created
+        {t("projects.created")}
         <ChevronDownIcon className={getSortIconClassName(createdAtSortDirection)} />
       </TableHead>
-      <TableHead className="w-0">{hasStatusColumn ? "Status" : null}</TableHead>
+      <TableHead className="w-0">{hasStatusColumn ? t("projects.status") : null}</TableHead>
     </TableRow>
   );
 };
@@ -294,6 +296,7 @@ const ProjectTypeContent = ({
   projectType: ProjectType;
   orgId: string;
 }) => {
+  const { t } = useTranslation();
   const { subscription } = useSubscription();
   const { permission } = useOrgPermission();
   const canRequestAccess = permission.can(
@@ -327,12 +330,15 @@ const ProjectTypeContent = ({
     "requestAccessConfirmation"
   ] as const);
 
-  const typeTitle = getProjectTitle(projectType);
+  const typeTitle =
+    projectType === ProjectType.SecretManager
+      ? t("nav.secrets-management-title")
+      : getProjectTitle(projectType);
 
   return (
     <div className="mx-auto flex max-w-8xl flex-col gap-8">
       <Helmet>
-        <title>{typeTitle} Projects</title>
+        <title>{t("projects.type-projects-title", { type: typeTitle })}</title>
         <link rel="icon" href="/infisical.ico" />
       </Helmet>
       <PageHeader
@@ -342,7 +348,7 @@ const ProjectTypeContent = ({
         backLink={
           <Link to="/organizations/$orgId/projects" params={{ orgId }}>
             <ChevronLeftIcon aria-hidden className="size-4" />
-            Organization
+            {t("nav.organization")}
           </Link>
         }
       />
@@ -376,7 +382,7 @@ const ProjectTypeContent = ({
         paywallKey="organization.project-type"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="You have reached the maximum number of projects allowed on your current plan. Upgrade to Infisical Pro plan to add more projects."
+        text={t("projects.project-limit-reached")}
       />
     </div>
   );
@@ -401,6 +407,7 @@ const MyProjectsForType = ({
   onUpgradePlan,
   isAddingProjectsAllowed
 }: SubViewProps) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const [searchFilter, setSearchFilter] = useState("");
   const [projectsViewMode, setProjectsViewMode] = useState<ProjectsViewMode>(
@@ -494,7 +501,7 @@ const MyProjectsForType = ({
       <IconButton
         variant="ghost"
         size="xs"
-        aria-label="Remove from favorites"
+        aria-label={t("projects.remove-favorite")}
         className="text-warning hover:text-warning/75"
         onClick={(e) => {
           e.stopPropagation();
@@ -507,7 +514,7 @@ const MyProjectsForType = ({
       <IconButton
         variant="ghost-muted"
         size="xs"
-        aria-label="Add to favorites"
+        aria-label={t("projects.add-favorite")}
         onClick={(e) => {
           e.stopPropagation();
           addProjectToFavorites(workspace.id);
@@ -547,7 +554,9 @@ const MyProjectsForType = ({
                 </Link>
               </CardDescription>
               <p className="truncate text-sm leading-5 text-muted">
-                {getProjectTitle(workspace.type)}
+                {workspace.type === ProjectType.SecretManager
+                  ? t("nav.secrets-management-title")
+                  : getProjectTitle(workspace.type)}
               </p>
             </div>
           </div>
@@ -555,7 +564,7 @@ const MyProjectsForType = ({
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="line-clamp-2 text-sm leading-relaxed text-accent">
-            {workspace.description || <span className="text-muted italic">No description</span>}
+            {workspace.description || <span className="text-muted italic">{t("projects.no-description")}</span>}
           </p>
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             <span className="flex items-center gap-1.5 text-muted">
@@ -563,12 +572,12 @@ const MyProjectsForType = ({
               <span>
                 <span className="text-xs font-medium text-foreground">{environmentCount}</span>{" "}
                 <span className="text-xs">
-                  {environmentCount === 1 ? "Environment" : "Environments"}
+                  {environmentCount === 1 ? t("projects.environment") : t("projects.environments")}
                 </span>
               </span>
             </span>
             <span className="text-muted">
-              <span className="text-xs">Created </span>
+              <span className="text-xs">{t("projects.created")} </span>
               <span className="text-xs font-medium text-foreground">
                 {format(new Date(workspace.createdAt), "MMM d, yyyy")}
               </span>
@@ -702,8 +711,8 @@ const MyProjectsForType = ({
           <EmptyMedia variant="icon">
             <SearchIcon />
           </EmptyMedia>
-          <EmptyTitle>No projects match your search</EmptyTitle>
-          <EmptyDescription>Try a different search term.</EmptyDescription>
+          <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
+          <EmptyDescription>{t("projects.try-different-search")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -760,6 +769,7 @@ const AllProjectsForType = ({
   onUpgradePlan,
   isAddingProjectsAllowed
 }: SubViewProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentOrg } = useOrganization();
   const [searchFilter, setSearchFilter] = useState("");
@@ -925,7 +935,7 @@ const AllProjectsForType = ({
                     const joinedBadge = (
                       <Badge variant="info">
                         <CheckIcon />
-                        Joined
+                        {t("projects.joined")}
                       </Badge>
                     );
                     const adminAccessButton = (label: string) => (
@@ -963,17 +973,17 @@ const AllProjectsForType = ({
                           {joinedBadge}
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              {adminAccessButton("Become Admin")}
+                              {adminAccessButton(t("projects.become-admin"))}
                             </TooltipTrigger>
                             <TooltipContent>
-                              You have access through a group. Become a direct admin.
+                              {t("projects.become-direct-admin")}
                             </TooltipContent>
                           </Tooltip>
                         </div>
                       );
                     }
                     if (canAccessAllProjects) {
-                      return adminAccessButton("Join as Admin");
+                      return adminAccessButton(t("projects.join-as-admin"));
                     }
                     const requestedAt = pendingAccessRequestByProjectId?.get(workspace.id);
                     if (requestedAt) {
@@ -989,13 +999,12 @@ const AllProjectsForType = ({
                                 }}
                               >
                                 <ClockIcon />
-                                Requested
+                                {t("projects.requested")}
                               </button>
                             </Badge>
                           </TooltipTrigger>
                           <TooltipContent>
-                            Requested on {format(requestedAt, "MMM d, yyyy 'at' h:mm a")}. Click to
-                            resend.
+                            {t("projects.requested-on", { date: format(requestedAt, "MMM d, yyyy 'at' h:mm a") })}
                           </TooltipContent>
                         </Tooltip>
                       );
@@ -1009,7 +1018,7 @@ const AllProjectsForType = ({
                           handlePopUpOpen("requestAccessConfirmation", workspace);
                         }}
                       >
-                        Request Access
+                        {t("projects.request-access")}
                       </Button>
                     );
                   })()}
@@ -1027,8 +1036,8 @@ const AllProjectsForType = ({
           <EmptyMedia variant="icon">
             <SearchIcon />
           </EmptyMedia>
-          <EmptyTitle>No projects match your search</EmptyTitle>
-          <EmptyDescription>Try a different search term.</EmptyDescription>
+          <EmptyTitle>{t("projects.no-match")}</EmptyTitle>
+          <EmptyDescription>{t("projects.try-different-search")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     ) : (
@@ -1102,6 +1111,7 @@ const Toolbar = ({
   isAddingProjectsAllowed: boolean;
   isGridDisabled?: boolean;
 }) => {
+  const { t } = useTranslation();
   const searchInputRef = useRef<HTMLInputElement>(null);
   useSlashFocusSearch(searchInputRef);
 
@@ -1114,7 +1124,7 @@ const Toolbar = ({
           </InputGroupAddon>
           <InputGroupInput
             ref={searchInputRef}
-            placeholder="Search by project name..."
+            placeholder={t("projects.search-placeholder")}
             value={searchFilter}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -1132,7 +1142,7 @@ const Toolbar = ({
                   <IconButton
                     variant="outline"
                     size="sm"
-                    aria-label="Grid view"
+                    aria-label={t("projects.grid-view")}
                     className="rounded-r-none"
                     isDisabled
                   >
@@ -1140,13 +1150,13 @@ const Toolbar = ({
                   </IconButton>
                 </span>
               </TooltipTrigger>
-              <TooltipContent>Disabled across All Project view.</TooltipContent>
+              <TooltipContent>{t("projects.disabled-in-all-view")}</TooltipContent>
             </Tooltip>
           ) : (
             <IconButton
               variant={projectsViewMode === ProjectsViewMode.GRID ? "project" : "outline"}
               size="sm"
-              aria-label="Grid view"
+              aria-label={t("projects.grid-view")}
               className={projectsViewMode === ProjectsViewMode.GRID ? "z-10" : ""}
               onClick={() => onViewModeChange(ProjectsViewMode.GRID)}
             >
@@ -1156,7 +1166,7 @@ const Toolbar = ({
           <IconButton
             variant={projectsViewMode === ProjectsViewMode.LIST ? "project" : "outline"}
             size="sm"
-            aria-label="List view"
+            aria-label={t("projects.list-view")}
             onClick={() => onViewModeChange(ProjectsViewMode.LIST)}
           >
             <ListIcon />
@@ -1179,7 +1189,7 @@ const Toolbar = ({
                   }}
                 >
                   <PlusIcon />
-                  New Project
+                  {t("projects.new-project")}
                 </Button>
               )}
             </OrgPermissionCan>
@@ -1203,7 +1213,11 @@ const EmptyState = ({
   onUpgradePlan: () => void;
   isAddingProjectsAllowed: boolean;
 }) => {
-  const typeTitle = getProjectTitle(projectType);
+  const { t } = useTranslation();
+  const typeTitle =
+    projectType === ProjectType.SecretManager
+      ? t("nav.secrets-management-title")
+      : getProjectTitle(projectType);
 
   return (
     <Empty className="border">
@@ -1211,8 +1225,8 @@ const EmptyState = ({
         <EmptyMedia variant="icon">
           <ProductIcon />
         </EmptyMedia>
-        <EmptyTitle>No {typeTitle} projects yet</EmptyTitle>
-        <EmptyDescription>Create your first {typeTitle} project to get started.</EmptyDescription>
+        <EmptyTitle>{t("projects.no-projects-yet", { type: typeTitle })}</EmptyTitle>
+        <EmptyDescription>{t("projects.create-first-project", { type: typeTitle })}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <OrgPermissionCan I={OrgPermissionActions.Create} an={OrgPermissionSubjects.Project}>
@@ -1229,7 +1243,7 @@ const EmptyState = ({
               }}
             >
               <PlusIcon />
-              Create Project
+              {t("projects.create-project")}
             </Button>
           )}
         </OrgPermissionCan>

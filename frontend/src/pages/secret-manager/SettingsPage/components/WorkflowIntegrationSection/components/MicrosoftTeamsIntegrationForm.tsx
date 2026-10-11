@@ -1,5 +1,6 @@
-import { RefObject, useEffect } from "react";
+import { RefObject, useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Info } from "lucide-react";
@@ -44,53 +45,54 @@ const channelsSchema = z.object({
   channelIds: z.string().array()
 });
 
-const formSchema = z
-  .object({
-    microsoftTeamsIntegrationId: z.string().min(1, "Select a Microsoft Teams integration"),
-    isSecretRequestNotificationEnabled: z.boolean(),
-    isAccessRequestNotificationEnabled: z.boolean(),
-    secretRequestChannels: channelsSchema.optional(),
-    accessRequestChannels: channelsSchema.optional()
-  })
-  .superRefine((data, ctx) => {
-    if (data.isSecretRequestNotificationEnabled) {
-      if (!data?.secretRequestChannels?.teamId) {
-        ctx.addIssue({
-          path: ["secretRequestChannels", "teamId"],
-          code: z.ZodIssueCode.custom,
-          message: "Team is required"
-        });
+const createSchema = (t: (key: string) => string) =>
+  z
+    .object({
+      microsoftTeamsIntegrationId: z.string().min(1, t("settings-tabs.workflow.select-teams")),
+      isSecretRequestNotificationEnabled: z.boolean(),
+      isAccessRequestNotificationEnabled: z.boolean(),
+      secretRequestChannels: channelsSchema.optional(),
+      accessRequestChannels: channelsSchema.optional()
+    })
+    .superRefine((data, ctx) => {
+      if (data.isSecretRequestNotificationEnabled) {
+        if (!data?.secretRequestChannels?.teamId) {
+          ctx.addIssue({
+            path: ["secretRequestChannels", "teamId"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.workflow.team-required")
+          });
+        }
+
+        if (!data?.secretRequestChannels?.channelIds?.length) {
+          ctx.addIssue({
+            path: ["secretRequestChannels", "channelIds"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.workflow.channel-required")
+          });
+        }
       }
 
-      if (!data?.secretRequestChannels?.channelIds?.length) {
-        ctx.addIssue({
-          path: ["secretRequestChannels", "channelIds"],
-          code: z.ZodIssueCode.custom,
-          message: "At least one channel is required"
-        });
-      }
-    }
+      if (data.isAccessRequestNotificationEnabled) {
+        if (!data?.accessRequestChannels?.teamId) {
+          ctx.addIssue({
+            path: ["accessRequestChannels", "teamId"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.workflow.team-required")
+          });
+        }
 
-    if (data.isAccessRequestNotificationEnabled) {
-      if (!data?.accessRequestChannels?.teamId) {
-        ctx.addIssue({
-          path: ["accessRequestChannels", "teamId"],
-          code: z.ZodIssueCode.custom,
-          message: "Team is required"
-        });
+        if (!data?.accessRequestChannels?.channelIds?.length) {
+          ctx.addIssue({
+            path: ["accessRequestChannels", "channelIds"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.workflow.channel-required")
+          });
+        }
       }
+    });
 
-      if (!data?.accessRequestChannels?.channelIds?.length) {
-        ctx.addIssue({
-          path: ["accessRequestChannels", "channelIds"],
-          code: z.ZodIssueCode.custom,
-          message: "At least one channel is required"
-        });
-      }
-    }
-  });
-
-type TMicrosoftTeamsConfigForm = z.infer<typeof formSchema>;
+type TMicrosoftTeamsConfigForm = z.infer<ReturnType<typeof createSchema>>;
 
 type TChannelOption = {
   channelId: string;
@@ -104,6 +106,8 @@ type Props = {
 };
 
 export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }: Props) => {
+  const { t } = useTranslation();
+  const formSchema = useMemo(() => createSchema(t), [t]);
   const { currentProject } = useProject();
   const { data: microsoftTeamsConfig } = useGetWorkspaceWorkflowIntegrationConfig({
     projectId: currentProject?.id ?? "",
@@ -161,7 +165,7 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
 
     createNotification({
       type: "success",
-      text: "Saved Microsoft Teams integration settings"
+      text: t("settings-tabs.workflow.teams-saved")
     });
 
     onClose();
@@ -233,7 +237,9 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
           name={`${fieldPrefix}.teamId`}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
-              <FieldLabel htmlFor={`${fieldPrefix}-team`}>Microsoft Teams team</FieldLabel>
+              <FieldLabel htmlFor={`${fieldPrefix}-team`}>
+                {t("settings-tabs.workflow.teams-team")}
+              </FieldLabel>
               <FilterableSelect<MicrosoftTeamsIntegrationTeam>
                 inputId={`${fieldPrefix}-team`}
                 options={sortedTeams}
@@ -246,7 +252,9 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
                 getOptionValue={(option) => option.teamId}
                 getOptionLabel={(option) => option.teamName}
                 placeholder={
-                  isLoadingMicrosoftTeamsIntegrationTeams ? "Loading..." : "Select a team..."
+                  isLoadingMicrosoftTeamsIntegrationTeams
+                    ? t("settings-tabs.workflow.loading")
+                    : t("settings-tabs.workflow.select-team")
                 }
                 isLoading={isLoadingMicrosoftTeamsIntegrationTeams}
                 isError={Boolean(error)}
@@ -263,7 +271,9 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
           name={`${fieldPrefix}.channelIds`}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
-              <FieldLabel htmlFor={`${fieldPrefix}-channels`}>Microsoft Teams channels</FieldLabel>
+              <FieldLabel htmlFor={`${fieldPrefix}-channels`}>
+                {t("settings-tabs.workflow.teams-channels")}
+              </FieldLabel>
               <FilterableSelect
                 isMulti
                 inputId={`${fieldPrefix}-channels`}
@@ -276,7 +286,11 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
                 }
                 getOptionValue={(option) => option.channelId}
                 getOptionLabel={(option) => option.channelName}
-                placeholder={selectedTeamId ? "Select channels..." : "Select a team first"}
+                placeholder={
+                  selectedTeamId
+                    ? t("settings-tabs.workflow.select-channels")
+                    : t("settings-tabs.workflow.select-team-first")
+                }
                 isDisabled={!selectedTeamId}
                 isLoading={isLoadingMicrosoftTeamsIntegrationTeams}
                 isError={Boolean(error)}
@@ -304,19 +318,16 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
         {!isMicrosoftTeamsIntegrationsLoading && !hasMicrosoftTeamsIntegrations ? (
           <Alert>
             <Info />
-            <AlertTitle>No Microsoft Teams integrations connected</AlertTitle>
+            <AlertTitle>{t("settings-tabs.workflow.no-teams-title")}</AlertTitle>
             <AlertDescription>
-              <p>
-                Connect a Microsoft Teams tenant to your organization before configuring project
-                notifications.
-              </p>
+              <p>{t("settings-tabs.workflow.no-teams-desc")}</p>
               <Button asChild variant="outline" size="sm" className="mt-2">
                 <Link
                   to="/organizations/$orgId/integrations"
                   params={{ orgId: currentProject.orgId }}
                   search={{ selectedTab: "workflow-integrations" }}
                 >
-                  Go to organization integrations
+                  {t("settings-tabs.workflow.go-org")}
                 </Link>
               </Button>
             </AlertDescription>
@@ -328,7 +339,7 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
             render={({ field: { value, onChange }, fieldState: { error } }) => (
               <Field>
                 <FieldLabel htmlFor="microsoft-teams-integration">
-                  Microsoft Teams integration
+                  {t("settings-tabs.workflow.teams-integration")}
                 </FieldLabel>
                 <Select
                   value={value}
@@ -354,7 +365,9 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
                   >
                     <SelectValue
                       placeholder={
-                        isMicrosoftTeamsIntegrationsLoading ? "Loading..." : "Select an integration"
+                        isMicrosoftTeamsIntegrationsLoading
+                          ? t("settings-tabs.workflow.loading")
+                          : t("settings-tabs.workflow.select-integration")
                       }
                     />
                   </SelectTrigger>
@@ -382,16 +395,16 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
               render={({ field }) => (
                 <Field orientation="horizontal" className="items-center!">
                   <FieldContent>
-                    <FieldTitle>Secret approval requests</FieldTitle>
+                    <FieldTitle>{t("settings-tabs.workflow.secret-approvals")}</FieldTitle>
                     <FieldDescription>
-                      Send a notification when a secret approval request is opened.
+                      {t("settings-tabs.workflow.secret-approvals-desc")}
                     </FieldDescription>
                   </FieldContent>
                   <Toggle
                     variant="project"
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    aria-label="Secret approval request notifications"
+                    aria-label={t("settings-tabs.workflow.secret-approvals-aria")}
                   />
                 </Field>
               )}
@@ -403,16 +416,16 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
               render={({ field }) => (
                 <Field orientation="horizontal" className="items-center!">
                   <FieldContent>
-                    <FieldTitle>Access requests</FieldTitle>
+                    <FieldTitle>{t("settings-tabs.workflow.access-requests")}</FieldTitle>
                     <FieldDescription>
-                      Send a notification when an access request is opened.
+                      {t("settings-tabs.workflow.access-requests-desc")}
                     </FieldDescription>
                   </FieldContent>
                   <Toggle
                     variant="project"
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    aria-label="Access request notifications"
+                    aria-label={t("settings-tabs.workflow.access-requests-aria")}
                   />
                 </Field>
               )}
@@ -425,12 +438,12 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
         {onBack && (
           <Button type="button" variant="ghost" className="mr-auto" onClick={onBack}>
             <ChevronLeft />
-            Back
+            {t("settings-tabs.workflow.back")}
           </Button>
         )}
         <SheetClose asChild>
           <Button type="button" variant="ghost">
-            Cancel
+            {t("settings-tabs.workflow.cancel")}
           </Button>
         </SheetClose>
         <Button
@@ -439,7 +452,7 @@ export const MicrosoftTeamsIntegrationForm = ({ onClose, onBack, menuContainer }
           isPending={isSubmitting}
           isDisabled={!isDirty || isSubmitting || !hasMicrosoftTeamsIntegrations}
         >
-          Save
+          {t("settings-tabs.workflow.save")}
         </Button>
       </SheetFooter>
     </form>

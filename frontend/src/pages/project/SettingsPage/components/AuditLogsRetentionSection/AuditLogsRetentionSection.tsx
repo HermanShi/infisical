@@ -1,4 +1,5 @@
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -29,6 +30,7 @@ const formSchema = z.object({
 type TForm = z.infer<typeof formSchema>;
 
 export const AuditLogsRetentionSection = () => {
+  const { t } = useTranslation();
   const { mutateAsync: updateAuditLogsRetention } = useUpdateWorkspaceAuditLogsRetention();
 
   const { currentProject } = useProject();
@@ -53,7 +55,7 @@ export const AuditLogsRetentionSection = () => {
   const handleAuditLogsRetentionSubmit = async ({ auditLogsRetentionDays }: TForm) => {
     if (!subscription?.auditLogs) {
       handlePopUpOpen("upgradePlan", {
-        text: "Configuring audit logs retention can be unlocked if you upgrade to Infisical Pro plan."
+        text: t("settings.project-general.retention-unlock")
       });
 
       return;
@@ -61,7 +63,7 @@ export const AuditLogsRetentionSection = () => {
 
     if (subscription && auditLogsRetentionDays > subscription?.auditLogsRetentionDays) {
       handlePopUpOpen("upgradePlan", {
-        text: "Updating audit logs retention period to a higher value can be unlocked if you upgrade to Infisical Pro plan."
+        text: t("settings.project-general.retention-higher-unlock")
       });
 
       return;
@@ -73,7 +75,7 @@ export const AuditLogsRetentionSection = () => {
     });
 
     createNotification({
-      text: "Successfully updated audit logs retention period",
+      text: t("settings.project-general.retention-updated"),
       type: "success"
     });
   };
@@ -96,10 +98,10 @@ export const AuditLogsRetentionSection = () => {
       >
         <Card className="gap-0 overflow-hidden p-0">
           <CardHeader className="p-6">
-            <CardTitle className="font-alliance">Audit Logs Retention</CardTitle>
-            <CardDescription>
-              Set the number of days to keep your project audit logs.
-            </CardDescription>
+            <CardTitle className="font-alliance">
+              {t("settings.project-general.retention-title")}
+            </CardTitle>
+            <CardDescription>{t("settings.project-general.retention-description")}</CardDescription>
           </CardHeader>
           <CardContent className="max-w-xs px-6 pb-6">
             <Controller
@@ -108,7 +110,9 @@ export const AuditLogsRetentionSection = () => {
               name="auditLogsRetentionDays"
               render={({ field, fieldState: { error } }) => (
                 <Field className="max-w-xs" data-invalid={Boolean(error)}>
-                  <FieldLabel htmlFor="audit-logs-retention-days">Number of days</FieldLabel>
+                  <FieldLabel htmlFor="audit-logs-retention-days">
+                    {t("settings.project-general.number-of-days")}
+                  </FieldLabel>
                   <Input
                     id="audit-logs-retention-days"
                     {...field}
@@ -131,7 +135,7 @@ export const AuditLogsRetentionSection = () => {
               isPending={isSubmitting}
               isDisabled={!isAdmin || !isDirty}
             >
-              Save changes
+              {t("settings.project-general.save-changes")}
             </Button>
           </CardFooter>
         </Card>

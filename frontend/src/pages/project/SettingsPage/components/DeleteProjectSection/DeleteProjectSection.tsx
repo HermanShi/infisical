@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2Icon } from "lucide-react";
 
@@ -41,6 +42,7 @@ import { usePopUp } from "@app/hooks/usePopUp";
 const CONFIRM_KEYWORD = "confirm";
 
 export const DeleteProjectSection = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { popUp, handlePopUpOpen, handlePopUpClose, handlePopUpToggle } = usePopUp([
@@ -69,7 +71,7 @@ export const DeleteProjectSection = () => {
       });
 
       createNotification({
-        text: "Successfully deleted project",
+        text: t("settings.project-general.deleted"),
         type: "success"
       });
 
@@ -112,7 +114,9 @@ export const DeleteProjectSection = () => {
     });
 
     createNotification({
-      text: `Successfully ${state ? "enabled" : "disabled"} delete protection`,
+      text: state
+        ? t("settings.project-general.protection-enabled")
+        : t("settings.project-general.protection-disabled"),
       type: "success"
     });
   };
@@ -125,7 +129,7 @@ export const DeleteProjectSection = () => {
       variant="neutral"
       onClick={() => handlePopUpOpen("leaveWorkspace")}
     >
-      {`Leave ${currentProject?.name}`}
+      {t("settings.project-general.leave-named", { name: currentProject?.name })}
     </Button>
   );
 
@@ -141,7 +145,7 @@ export const DeleteProjectSection = () => {
         onClick={() => handlePopUpOpen("deleteWorkspace")}
       >
         <Trash2Icon />
-        {`Delete ${currentProject?.name}`}
+        {t("settings.project-general.delete-named", { name: currentProject?.name })}
       </Button>
     );
 
@@ -155,8 +159,8 @@ export const DeleteProjectSection = () => {
         </TooltipTrigger>
         <TooltipContent>
           {hasDeleteProtection
-            ? "Disable delete protection before deleting this project."
-            : "Updating delete protection."}
+            ? t("settings.project-general.disable-protection-first")
+            : t("settings.project-general.updating-protection")}
         </TooltipContent>
       </Tooltip>
     );
@@ -166,8 +170,12 @@ export const DeleteProjectSection = () => {
     <>
       <Card className="mb-6 gap-0 overflow-hidden p-0">
         <CardHeader className="p-6">
-          <CardTitle className="font-alliance">Delete Protection</CardTitle>
-          <CardDescription>Prevent this project from being accidentally deleted.</CardDescription>
+          <CardTitle className="font-alliance">
+            {t("settings.project-general.delete-protection")}
+          </CardTitle>
+          <CardDescription>
+            {t("settings.project-general.delete-protection-description")}
+          </CardDescription>
           <CardAction className="@xs:self-center">
             <ProjectPermissionCan
               I={ProjectPermissionActions.Edit}
@@ -179,7 +187,7 @@ export const DeleteProjectSection = () => {
                   variant="project"
                   checked={hasDeleteProtection}
                   disabled={!isAllowed || isUpdatingDeleteProtection}
-                  aria-label="Toggle delete protection"
+                  aria-label={t("settings.project-general.toggle-delete-protection")}
                   onCheckedChange={handleToggleDeleteProjectProtection}
                 />
               )}
@@ -189,16 +197,20 @@ export const DeleteProjectSection = () => {
         <CardFooter className="min-h-8 border-t border-neutral/15 bg-neutral/5 p-4 pl-6">
           <p className="text-sm text-muted">
             {hasDeleteProtection
-              ? "Delete protection is enabled. Disable it before deleting this project."
-              : "Delete protection is disabled. This project can be deleted by members with permission."}
+              ? t("settings.project-general.delete-protection-on")
+              : t("settings.project-general.delete-protection-off")}
           </p>
         </CardFooter>
       </Card>
 
       <Card className="mb-6 gap-0 overflow-hidden p-0">
         <CardHeader className="p-6">
-          <CardTitle className="font-alliance">Leave Project</CardTitle>
-          <CardDescription>Remove your access to this project and its contents.</CardDescription>
+          <CardTitle className="font-alliance">
+            {t("settings.project-general.leave-project")}
+          </CardTitle>
+          <CardDescription>
+            {t("settings.project-general.leave-project-description")}
+          </CardDescription>
         </CardHeader>
         <CardFooter className="min-h-8 justify-end border-t border-neutral/15 bg-neutral/5 p-4">
           {isDirectMember ? (
@@ -209,9 +221,7 @@ export const DeleteProjectSection = () => {
                 {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable wrapper required so the tooltip explains why the inner button is disabled */}
                 <span tabIndex={0}>{leaveButton}</span>
               </TooltipTrigger>
-              <TooltipContent>
-                You&apos;re a member through a group. Leave the group to remove access.
-              </TooltipContent>
+              <TooltipContent>{t("settings.project-general.leave-via-group")}</TooltipContent>
             </Tooltip>
           )}
         </CardFooter>
@@ -219,8 +229,10 @@ export const DeleteProjectSection = () => {
 
       <Card className="mb-6 gap-0 overflow-hidden border-danger/25 p-0">
         <CardHeader className="p-6">
-          <CardTitle className="font-alliance">Danger Zone</CardTitle>
-          <CardDescription>Permanently delete this project and all of its data.</CardDescription>
+          <CardTitle className="font-alliance">
+            {t("settings.project-general.danger-zone")}
+          </CardTitle>
+          <CardDescription>{t("settings.project-general.danger-zone-description")}</CardDescription>
         </CardHeader>
         <CardFooter className="min-h-8 justify-end border-t border-danger/15 bg-danger/5 p-4">
           <ProjectPermissionCan
@@ -239,24 +251,29 @@ export const DeleteProjectSection = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to delete this project?</AlertDialogTitle>
+            <AlertDialogTitle>{t("settings.project-general.confirm-delete")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <Alert variant="danger" appearance="borderless">
                 <AlertContent>
-                  Permanently delete {currentProject?.name} and all of its data. This action is not
-                  reversible.
+                  {t("settings.project-general.confirm-delete-detail", {
+                    name: currentProject?.name
+                  })}
                 </AlertContent>
               </Alert>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogConfirmationField
-            inputProps={{ placeholder: `Type ${CONFIRM_KEYWORD} here` }}
+            inputProps={{
+              placeholder: t("settings.project-general.type-keyword", { keyword: CONFIRM_KEYWORD })
+            }}
             onConfirm={() => {
               if (!isDeleting) handleDeleteWorkspaceSubmit();
             }}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={isDeleting}>
+              {t("settings.project-general.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               isPending={isDeleting}
@@ -265,7 +282,7 @@ export const DeleteProjectSection = () => {
                 handleDeleteWorkspaceSubmit();
               }}
             >
-              Delete Project
+              {t("settings.project-general.delete-project")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -278,24 +295,29 @@ export const DeleteProjectSection = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to leave this project?</AlertDialogTitle>
+            <AlertDialogTitle>{t("settings.project-general.confirm-leave")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <Alert variant="warning" appearance="borderless">
                 <AlertContent>
-                  Leaving {currentProject?.name} removes your access to the project and its
-                  contents.
+                  {t("settings.project-general.confirm-leave-detail", {
+                    name: currentProject?.name
+                  })}
                 </AlertContent>
               </Alert>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogConfirmationField
-            inputProps={{ placeholder: `Type ${CONFIRM_KEYWORD} here` }}
+            inputProps={{
+              placeholder: t("settings.project-general.type-keyword", { keyword: CONFIRM_KEYWORD })
+            }}
             onConfirm={() => {
               if (!isLeaving) handleLeaveWorkspaceSubmit();
             }}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={isLeaving}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={isLeaving}>
+              {t("settings.project-general.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="warning"
               isPending={isLeaving}
@@ -304,7 +326,7 @@ export const DeleteProjectSection = () => {
                 handleLeaveWorkspaceSubmit();
               }}
             >
-              Leave Project
+              {t("settings.project-general.leave-project")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

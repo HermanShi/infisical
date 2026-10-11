@@ -50,6 +50,24 @@ export const getLicenseKeyConfig = (
   return { isValid: false };
 };
 
+// Local preview only. INFISICAL_DEV_UNLOCK_FEATURES=true opens the self-hosted
+// feature flags so the UI can be reviewed. It does not validate a license.
+const devFeatureOverrides = (): Partial<TFeatureSet> =>
+  process.env.INFISICAL_DEV_UNLOCK_FEATURES === "true"
+    ? {
+        auditLogs: true,
+        auditLogsRetentionDays: 30,
+        auditLogStreams: true,
+        gateway: true,
+        gatewayPool: true,
+        dynamicSecret: true,
+        secretRotation: true,
+        secretAccessInsights: true,
+        pitRecovery: true,
+        enterpriseAppConnections: true
+      }
+    : {};
+
 export const getDefaultOnPremFeatures = (): TFeatureSet => ({
   _id: null,
   slug: null,
@@ -137,7 +155,8 @@ export const getDefaultOnPremFeatures = (): TFeatureSet => ({
   secretsTemporaryAccess: null,
   enterprisePamAccount: null,
   crossProjectSecretSharing: false,
-  secretsFolderRbac: false
+  secretsFolderRbac: false,
+  ...devFeatureOverrides()
 });
 
 export const getEnforcedIdentityLimit = (plan: TFeatureSet): number | null => {

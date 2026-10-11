@@ -53,8 +53,8 @@ export const ProjectsPage = () => {
       <PageHeader
         className="mb-6 md:mb-10"
         scope={isSubOrganization ? "namespace" : "org"}
-        title={`${isSubOrganization ? "Sub-Organization" : "Organization"} Overview`}
-        description="Your team's complete security toolkit — organized and ready when you need them."
+        title={isSubOrganization ? t("projects.sub-org-overview") : t("projects.org-overview")}
+        description={t("projects.org-overview-description")}
       />
       <DismissableAlert
         variant="info"
@@ -62,18 +62,18 @@ export const ProjectsPage = () => {
         actionKey="secret_sharing_moved_banner_dismissed"
       >
         <InfoIcon />
-        <AlertTitle>Secret Sharing Has Moved</AlertTitle>
+        <AlertTitle>{t("projects.secret-sharing-moved-title")}</AlertTitle>
         <AlertDescription>
           <p>
-            Secret sharing now lives under Secrets Management. Go to{" "}
+            {t("projects.secret-sharing-moved-prefix")}{" "}
             <Link
               to="/organizations/$orgId/projects/secret-management/secret-sharing"
               params={{ orgId: currentOrg.id }}
               className="inline underline hover:opacity-80"
             >
-              Secret Sharing
+              {t("projects.secret-sharing")}
             </Link>
-            .
+            {t("projects.secret-sharing-moved-suffix")}
           </p>
         </AlertDescription>
       </DismissableAlert>

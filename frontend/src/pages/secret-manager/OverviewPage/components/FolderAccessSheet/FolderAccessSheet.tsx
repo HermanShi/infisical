@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FolderIcon, SearchIcon, UsersIcon } from "lucide-react";
 
 import { createNotification } from "@app/components/notifications";
@@ -38,7 +39,7 @@ import {
 import { analytics, AnalyticsEvent } from "@app/lib/analytics";
 
 import { AddFolderAccessSheet } from "./AddFolderAccessSheet";
-import { FOLDER_ROLE_TIER_LABELS } from "./folder-access.const";
+import { FOLDER_ROLE_TIER_LABEL_KEYS } from "./folder-access.const";
 import {
   byAdminThenName,
   TFolderAccessActor,
@@ -68,6 +69,7 @@ export const FolderAccessSheet = ({
   folderPath,
   environmentName
 }: Props) => {
+  const { t } = useTranslation();
   const { currentOrg } = useOrganization();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 300);
@@ -98,7 +100,7 @@ export const FolderAccessSheet = ({
     () =>
       [
         ...(users?.users ?? []).map(toUserActor),
-        ...(identities?.identities ?? []).map(toIdentityActor)
+        ...(identities?.identities ?? []).map((identity) => toIdentityActor(identity, t))
       ].sort(byAdminThenName),
     [users, identities]
   );
@@ -115,19 +117,19 @@ export const FolderAccessSheet = ({
     if (rosterCount === 0) {
       return isSearching
         ? {
-            title: "No matches found",
-            description: "No users or machine identities match your search."
+            title: t("secret-resources.folder.no-matches"),
+            description: t("secret-resources.folder.no-matches-description")
           }
         : {
-            title: "No project members",
-            description: "This project has no users or machine identities to grant access to."
+            title: t("secret-resources.folder.no-members"),
+            description: t("secret-resources.folder.no-members-description")
           };
     }
     return {
-      title: "No access on this page",
+      title: t("secret-resources.folder.no-access-page"),
       description: isSearching
-        ? "None of the members matching your search on this page have access to this folder. Check another page, or refine your search."
-        : `None of project members ${pageStart}–${pageEnd} have access to this folder. Check another page, or search for someone by name.`
+        ? t("secret-resources.folder.no-access-search-page")
+        : t("secret-resources.folder.no-access-page-range", { start: pageStart, end: pageEnd })
     };
   })();
 
@@ -137,12 +139,12 @@ export const FolderAccessSheet = ({
 
   const setTier = (actor: TFolderAccessActor, permission: SecretFolderRole) => {
     const target = { projectId, environmentSlug, secretPath: folderPath };
-    const tierLabel = FOLDER_ROLE_TIER_LABELS[permission];
+    const tierLabel = t(FOLDER_ROLE_TIER_LABEL_KEYS[permission]);
     const onSuccess = () =>
       notifySuccess(
         actor.access
-          ? `Updated ${actor.name} to ${tierLabel} on this folder`
-          : `Granted ${actor.name} ${tierLabel} access to this folder`
+          ? t("secret-resources.folder.updated", { name: actor.name, tier: tierLabel })
+          : t("secret-resources.folder.granted", { name: actor.name, tier: tierLabel })
       );
 
     if (actor.type === "user") {
@@ -161,8 +163,11 @@ export const FolderAccessSheet = ({
     const onSuccess = () =>
       notifySuccess(
         type.isTemporary
-          ? `${actor.name}'s folder access now expires in ${type.temporaryRange}`
-          : `Removed the expiration on ${actor.name}'s folder access`
+          ? t("secret-resources.folder.expiration-set", {
+              name: actor.name,
+              range: type.temporaryRange
+            })
+          : t("secret-resources.folder.expiration-removed", { name: actor.name })
       );
 
     if (actor.type === "user")
@@ -173,7 +178,7 @@ export const FolderAccessSheet = ({
   const removeAccess = (actor: TFolderAccessActor) => {
     const target = { projectId, environmentSlug, secretPath: folderPath };
     const onSuccess = () => {
-      notifySuccess(`Removed ${actor.name}'s folder access`);
+      notifySuccess(t("secret-resources.folder.removed", { name: actor.name }));
       setRemovalActor(null);
     };
 
@@ -188,7 +193,7 @@ export const FolderAccessSheet = ({
         <SheetContent className="gap-y-0 sm:max-w-[640px]">
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
-              Manage Permissions
+              {t("secret-resources.folder.manage-title")}
               <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/access-controls/folder-rbac" />
             </SheetTitle>
             <div className="mt-2 flex min-w-0 items-center gap-2 text-xs">
@@ -213,7 +218,7 @@ export const FolderAccessSheet = ({
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search users & machine identities..."
+                  placeholder={t("secret-resources.folder.search-placeholder")}
                 />
               </InputGroup>
               <Button
@@ -229,7 +234,7 @@ export const FolderAccessSheet = ({
                   );
                 }}
               >
-                Add Access
+                {t("secret-resources.folder.add-access")}
               </Button>
             </div>
 
@@ -283,7 +288,11 @@ export const FolderAccessSheet = ({
                 onChangePage={setPage}
                 onChangePerPage={() => {}}
                 perPageList={[PER_PAGE]}
-                startAdornment={<span className="text-xs text-muted">Project members</span>}
+                startAdornment={
+                  <span className="text-xs text-muted">
+                    {t("secret-resources.folder.project-members")}
+                  </span>
+                }
               />
             )}
           </div>

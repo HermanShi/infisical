@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Ellipsis, PencilIcon, Trash2Icon } from "lucide-react";
 
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export const AuditLogStreamRow = ({ logStream, onDelete, onEditCredentials }: Props) => {
+  const { t } = useTranslation();
   const { id, provider } = logStream;
 
   const providerDetails = AUDIT_LOG_STREAM_PROVIDER_MAP[provider];
@@ -65,7 +67,7 @@ export const AuditLogStreamRow = ({ logStream, onDelete, onEditCredentials }: Pr
         <div className="flex items-center justify-end gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <IconButton aria-label="Options" variant="ghost" size="xs">
+              <IconButton aria-label={t("audit-logs.options")} variant="ghost" size="xs">
                 <Ellipsis />
               </IconButton>
             </DropdownMenuTrigger>
@@ -77,7 +79,7 @@ export const AuditLogStreamRow = ({ logStream, onDelete, onEditCredentials }: Pr
                     onClick={() => onEditCredentials(logStream)}
                   >
                     <PencilIcon />
-                    Edit
+                    {t("audit-logs.edit")}
                   </DropdownMenuItem>
                 )}
               </OrgPermissionCan>
@@ -89,7 +91,7 @@ export const AuditLogStreamRow = ({ logStream, onDelete, onEditCredentials }: Pr
                     onClick={() => onDelete(logStream)}
                   >
                     <Trash2Icon />
-                    Delete Stream
+                    {t("audit-logs.delete-stream")}
                   </DropdownMenuItem>
                 )}
               </OrgPermissionCan>

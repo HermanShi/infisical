@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { GlobeIcon, SearchIcon, XIcon } from "lucide-react";
 
 import {
@@ -29,6 +30,7 @@ export const ResourceSearchInput = ({
   isSingleEnv,
   ...props
 }: Props) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isOptionHighlighted, setIsOptionHighlighted] = useState(false);
@@ -85,8 +87,8 @@ export const ResourceSearchInput = ({
                 autoComplete="off"
                 placeholder={
                   isSingleEnv
-                    ? "Search by secret, folder, tag or metadata..."
-                    : "Search by secret or folder name..."
+                    ? t("secret-actions.search.by-metadata")
+                    : t("secret-actions.search.by-name")
                 }
                 value={inputValue}
                 onChange={(e) => {
@@ -124,7 +126,10 @@ export const ResourceSearchInput = ({
               />
               {hasSearch && (
                 <InputGroupAddon align="inline-end">
-                  <InputGroupButton aria-label="Clear search" onClick={handleClear}>
+                  <InputGroupButton
+                    aria-label={t("secret-actions.search.clear")}
+                    onClick={handleClear}
+                  >
                     <XIcon />
                   </InputGroupButton>
                 </InputGroupAddon>
@@ -167,7 +172,9 @@ export const ResourceSearchInput = ({
           >
             <GlobeIcon className="size-4 shrink-0 text-muted" />
             <span className="truncate">
-              {hasSearch ? `Search all folders for "${inputValue.trim()}"` : "Search all folders"}
+              {hasSearch
+                ? t("secret-actions.search.all-folders-for", { query: inputValue.trim() })
+                : t("secret-actions.search.all-folders")}
             </span>
           </button>
         </PopoverContent>

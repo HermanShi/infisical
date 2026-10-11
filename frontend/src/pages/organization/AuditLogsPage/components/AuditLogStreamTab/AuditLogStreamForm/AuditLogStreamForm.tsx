@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { createNotification } from "@app/components/notifications";
 import { AUDIT_LOG_STREAM_PROVIDER_MAP } from "@app/helpers/auditLogStreams";
@@ -42,13 +43,14 @@ type UpdateFormProps = FormProps & {
 };
 
 const CreateForm = ({ provider, onComplete }: CreateFormProps) => {
+  const { t } = useTranslation();
   const createAuditLogStream = useCreateAuditLogStream();
   const { name: providerName } = AUDIT_LOG_STREAM_PROVIDER_MAP[provider];
 
   const onSubmit = async (formData: AuditLogStreamFormData) => {
     const logStream = await createAuditLogStream.mutateAsync(normalizeFilters(formData));
     createNotification({
-      text: `Successfully created ${providerName} Log Stream`,
+      text: t("audit-logs.created", { provider: providerName }),
       type: "success"
     });
     onComplete(logStream);
@@ -73,6 +75,7 @@ const CreateForm = ({ provider, onComplete }: CreateFormProps) => {
 };
 
 const UpdateForm = ({ auditLogStream, onComplete }: UpdateFormProps) => {
+  const { t } = useTranslation();
   const updateAuditLogStream = useUpdateAuditLogStream();
   const { name: providerName } = AUDIT_LOG_STREAM_PROVIDER_MAP[auditLogStream.provider];
 
@@ -82,7 +85,7 @@ const UpdateForm = ({ auditLogStream, onComplete }: UpdateFormProps) => {
       ...normalizeFilters(formData)
     });
     createNotification({
-      text: `Successfully updated ${providerName} Log Stream`,
+      text: t("audit-logs.updated", { provider: providerName }),
       type: "success"
     });
     onComplete(connection);

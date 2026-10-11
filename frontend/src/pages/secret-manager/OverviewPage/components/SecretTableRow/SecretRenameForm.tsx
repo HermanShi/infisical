@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Trans, useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LockIcon, TriangleAlertIcon } from "lucide-react";
@@ -41,13 +42,15 @@ type Props = {
   getSecretByKey: (slug: string, key: string) => SecretV3RawSanitized | undefined;
 };
 
-export const formSchema = z.object({
-  key: z.string().trim().min(1, { message: "Secret key is required" })
-});
+const buildFormSchema = (message: string) =>
+  z.object({
+    key: z.string().trim().min(1, { message })
+  });
 
-type TFormSchema = z.infer<typeof formSchema>;
+type TFormSchema = z.infer<ReturnType<typeof buildFormSchema>>;
 
 function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath }: Props) {
+  const { t } = useTranslation();
   const { currentProject, projectId } = useProject();
   const { permission } = useProjectPermission();
 
@@ -92,7 +95,7 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
   } = useForm<TFormSchema>({
     defaultValues: { key: secretKey },
     values: { key: secretKey },
-    resolver: zodResolver(formSchema)
+    resolver: zodResolver(buildFormSchema(t("secret-row.secret-key-required")))
   });
 
   useEffect(() => {
@@ -107,7 +110,7 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
     if (!data.key) {
       createNotification({
         type: "error",
-        text: "Secret name cannot be empty"
+        text: t("secret-row.name-empty")
       });
       return;
     }
@@ -131,13 +134,13 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
       .then(() => {
         createNotification({
           type: "success",
-          text: "Successfully renamed the secret"
+          text: t("secret-row.renamed")
         });
       })
       .catch(() => {
         createNotification({
           type: "error",
-          text: "Error renaming the secret"
+          text: t("secret-row.rename-failed")
         });
       });
   };
@@ -151,7 +154,7 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
         control={control}
         render={({ field, fieldState: { error } }) => (
           <Field data-invalid={Boolean(error)}>
-            <FieldLabel htmlFor="secret-name">Name</FieldLabel>
+            <FieldLabel htmlFor="secret-name">{t("secret-row.name")}</FieldLabel>
             <FieldContent>
               <InputGroup>
                 <InputGroupInput
@@ -172,11 +175,11 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
                   <InputGroupAddon align="inline-end">
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <button type="button" aria-label="Why this name is read only">
+                        <button type="button" aria-label={t("secret-row.why-read-only")}>
                           <LockIcon />
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Read only</TooltipContent>
+                      <TooltipContent>{t("secret-row.read-only")}</TooltipContent>
                     </Tooltip>
                   </InputGroupAddon>
                 )}
@@ -187,16 +190,18 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
                     <InputGroupAddon align="inline-end">
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <button type="button" aria-label="About whitespace in this secret name">
+                          <button type="button" aria-label={t("secret-row.about-whitespace")}>
                             <TriangleAlertIcon className="text-warning" />
                           </button>
                         </TooltipTrigger>
                         <TooltipContent className="max-w-72">
-                          Secret key contains whitespaces. If this is the desired format, use{" "}
-                          <code className="rounded-sm bg-container px-1 py-0.5">
-                            {encodeURIComponent(secretKey.trim())}
-                          </code>{" "}
-                          when making API requests.
+                          <Trans
+                            i18nKey="secret-row.whitespace-warning"
+                            values={{ encoded: encodeURIComponent(secretKey.trim()) }}
+                            components={{
+                              1: <code className="rounded-sm bg-container px-1 py-0.5" />
+                            }}
+                          />
                         </TooltipContent>
                       </Tooltip>
                     </InputGroupAddon>
@@ -209,7 +214,7 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
       />
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="ghost">Cancel</Button>
+          <Button variant="ghost">{t("secret-row.cancel")}</Button>
         </DialogClose>
         <Button
           type="submit"
@@ -217,7 +222,7 @@ function SecretRenameForm({ environments, getSecretByKey, secretKey, secretPath 
           isPending={isSubmitting}
           variant="project"
         >
-          Update Name
+          {t("secret-row.update-name")}
         </Button>
       </DialogFooter>
     </form>

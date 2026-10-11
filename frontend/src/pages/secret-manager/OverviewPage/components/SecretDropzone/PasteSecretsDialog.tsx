@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoIcon } from "lucide-react";
 import { z } from "zod";
@@ -25,6 +26,7 @@ type ContentProps = {
 export const PASTE_SECRETS_FORM_ID = "paste-secrets-form";
 
 export const PasteSecretsContent = ({ onParsedSecrets, onDirtyChange }: ContentProps) => {
+  const { t } = useTranslation();
   const {
     handleSubmit,
     register,
@@ -43,7 +45,7 @@ export const PasteSecretsContent = ({ onParsedSecrets, onDirtyChange }: ContentP
 
     if (!Object.keys(env).length) {
       setError("value", {
-        message: "No secrets found. Please make sure the provided format is valid."
+        message: t("secret-actions.import.invalid-format")
       });
       setFocus("value");
       return;
@@ -61,7 +63,7 @@ export const PasteSecretsContent = ({ onParsedSecrets, onDirtyChange }: ContentP
     >
       <Field>
         <FieldLabel>
-          Secret Values
+          {t("secret-actions.import.secret-values")}
           <Tooltip>
             <TooltipTrigger asChild>
               <InfoIcon className="size-3 text-muted" />
@@ -69,15 +71,13 @@ export const PasteSecretsContent = ({ onParsedSecrets, onDirtyChange }: ContentP
             <TooltipContent className="max-w-lg py-3 whitespace-pre-line">
               <div className="flex flex-col gap-2">
                 <div>
-                  <p>Example Formats:</p>
+                  <p>{t("secret-actions.import.example-formats")}</p>
                   <p className="text-xs text-muted">
-                    Each entry&apos;s key becomes the secret name and its value becomes the secret
-                    value.
+                    {t("secret-actions.import.format-explanation")}
                   </p>
                 </div>
                 <pre className="rounded-md bg-container p-3 text-xs">
-                  {/* eslint-disable-next-line react/jsx-no-comment-textnodes */}
-                  <p className="text-muted">// .json — {"{ <secret-name>: <secret-value> }"}</p>
+                  <p className="text-muted">{t("secret-actions.import.json-caption")}</p>
                   {JSON.stringify(
                     {
                       DATABASE_URL: "postgres://user:pass@host:5432/db",
@@ -107,7 +107,7 @@ export const PasteSecretsContent = ({ onParsedSecrets, onDirtyChange }: ContentP
         <FieldContent>
           <TextArea
             {...register("value")}
-            placeholder="Paste secrets in .json, .yml or .env format..."
+            placeholder={t("secret-actions.import.paste-placeholder")}
             className="h-[60vh] resize-none!"
           />
           <FieldError errors={[errors.value]} />

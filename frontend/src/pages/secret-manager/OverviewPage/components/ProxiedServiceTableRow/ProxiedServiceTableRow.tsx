@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -43,12 +44,15 @@ import {
 } from "../tableRowActionStyles";
 
 // Returns null (renders nothing) for a never-used service rather than "Never".
-const formatLastUsed = (lastUsedAt?: string | null) => {
+const formatLastUsed = (
+  lastUsedAt: string | null | undefined,
+  t: (key: string, options?: Record<string, string>) => string
+) => {
   if (!lastUsedAt) return null;
   const date = new Date(lastUsedAt);
   if (Number.isNaN(date.getTime())) return null;
-  if (Date.now() - date.getTime() < 60_000) return "Used just now";
-  return `Used ${formatDistanceToNow(date)} ago`;
+  if (Date.now() - date.getTime() < 60_000) return t("secret-resources.proxy.used-just-now");
+  return t("secret-resources.proxy.used-ago", { time: formatDistanceToNow(date) });
 };
 
 type Props = {
@@ -70,6 +74,7 @@ export const ProxiedServiceTableRow = ({
   onEdit,
   onDelete
 }: Props) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useToggle(false);
 
   const isSingleEnvView = environments.length === 1;
@@ -94,13 +99,13 @@ export const ProxiedServiceTableRow = ({
           secretPath: proxiedService.folder.path
         })}
         renderTooltip
-        allowedLabel="Edit"
+        allowedLabel={t("secret-resources.common.edit")}
       >
         {(isAllowed) => (
           <Tooltip>
             <TooltipTrigger>
               <IconButton
-                aria-label="Edit proxied service"
+                aria-label={t("secret-resources.proxy.edit-aria")}
                 variant="ghost"
                 size="xs"
                 className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -110,7 +115,7 @@ export const ProxiedServiceTableRow = ({
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{t("secret-resources.common.edit")}</TooltipContent>
           </Tooltip>
         )}
       </ProjectPermissionCan>
@@ -121,13 +126,13 @@ export const ProxiedServiceTableRow = ({
           secretPath: proxiedService.folder.path
         })}
         renderTooltip
-        allowedLabel="Delete"
+        allowedLabel={t("secret-resources.common.delete")}
       >
         {(isAllowed) => (
           <Tooltip>
             <TooltipTrigger>
               <IconButton
-                aria-label="Delete proxied service"
+                aria-label={t("secret-resources.proxy.delete-aria")}
                 variant="ghost"
                 size="xs"
                 className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -137,7 +142,7 @@ export const ProxiedServiceTableRow = ({
                 <Trash2Icon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("secret-resources.common.delete")}</TooltipContent>
           </Tooltip>
         )}
       </ProjectPermissionCan>
@@ -145,7 +150,7 @@ export const ProxiedServiceTableRow = ({
   );
 
   const renderInlineDetails = (proxiedService: TDashboardProxiedService, isExpandedRow = false) => {
-    const lastUsedLabel = formatLastUsed(proxiedService.lastUsedAt);
+    const lastUsedLabel = formatLastUsed(proxiedService.lastUsedAt, t);
 
     return (
       <>
@@ -164,7 +169,7 @@ export const ProxiedServiceTableRow = ({
           {!proxiedService.isEnabled && (
             <Badge variant="neutral">
               <BanIcon />
-              Disabled
+              {t("secret-resources.proxy.disabled")}
             </Badge>
           )}
           {lastUsedLabel && (
@@ -268,7 +273,7 @@ export const ProxiedServiceTableRow = ({
                   <TableRow>
                     <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
                     <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
-                      Environment
+                      {t("secret-resources.table.environment")}
                     </TableHead>
                     <TableHead className="w-full" />
                   </TableRow>

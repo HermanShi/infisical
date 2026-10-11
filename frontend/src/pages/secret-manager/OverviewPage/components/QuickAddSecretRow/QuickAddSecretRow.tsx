@@ -7,6 +7,7 @@ import {
   useRef,
   useState
 } from "react";
+import { useTranslation } from "react-i18next";
 
 import { parsePastedEnv } from "@app/components/utilities/parseSecrets";
 import {
@@ -54,6 +55,7 @@ export const QuickAddSecretRow = ({
   activityId,
   onActivityChange
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const rowRef = useRef<HTMLTableRowElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -113,13 +115,13 @@ export const QuickAddSecretRow = ({
     const normalizedKey = key.trim();
 
     if (!normalizedKey) {
-      setError("Secret name is required");
+      setError(t("secret-actions.quick-add.name-required"));
       if (refocus) keyInputRef.current?.focus();
       return;
     }
 
     if (existingSecretKeys.includes(normalizedKey)) {
-      setError("A secret with this name already exists");
+      setError(t("secret-actions.quick-add.name-exists"));
       if (refocus) keyInputRef.current?.focus();
       return;
     }
@@ -235,12 +237,12 @@ export const QuickAddSecretRow = ({
           <Input
             ref={keyInputRef}
             aria-describedby={error ? "quick-add-secret-error" : undefined}
-            aria-label="New secret name"
+            aria-label={t("secret-actions.quick-add.name-aria")}
             autoComplete="off"
             className="h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 font-medium shadow-none placeholder:font-normal focus-visible:border-transparent focus-visible:ring-0"
             disabled={isSubmitting}
             isError={Boolean(error)}
-            placeholder="Add a secret name"
+            placeholder={t("secret-actions.quick-add.name-placeholder")}
             spellCheck={false}
             value={key}
             onPaste={handlePaste}
@@ -281,14 +283,14 @@ export const QuickAddSecretRow = ({
           <div className={isDraftActive ? "grow pr-16" : "grow"}>
             <InfisicalSecretInput
               ref={valueInputRef}
-              aria-label="New secret value"
+              aria-label={t("secret-actions.quick-add.value-aria")}
               environment={environments[0]}
               form="quick-add-secret-form"
               isDisabled={isSubmitting}
               placeholder={
                 isMultiEnvironmentView
-                  ? "Add a secret value (applies to all)"
-                  : "Add a secret value"
+                  ? t("secret-actions.quick-add.value-all")
+                  : t("secret-actions.quick-add.value")
               }
               secretPath={secretPath}
               value={value}

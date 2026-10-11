@@ -1,5 +1,6 @@
 import { Cable, Database, FileText, Search, Settings, Shield } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import {
   ProjectPermissionSub,
   useProject,
@@ -18,6 +19,7 @@ export const SecretScanningNav = ({
 }: {
   onSubmenuOpen: (submenu: Submenu) => void;
 }) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
   const { subscription } = useSubscription();
@@ -51,7 +53,7 @@ export const SecretScanningNav = ({
       activeMatch: /\/groups\/|\/identities\/|\/members\/|\/roles\//,
       submenu: PROJECT_ACCESS_CONTROL_SUBMENU
     },
-    { label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" },
+    { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
     {
       label: "Settings",
       icon: Settings,

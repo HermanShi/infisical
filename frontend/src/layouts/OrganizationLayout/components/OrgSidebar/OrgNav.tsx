@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Blocks, CreditCard, FileText, Settings, Shield } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,6 +14,7 @@ import type { OrgNavGroup } from "./types";
 // --- Org nav ---
 
 export const OrgNav = () => {
+  const { t } = useTranslation();
   const { currentOrg, isRootOrganization } = useOrganization();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -41,16 +43,16 @@ export const OrgNav = () => {
 
   const groups: OrgNavGroup[] = [
     {
-      label: "General",
+      label: t("nav.general"),
       collapsible: false,
       items: [
         {
-          label: "Home",
+          label: t("nav.home"),
           icon: isRootOrganization ? OrgIcon : SubOrgIcon,
           pathSuffix: "projects"
         },
         {
-          label: "Integrations",
+          label: t("nav.integrations"),
           icon: Blocks,
           pathSuffix: "integrations",
           // Keep highlighted on the app-connections OAuth/manifest callback pages
@@ -59,22 +61,22 @@ export const OrgNav = () => {
       ]
     },
     {
-      label: "Administration",
+      label: t("nav.administration"),
       items: [
         {
-          label: "Access Control",
+          label: t("nav.access-control"),
           icon: Shield,
           pathSuffix: "access-management",
           activeMatch: /organizations\/[^/]+\/(members|identities|groups|roles)/
         },
         {
-          label: "Usage & Billing",
+          label: t("nav.usage-billing"),
           icon: CreditCard,
           pathSuffix: "billing",
           hidden: !isRootOrganization
         },
-        { label: "Audit Logs", icon: FileText, pathSuffix: "audit-logs" },
-        { label: "Settings", icon: Settings, pathSuffix: "settings", opensSubmenu: true }
+        { label: t("nav.audit-logs"), icon: FileText, pathSuffix: "audit-logs" },
+        { label: t("nav.settings"), icon: Settings, pathSuffix: "settings", opensSubmenu: true }
       ]
     }
   ];

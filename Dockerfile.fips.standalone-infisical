@@ -6,6 +6,14 @@ ARG INFISICAL_CLI_VERSION=0.43.129
 
 FROM node:22.23.2-trixie-slim AS base
 
+# Build hosts are in mainland China: Debian, npm, node headers and PyPI go
+# through domestic mirrors, same rule as the agentforge images. trixie ships
+# deb822 debian.sources, so swapping the host covers main and security.
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources
+ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com \
+    npm_config_dist_url=https://npmmirror.com/mirrors/node \
+    PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
+
 # The base image ships npm 10.9.8, whose bundled tar 7.5.11 carries CVE-2026-59873;
 # 10.9.9 fixes it. package.json declares npm >= 11.10.0, but the committed lockfile
 # does not install under npm 11, which requires every optional platform entry to be
@@ -62,12 +70,16 @@ USER 1001
 FROM golang:1.26-trixie AS go-builder
 WORKDIR /app
 COPY backend-go/go.mod backend-go/go.sum ./
+# proxy.golang.org is unreachable from our build hosts; override with --build-arg GOPROXY=...
+ARG GOPROXY=https://goproxy.cn,direct
+ENV GOPROXY=$GOPROXY
 RUN go mod download
 COPY backend-go/ .
 RUN CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o /go-sidecar ./cmd/infisical/main.go
 
 # Oracle Instant Client (parallel stage — downloads while other stages build)
 FROM debian:trixie-slim AS oracle
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources
 RUN apt-get update && apt-get install -y unzip wget ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -159,6 +171,11 @@ RUN npm ci --omit=dev
 RUN mkdir frontend-build
 
 # Production stage
+# Pre-fetched openssl tarball. Empty by default; pass
+# --build-context openssl-src=<dir with openssl-3.5.6.tar.gz> to skip the
+# download. The sha256 check below applies either way.
+FROM scratch AS openssl-src
+
 FROM base AS production
 
 # Install all required runtime packages
@@ -196,7 +213,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgnutls30t64=3.8.9-3+deb13u4 \
     libc6=2.41-12+deb13u4 \
     libc-bin=2.41-12+deb13u4 \
-    libssl3t64=3.5.7-1~deb13u2 \
+    libssl3t64=3.5.7-1~deb13u3 \
     dpkg=1.22.22 \
     libcap2 \
     libnghttp2-14=1.64.0-1.1+deb13u1 \
@@ -247,7 +264,14 @@ RUN wget https://www.openssl.org/source/openssl-3.1.2.tar.gz \
 # Build OpenSSL 3.5.6 for PQC (ML-DSA / SLH-DSA) certificate support.
 # Installed to /opt/openssl-pqc so it does not conflict with the FIPS OpenSSL above.
 WORKDIR /tmp/openssl-pqc-build
-RUN wget -q https://github.com/openssl/openssl/releases/download/openssl-3.5.6/openssl-3.5.6.tar.gz \
+RUN --mount=type=bind,from=openssl-src,target=/openssl-src \
+    if [ -f /openssl-src/openssl-3.5.6.tar.gz ]; then \
+      cp /openssl-src/openssl-3.5.6.tar.gz .; \
+    else \
+      # Debian's orig tarball is byte-identical to the upstream release (same
+      # sha256 in openssl_3.5.6-1~deb13u1.dsc); GitHub is too slow from our hosts.
+      wget -q -O openssl-3.5.6.tar.gz https://mirrors.aliyun.com/debian/pool/main/o/openssl/openssl_3.5.6.orig.tar.gz; \
+    fi \
     && echo "deae7c80cba99c4b4f940ecadb3c3338b13cb77418409238e57d7f31f2a3b736  openssl-3.5.6.tar.gz" | sha256sum -c - \
     && tar -xf openssl-3.5.6.tar.gz \
     && cd openssl-3.5.6 \

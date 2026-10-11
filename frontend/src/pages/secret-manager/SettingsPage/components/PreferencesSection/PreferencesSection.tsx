@@ -44,7 +44,10 @@ export const PreferencesSection = () => {
     try {
       await mutation();
       createNotification({
-        text: `Successfully ${state ? "enabled" : "disabled"} ${successLabel}`,
+        text: t(
+          state ? "settings-tabs.preferences.enabled" : "settings-tabs.preferences.disabled",
+          { label: successLabel }
+        ),
         type: "success"
       });
     } finally {
@@ -53,30 +56,32 @@ export const PreferencesSection = () => {
   };
 
   const handleToggleAutoCapitalization = (state: boolean) =>
-    runToggle("autoCapitalization", state, "auto capitalization", () =>
+    runToggle("autoCapitalization", state, t("settings-tabs.preferences.auto-capitalization"), () =>
       mutateAsync({ projectId: currentProject!.id, autoCapitalization: state })
     );
 
   const handleToggleEnforceEncryptedMetadata = (state: boolean) =>
-    runToggle("enforceEncryptedMetadata", state, "enforced encrypted metadata", () =>
-      mutateAsync({
-        projectId: currentProject!.id,
-        enforceEncryptedSecretManagerSecretMetadata: state
-      })
+    runToggle(
+      "enforceEncryptedMetadata",
+      state,
+      t("settings-tabs.preferences.encrypted-metadata"),
+      () =>
+        mutateAsync({
+          projectId: currentProject!.id,
+          enforceEncryptedSecretManagerSecretMetadata: state
+        })
     );
 
   const handleToggleSecretSharing = (state: boolean) =>
-    runToggle("secretSharing", state, "secret sharing for this project", () =>
+    runToggle("secretSharing", state, t("settings-tabs.preferences.secret-sharing"), () =>
       mutateAsync({ projectId: currentProject!.id, secretSharing: state })
     );
 
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Preferences</CardTitle>
-        <CardDescription>
-          Choose how secrets are formatted, stored, and shared in this project.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.preferences.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.preferences.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>
@@ -104,11 +109,8 @@ export const PreferencesSection = () => {
           </Field>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldTitle>Enforce Encrypted Metadata</FieldTitle>
-              <FieldDescription>
-                When enabled, secrets in this project can only have encrypted metadata. Unencrypted
-                metadata fields will be rejected.
-              </FieldDescription>
+              <FieldTitle>{t("settings-tabs.preferences.encrypted-title")}</FieldTitle>
+              <FieldDescription>{t("settings-tabs.preferences.encrypted-desc")}</FieldDescription>
             </FieldContent>
             <ProjectPermissionCan
               I={ProjectPermissionActions.Edit}
@@ -127,10 +129,8 @@ export const PreferencesSection = () => {
           </Field>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldTitle>Allow Secret Sharing</FieldTitle>
-              <FieldDescription>
-                Let project members securely share secrets with each other.
-              </FieldDescription>
+              <FieldTitle>{t("settings-tabs.preferences.sharing-title")}</FieldTitle>
+              <FieldDescription>{t("settings-tabs.preferences.sharing-desc")}</FieldDescription>
             </FieldContent>
             <ProjectPermissionCan
               I={ProjectPermissionActions.Edit}

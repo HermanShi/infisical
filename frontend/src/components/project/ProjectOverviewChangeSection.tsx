@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -27,26 +28,28 @@ import {
 import { ProjectPermissionActions, ProjectPermissionSub, useProject } from "@app/context";
 import { useUpdateProject } from "@app/hooks/api";
 
-const baseFormSchema = z.object({
-  name: z.string().min(1, "Required").max(64, "Too long, maximum length is 64 characters"),
-  slug: z
-    .string()
-    .min(1, "Required")
-    .max(64, "Too long, maximum length is 64 characters")
-    .regex(
-      /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/,
-      "Project slug can only contain lowercase letters and numbers, with optional single hyphens (-) or underscores (_) between words. Cannot start or end with a hyphen or underscore."
-    ),
-  description: z
-    .string()
-    .trim()
-    .max(1024, "Description too long, max length is 1024 characters")
-    .optional()
-});
+const buildFormSchema = (t: (key: string) => string) =>
+  z.object({
+    name: z
+      .string()
+      .min(1, t("settings.project-general.name-required"))
+      .max(64, t("settings.project-general.name-too-long")),
+    slug: z
+      .string()
+      .min(1, t("settings.project-general.name-required"))
+      .max(64, t("settings.project-general.name-too-long"))
+      .regex(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, t("settings.project-general.slug-invalid")),
+    description: z
+      .string()
+      .trim()
+      .max(1024, t("settings.project-general.description-too-long"))
+      .optional()
+  });
 
-type BaseFormData = z.infer<typeof baseFormSchema>;
+type BaseFormData = z.infer<ReturnType<typeof buildFormSchema>>;
 
 export const ProjectOverviewChangeSection = () => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { mutateAsync, isPending } = useUpdateProject();
   const {
@@ -54,7 +57,7 @@ export const ProjectOverviewChangeSection = () => {
     control,
     reset,
     formState: { isDirty }
-  } = useForm<BaseFormData>({ resolver: zodResolver(baseFormSchema) });
+  } = useForm<BaseFormData>({ resolver: zodResolver(buildFormSchema(t)) });
 
   useEffect(() => {
     if (currentProject) {
@@ -77,7 +80,7 @@ export const ProjectOverviewChangeSection = () => {
     });
 
     createNotification({
-      text: "Successfully updated project overview",
+      text: t("settings.project-general.updated"),
       type: "success"
     });
     reset(data);
@@ -87,8 +90,10 @@ export const ProjectOverviewChangeSection = () => {
     <form onSubmit={handleSubmit(onFormSubmit)} className="mb-6">
       <Card className="gap-0 overflow-hidden p-0">
         <CardHeader className="p-6">
-          <CardTitle className="font-alliance">Project Overview</CardTitle>
-          <CardDescription>Update your project name and description.</CardDescription>
+          <CardTitle className="font-alliance">
+            {t("settings.project-general.overview-title")}
+          </CardTitle>
+          <CardDescription>{t("settings.project-general.overview-description")}</CardDescription>
         </CardHeader>
         <CardContent className="max-w-md px-6 pb-6">
           <FieldGroup>
@@ -101,10 +106,12 @@ export const ProjectOverviewChangeSection = () => {
                   defaultValue=""
                   render={({ field, fieldState: { error } }) => (
                     <Field data-invalid={Boolean(error)}>
-                      <FieldLabel htmlFor="project-name">Project name</FieldLabel>
+                      <FieldLabel htmlFor="project-name">
+                        {t("settings.project-general.project-name")}
+                      </FieldLabel>
                       <Input
                         id="project-name"
-                        placeholder="Project name"
+                        placeholder={t("settings.project-general.project-name")}
                         {...field}
                         disabled={!isAllowed || isPending}
                         isError={Boolean(error)}
@@ -129,7 +136,9 @@ export const ProjectOverviewChangeSection = () => {
                   defaultValue=""
                   render={({ field, fieldState: { error } }) => (
                     <Field data-invalid={Boolean(error)}>
-                      <FieldLabel htmlFor="project-slug">Project slug</FieldLabel>
+                      <FieldLabel htmlFor="project-slug">
+                        {t("settings.project-general.project-slug")}
+                      </FieldLabel>
                       <InputGroup>
                         <InputGroupInput
                           id="project-slug"
@@ -141,7 +150,10 @@ export const ProjectOverviewChangeSection = () => {
                           name="project-slug"
                         />
                         <InputGroupAddon align="inline-end">
-                          <CopyButton value={field.value} ariaLabel="Copy project slug" />
+                          <CopyButton
+                            value={field.value}
+                            ariaLabel={t("settings.project-general.copy-slug")}
+                          />
                         </InputGroupAddon>
                       </InputGroup>
                       <FieldError>{error?.message}</FieldError>
@@ -154,7 +166,9 @@ export const ProjectOverviewChangeSection = () => {
             </ProjectPermissionCan>
 
             <Field>
-              <FieldLabel htmlFor="project-id">Project ID</FieldLabel>
+              <FieldLabel htmlFor="project-id">
+                {t("settings.project-general.project-id")}
+              </FieldLabel>
               <InputGroup>
                 <InputGroupInput
                   id="project-id"
@@ -163,7 +177,10 @@ export const ProjectOverviewChangeSection = () => {
                   className="font-mono text-muted"
                 />
                 <InputGroupAddon align="inline-end">
-                  <CopyButton value={currentProject?.id ?? ""} ariaLabel="Copy project ID" />
+                  <CopyButton
+                    value={currentProject?.id ?? ""}
+                    ariaLabel={t("settings.project-general.copy-id")}
+                  />
                 </InputGroupAddon>
               </InputGroup>
             </Field>
@@ -177,10 +194,12 @@ export const ProjectOverviewChangeSection = () => {
                   defaultValue=""
                   render={({ field, fieldState: { error } }) => (
                     <Field data-invalid={Boolean(error)}>
-                      <FieldLabel htmlFor="project-description">Project description</FieldLabel>
+                      <FieldLabel htmlFor="project-description">
+                        {t("settings.project-general.project-description")}
+                      </FieldLabel>
                       <TextArea
                         id="project-description"
-                        placeholder="Project description"
+                        placeholder={t("settings.project-general.project-description")}
                         {...field}
                         rows={3}
                         className="resize-none"
@@ -207,7 +226,7 @@ export const ProjectOverviewChangeSection = () => {
                 isPending={isPending}
                 isDisabled={!isAllowed || !isDirty}
               >
-                Save changes
+                {t("settings.project-general.save-changes")}
               </Button>
             )}
           </ProjectPermissionCan>

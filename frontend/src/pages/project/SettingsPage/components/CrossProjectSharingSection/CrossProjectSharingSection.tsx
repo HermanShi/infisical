@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -112,6 +113,7 @@ const DeleteProjectGrantsDialog = ({
   onOpenChange,
   sourceProjectId
 }: DeleteProjectGrantsDialogProps) => {
+  const { t } = useTranslation();
   const [confirmation, setConfirmation] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const queryClient = useQueryClient();
@@ -143,11 +145,11 @@ const DeleteProjectGrantsDialog = ({
         queryKey: projectFolderGrantKeys.listReceived(grants[0].targetProjectId)
       });
 
-      createNotification({ text: "All grants removed", type: "success" });
+      createNotification({ text: t("settings-tabs.sharing.grants-removed"), type: "success" });
       onOpenChange(false);
     } catch (err) {
       console.error(err);
-      createNotification({ text: "Failed to remove grants", type: "error" });
+      createNotification({ text: t("settings-tabs.sharing.remove-failed"), type: "error" });
     } finally {
       setIsDeleting(false);
     }
@@ -163,16 +165,19 @@ const DeleteProjectGrantsDialog = ({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove All Grants</AlertDialogTitle>
+          <AlertDialogTitle>{t("settings-tabs.sharing.remove-all-title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will revoke <strong>{projectName}</strong>&apos;s access to all {grants.length}{" "}
-            shared {grants.length === 1 ? "grant" : "grants"}. This action cannot be undone.
+            {t("settings-tabs.sharing.remove-all-desc", {
+              project: projectName,
+              count: grants.length
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="w-full pb-4">
           <p className="mb-2 text-sm text-muted">
-            Type <span className="font-medium text-foreground">{CONFIRMATION_KEYWORD}</span> to
-            proceed
+            {t("settings-tabs.sharing.type-to-proceed-prefix")}{" "}
+            <span className="font-medium text-foreground">{CONFIRMATION_KEYWORD}</span>{" "}
+            {t("settings-tabs.sharing.type-to-proceed-suffix")}
           </p>
           <Input
             value={confirmation}
@@ -182,14 +187,14 @@ const DeleteProjectGrantsDialog = ({
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("settings-tabs.sharing.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="danger"
             onClick={handleConfirmDelete}
             isPending={isDeleting}
             disabled={!isConfirmed}
           >
-            Remove
+            {t("settings-tabs.sharing.remove")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -198,6 +203,7 @@ const DeleteProjectGrantsDialog = ({
 };
 
 export const CrossProjectSharingSection = () => {
+  const { t } = useTranslation();
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
   const [editData, setEditData] = useState<ShareSecretsEditData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectGroup | null>(null);
@@ -263,7 +269,7 @@ export const CrossProjectSharingSection = () => {
     grantsContent = <PermissionDeniedBanner />;
   } else if (isGrantsLoading) {
     grantsContent = (
-      <div className="space-y-3" aria-label="Loading shared projects">
+      <div className="space-y-3" aria-label={t("settings-tabs.sharing.loading")}>
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-12 w-full" />
       </div>
@@ -272,8 +278,8 @@ export const CrossProjectSharingSection = () => {
     grantsContent = (
       <Empty>
         <EmptyHeader>
-          <EmptyTitle>No projects have access yet</EmptyTitle>
-          <EmptyDescription>Share secrets to grant another project read access.</EmptyDescription>
+          <EmptyTitle>{t("settings-tabs.sharing.empty-title")}</EmptyTitle>
+          <EmptyDescription>{t("settings-tabs.sharing.empty-desc")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -289,8 +295,7 @@ export const CrossProjectSharingSection = () => {
                   {projectGroup.targetProjectName}
                 </Badge>
                 <span className="text-xs text-muted">
-                  {projectGroup.totalSecrets}{" "}
-                  {projectGroup.totalSecrets === 1 ? "secret" : "secrets"} shared
+                  {t("settings-tabs.sharing.secrets-shared", { count: projectGroup.totalSecrets })}
                 </span>
               </div>
               {(canEditGrants || canRevokeGrants || canCreateAnyGrant) && (
@@ -302,7 +307,11 @@ export const CrossProjectSharingSection = () => {
                 >
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <IconButton aria-label="Actions" variant="ghost-muted" size="xs">
+                      <IconButton
+                        aria-label={t("settings-tabs.sharing.actions")}
+                        variant="ghost-muted"
+                        size="xs"
+                      >
                         <EllipsisVerticalIcon className="size-4" />
                       </IconButton>
                     </DropdownMenuTrigger>
@@ -314,7 +323,7 @@ export const CrossProjectSharingSection = () => {
                           )) && (
                           <DropdownMenuItem onClick={() => handleEdit(projectGroup)}>
                             <PencilIcon className="mr-2 size-4" />
-                            Edit
+                            {t("settings-tabs.sharing.edit")}
                           </DropdownMenuItem>
                         )}
                       {projectGroup.grants.every((grant) =>
@@ -325,7 +334,7 @@ export const CrossProjectSharingSection = () => {
                           onClick={() => setDeleteTarget(projectGroup)}
                         >
                           <TrashIcon className="mr-2 size-4" />
-                          Delete
+                          {t("settings-tabs.sharing.delete")}
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>
@@ -336,8 +345,10 @@ export const CrossProjectSharingSection = () => {
             <AccordionContent className="p-6">
               <div className="rounded-md border border-border">
                 <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-border px-4 py-2 text-xs text-muted">
-                  <span>Shared location in this project</span>
-                  <span className="w-24 text-right">Secrets shared</span>
+                  <span>{t("settings-tabs.sharing.shared-location")}</span>
+                  <span className="w-24 text-right">
+                    {t("settings-tabs.sharing.secrets-shared-col")}
+                  </span>
                 </div>
                 {projectGroup.grants
                   .sort((a, b) => {
@@ -363,11 +374,12 @@ export const CrossProjectSharingSection = () => {
                           </div>
                         </TooltipTrigger>
                         <TooltipContent>
-                          Shared{" "}
-                          {formatDistanceToNowStrict(new Date(grant.createdAt), {
-                            addSuffix: true
-                          })}{" "}
-                          ({format(new Date(grant.createdAt), "MMM d, yyyy 'at' h:mm a")})
+                          {t("settings-tabs.sharing.shared-ago", {
+                            ago: formatDistanceToNowStrict(new Date(grant.createdAt), {
+                              addSuffix: true
+                            }),
+                            time: format(new Date(grant.createdAt), "MMM d, yyyy 'at' h:mm a")
+                          })}
                         </TooltipContent>
                       </Tooltip>
                       <span className="w-24 text-right text-sm tabular-nums">
@@ -393,7 +405,7 @@ export const CrossProjectSharingSection = () => {
       <CardHeader>
         <div className="flex w-full items-center justify-between">
           <CardTitle>
-            Cross-Project Secret Sharing
+            {t("settings-tabs.sharing.title")}
             <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/secret-reference#cross-project-secret-sharing" />
           </CardTitle>
           {canCreateAnyGrant && (
@@ -410,7 +422,7 @@ export const CrossProjectSharingSection = () => {
               }}
             >
               <Plus className="size-3.5" />
-              Share Secrets
+              {t("settings-tabs.sharing.share-secrets")}
             </Button>
           )}
           <ShareSecretsSheet
@@ -423,17 +435,16 @@ export const CrossProjectSharingSection = () => {
           />
         </div>
         <p className="max-w-2xl text-sm text-accent">
-          Grant another project read access to a slice of this project&apos;s secrets. The target
-          project can then import them, or reference them inline with{" "}
+          {t("settings-tabs.sharing.description-prefix")}{" "}
           <code className="rounded bg-container px-1 py-0.5 font-mono text-xs text-foreground">
             ${"{@project-a.SECRET}"}
           </code>
-          .
+          {t("settings-tabs.sharing.description-suffix")}
         </p>
       </CardHeader>
       <CardContent>
         <div className="mb-2 flex items-center gap-2">
-          <span className="text-sm text-muted">Linked Projects</span>
+          <span className="text-sm text-muted">{t("settings-tabs.sharing.linked-projects")}</span>
           <Badge variant="neutral">{projectGroups.length}</Badge>
         </div>
         {grantsContent}
@@ -451,7 +462,7 @@ export const CrossProjectSharingSection = () => {
         paywallKey="project.cross-project-sharing"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="Your current plan does not allow sharing secrets across projects. To unlock this feature, please upgrade to Infisical Pro plan."
+        text={t("settings-tabs.sharing.upgrade")}
       />
     </Card>
   );

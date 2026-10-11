@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   DynamicSecretProviderForm,
@@ -35,6 +36,7 @@ export const EditDynamicSecretForm = ({
   onToggle,
   secretPath
 }: Props) => {
+  const { t } = useTranslation();
   const [isDirty, setIsDirty] = useState(false);
   const close = () => {
     setIsDirty(false);
@@ -53,7 +55,7 @@ export const EditDynamicSecretForm = ({
   if (!dynamicSecret) {
     content = (
       <Alert variant="danger">
-        <AlertDescription>Unable to load this dynamic secret.</AlertDescription>
+        <AlertDescription>{t("secret-resources.dynamic.load-error")}</AlertDescription>
       </Alert>
     );
   } else {
@@ -73,7 +75,7 @@ export const EditDynamicSecretForm = ({
     ) : (
       <Alert variant="danger">
         <AlertDescription>
-          The {dynamicSecret.type} provider is not available in the shared provider registry.
+          {t("secret-resources.dynamic.provider-unavailable", { provider: dynamicSecret.type })}
         </AlertDescription>
       </Alert>
     );
@@ -84,8 +86,8 @@ export const EditDynamicSecretForm = ({
       <Sheet open={isOpen} onOpenChange={(open) => !open && requestDiscard()}>
         <SheetContent size="form">
           <SheetHeader>
-            <SheetTitle>Edit Dynamic Secret</SheetTitle>
-            <SheetDescription>Update dynamic secret parameters.</SheetDescription>
+            <SheetTitle>{t("secret-resources.dynamic.edit-title")}</SheetTitle>
+            <SheetDescription>{t("secret-resources.dynamic.update-description")}</SheetDescription>
           </SheetHeader>
           {!isPending && content}
           {isPending && <PageLoader />}
@@ -95,8 +97,8 @@ export const EditDynamicSecretForm = ({
         open={isDiscardDialogOpen}
         onOpenChange={setIsDiscardDialogOpen}
         onDiscard={confirmDiscard}
-        title="Discard Dynamic Secret Changes?"
-        description="Your unsaved changes to this dynamic secret will be lost."
+        title={t("secret-resources.dynamic.discard-changes-title")}
+        description={t("secret-resources.dynamic.discard-changes-description")}
       />
     </>
   );

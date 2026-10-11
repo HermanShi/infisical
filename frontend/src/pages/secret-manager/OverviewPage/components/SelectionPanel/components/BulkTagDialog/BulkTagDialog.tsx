@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -30,14 +31,13 @@ import { slugSchema } from "@app/lib/schemas";
 
 import { BulkSelectionTable } from "../BulkSelectionTable";
 
-const formSchema = z.object({
-  tags: z
-    .array(z.object({ label: z.string(), value: z.string() }))
-    .min(1, "Select at least one tag"),
-  isReplaceMode: z.boolean().default(false)
-});
+const formSchema = (selectTagMessage: string) =>
+  z.object({
+    tags: z.array(z.object({ label: z.string(), value: z.string() })).min(1, selectTagMessage),
+    isReplaceMode: z.boolean().default(false)
+  });
 
-type TFormSchema = z.infer<typeof formSchema>;
+type TFormSchema = z.infer<ReturnType<typeof formSchema>>;
 
 type Props = {
   isOpen: boolean;
@@ -63,6 +63,7 @@ const BulkTagDialogContent = ({
   onComplete,
   onClose
 }: ContentProps) => {
+  const { t } = useTranslation();
   const { permission } = useProjectPermission();
   const { mutateAsync: updateSecretBatch } = useUpdateSecretBatch();
   const { mutateAsync: createWsTag } = useCreateWsTag();
@@ -88,7 +89,7 @@ const BulkTagDialogContent = ({
       tags: [],
       isReplaceMode: false
     },
-    resolver: zodResolver(formSchema)
+    resolver: zodResolver(formSchema(t("secret-actions.selection.select-tag")))
   });
 
   const isReplaceMode = watch("isReplaceMode");
@@ -128,7 +129,7 @@ const BulkTagDialogContent = ({
     setIsSubmitting(true);
 
     try {
-      const selectedTagIds = data.tags.map((t) => t.value);
+      const selectedTagIds = data.tags.map((tag) => tag.value);
 
       // Group secrets by environment
       const secretsByEnv = Object.values(secrets).reduce<Record<string, SecretV3RawSanitized[]>>(
@@ -140,7 +141,7 @@ const BulkTagDialogContent = ({
                 environment: envSlug,
                 secretPath,
                 secretName: secret.key,
-                secretTags: (secret.tags || []).map((t) => t.slug)
+                secretTags: (secret.tags || []).map((tag) => tag.slug)
               })
             );
             if (!canEditSecret) return;
@@ -158,7 +159,7 @@ const BulkTagDialogContent = ({
       if (envSlugs.length === 0) {
         createNotification({
           type: "info",
-          text: "You don't have access to tag the selected secrets"
+          text: t("secret-actions.selection.no-access-tag")
         });
         return;
       }
@@ -175,7 +176,7 @@ const BulkTagDialogContent = ({
             if (data.isReplaceMode) {
               tagIds = selectedTagIds;
             } else {
-              const existingTagIds = (secret.tags || []).map((t) => t.id);
+              const existingTagIds = (secret.tags || []).map((tag) => tag.id);
               tagIds = [...new Set([...existingTagIds, ...selectedTagIds])];
             }
 
@@ -220,28 +221,28 @@ const BulkTagDialogContent = ({
         if (hasDirectUpdate && hasApprovalRequest) {
           createNotification({
             type: "info",
-            text: "Tags updated and an approval request was generated for protected environments"
+            text: t("secret-actions.selection.tags-updated-approval")
           });
         } else if (hasApprovalRequest) {
           createNotification({
             type: "info",
-            text: "An approval request has been generated for the tag changes"
+            text: t("secret-actions.selection.tag-approval")
           });
         } else {
           createNotification({
             type: "success",
-            text: "Successfully updated tags on selected secrets"
+            text: t("secret-actions.selection.tags-updated")
           });
         }
       } else if (someSucceeded) {
         createNotification({
           type: "warning",
-          text: `Tag update partially completed. The following environments could not be processed: ${failedEnvs.join(", ")}.`
+          text: t("secret-actions.selection.tag-partial", { environments: failedEnvs.join(", ") })
         });
       } else {
         createNotification({
           type: "error",
-          text: "Failed to update tags on selected secrets"
+          text: t("secret-actions.selection.tag-failed")
         });
       }
     } finally {
@@ -261,10 +262,11 @@ const BulkTagDialogContent = ({
       }}
     >
       <DialogHeader>
-        <DialogTitle>Bulk Tag Secrets</DialogTitle>
+        <DialogTitle>{t("secret-actions.selection.bulk-tag")}</DialogTitle>
         <DialogDescription>
-          Apply tags to {selectedSecretCount} selected secret{selectedSecretCount !== 1 ? "s" : ""}{" "}
-          across all environments.
+          {t("secret-actions.selection.apply-tags-count", {
+            count: selectedSecretCount
+          })}
         </DialogDescription>
       </DialogHeader>
       {selectedResources.length > 0 && (
@@ -273,7 +275,7 @@ const BulkTagDialogContent = ({
 
       <div className="flex shrink-0 flex-col gap-4">
         <Field>
-          <FieldLabel>Tags</FieldLabel>
+          <FieldLabel>{t("secret-actions.selection.tags")}</FieldLabel>
           <FieldContent>
             <Controller
               name="tags"
@@ -283,11 +285,11 @@ const BulkTagDialogContent = ({
                   isMulti
                   noOptionsMessage={({ inputValue }) =>
                     inputValue && !slugSchema().safeParse(inputValue).success
-                      ? "Tag must be slug-friendly"
-                      : "No tags match search"
+                      ? t("secret-actions.selection.tag-slug")
+                      : t("secret-actions.selection.no-tags-match")
                   }
                   isLoading={isTagsLoading}
-                  placeholder="Select or create tags..."
+                  placeholder={t("secret-actions.selection.select-or-create-tags")}
                   options={tagOptions}
                   value={field.value}
                   onChange={(newValue) => field.onChange(newValue)}
@@ -318,20 +320,20 @@ const BulkTagDialogContent = ({
               )}
             />
             <FieldLabel htmlFor="replace-tags-toggle" className="mb-0 cursor-pointer">
-              Replace existing tags
+              {t("secret-actions.selection.replace-tags")}
             </FieldLabel>
           </div>
           <FieldDescription>
             {isReplaceMode
-              ? "All existing tags on selected secrets will be removed and replaced with the tags selected above."
-              : "Selected tags will be added to each secret, keeping any existing tags."}
+              ? t("secret-actions.selection.replace-tags-description")
+              : t("secret-actions.selection.add-tags-description")}
           </FieldDescription>
         </Field>
       </div>
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="ghost" size="sm">
-            Cancel
+            {t("secret-actions.selection.cancel")}
           </Button>
         </DialogClose>
         <Button
@@ -341,7 +343,7 @@ const BulkTagDialogContent = ({
           isPending={isSubmitting}
           isDisabled={!isValid}
         >
-          Apply Tags
+          {t("secret-actions.selection.apply-tags")}
         </Button>
       </DialogFooter>
     </form>

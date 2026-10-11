@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ChevronDownIcon,
   CircleAlertIcon,
@@ -146,6 +147,7 @@ const useApprovalPolicies = (permission: TProjectPermission, currentProject?: Pr
 };
 
 export const ApprovalPolicyList = ({ projectId }: IProps) => {
+  const { t } = useTranslation();
   const { handlePopUpToggle, handlePopUpOpen, popUp } = usePopUp([
     "policyForm",
     "deletePolicy",
@@ -208,7 +210,9 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
     (canReadMembers && isMembersError) || (canReadGroups && isGroupsError);
   const isApproverOptionsRetrying =
     (canReadMembers && isMembersFetching) || (canReadGroups && isGroupsFetching);
-  const addPolicyDisabledReason = canCreatePolicies ? undefined : "Access restricted";
+  const addPolicyDisabledReason = canCreatePolicies
+    ? undefined
+    : t("approvals-page.common.access-restricted");
 
   const [filters, setFilters] = useState<PolicyFilters>({
     type: null,
@@ -321,12 +325,10 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
       <Card>
         <CardHeader>
           <CardTitle>
-            Policies
+            {t("approvals-page.policies.title")}
             <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/pr-workflows" />
           </CardTitle>
-          <CardDescription>
-            Implement granular policies for access requests and secrets management
-          </CardDescription>
+          <CardDescription>{t("approvals-page.policies.description")}</CardDescription>
           <CardAction>
             <Tooltip open={addPolicyDisabledReason ? undefined : false}>
               <TooltipTrigger asChild>
@@ -343,7 +345,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                     isDisabled={Boolean(addPolicyDisabledReason)}
                   >
                     <PlusIcon />
-                    Add Policy
+                    {t("approvals-page.policies.add")}
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -353,7 +355,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
         </CardHeader>
         <CardContent className="@container flex flex-col gap-4">
           {!canReadPolicies ? (
-            <AccessRestrictedNotice title="Access Restricted" />
+            <AccessRestrictedNotice title={t("approvals-page.common.access-restricted-title")} />
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2 @4xl:flex-nowrap">
@@ -364,8 +366,8 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                   <InputGroupInput
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search policies by name, type, environment or secret path..."
-                    aria-label="Search approval policies"
+                    placeholder={t("approvals-page.policies.search-placeholder")}
+                    aria-label={t("approvals-page.policies.search-aria")}
                   />
                 </InputGroup>
                 <EnvironmentFilterSelect
@@ -376,7 +378,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <IconButton
-                      aria-label="Filter policies"
+                      aria-label={t("approvals-page.policies.filter")}
                       variant={filters.type !== null ? "project" : "outline"}
                     >
                       <FilterIcon />
@@ -386,7 +388,9 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                     className="max-h-[70vh] thin-scrollbar overflow-y-auto"
                     align="end"
                   >
-                    <DropdownMenuLabel>Policy Type</DropdownMenuLabel>
+                    <DropdownMenuLabel>
+                      {t("approvals-page.policies.policy-type")}
+                    </DropdownMenuLabel>
                     <DropdownMenuRadioGroup
                       value={filters.type ?? "all"}
                       onValueChange={(value) =>
@@ -396,12 +400,14 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                         }))
                       }
                     >
-                      <DropdownMenuRadioItem value="all">All Policies</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="all">
+                        {t("approvals-page.policies.all")}
+                      </DropdownMenuRadioItem>
                       <DropdownMenuRadioItem value={PolicyType.AccessPolicy}>
-                        Access Policy
+                        {t("approvals-page.policies.access-policy")}
                       </DropdownMenuRadioItem>
                       <DropdownMenuRadioItem value={PolicyType.ChangePolicy}>
-                        Change Policy
+                        {t("approvals-page.policies.change-policy")}
                       </DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                   </DropdownMenuContent>
@@ -410,9 +416,9 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
               {isPoliciesError && (
                 <Alert variant="danger">
                   <CircleAlertIcon />
-                  <AlertTitle>Could not load all approval policies</AlertTitle>
+                  <AlertTitle>{t("approvals-page.policies.load-error-title")}</AlertTitle>
                   <AlertDescription>
-                    <span>Retry to restore the complete policy list.</span>
+                    <span>{t("approvals-page.policies.load-error-desc")}</span>
                     <Button
                       size="xs"
                       variant="danger"
@@ -424,7 +430,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                       }}
                     >
                       <RefreshCwIcon />
-                      Retry
+                      {t("approvals-page.common.retry")}
                     </Button>
                   </AlertDescription>
                 </Alert>
@@ -432,9 +438,9 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
               {isApproverOptionsError && (
                 <Alert variant="danger">
                   <CircleAlertIcon />
-                  <AlertTitle>Could not load all approver suggestions</AlertTitle>
+                  <AlertTitle>{t("approvals-page.policies.approver-error-title")}</AlertTitle>
                   <AlertDescription>
-                    <span>Enter an exact project member email or retry.</span>
+                    <span>{t("approvals-page.policies.approver-error-desc")}</span>
                     <Button
                       size="xs"
                       variant="danger"
@@ -446,7 +452,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                       }}
                     >
                       <RefreshCwIcon />
-                      Retry
+                      {t("approvals-page.common.retry")}
                     </Button>
                   </AlertDescription>
                 </Alert>
@@ -459,7 +465,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                         sortDirection={getSortDirection(PolicyOrderBy.Name)}
                         onSortChange={(direction) => handleSort(PolicyOrderBy.Name, direction)}
                       >
-                        Name
+                        {t("approvals-page.policies.col-name")}
                         <ChevronDownIcon className={getSortIconClassName(PolicyOrderBy.Name)} />
                       </TableHead>
                       <TableHead
@@ -468,7 +474,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                           handleSort(PolicyOrderBy.Environment, direction)
                         }
                       >
-                        Environment
+                        {t("approvals-page.common.environment")}
                         <ChevronDownIcon
                           className={getSortIconClassName(PolicyOrderBy.Environment)}
                         />
@@ -479,7 +485,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                           handleSort(PolicyOrderBy.SecretPath, direction)
                         }
                       >
-                        Secret Path
+                        {t("approvals-page.common.secret-path")}
                         <ChevronDownIcon
                           className={getSortIconClassName(PolicyOrderBy.SecretPath)}
                         />
@@ -488,7 +494,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
                         sortDirection={getSortDirection(PolicyOrderBy.Type)}
                         onSortChange={(direction) => handleSort(PolicyOrderBy.Type, direction)}
                       >
-                        Type
+                        {t("approvals-page.policies.col-type")}
                         <ChevronDownIcon className={getSortIconClassName(PolicyOrderBy.Type)} />
                       </TableHead>
                       <TableHead variant="action" />
@@ -538,10 +544,8 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
               {!isPoliciesLoading && !isPoliciesError && !policies?.length && (
                 <Empty className="border">
                   <EmptyHeader>
-                    <EmptyTitle>No Policies Found</EmptyTitle>
-                    <EmptyDescription>
-                      Create a policy to require approval for secret changes and access requests.
-                    </EmptyDescription>
+                    <EmptyTitle>{t("approvals-page.policies.empty-title")}</EmptyTitle>
+                    <EmptyDescription>{t("approvals-page.policies.empty-desc")}</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               )}
@@ -553,8 +557,10 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
               ) && (
                 <Empty className="border">
                   <EmptyHeader>
-                    <EmptyTitle>No Policies Match Search</EmptyTitle>
-                    <EmptyDescription>Try adjusting your search or filters.</EmptyDescription>
+                    <EmptyTitle>{t("approvals-page.policies.no-match-title")}</EmptyTitle>
+                    <EmptyDescription>
+                      {t("approvals-page.policies.no-match-desc")}
+                    </EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               )}
@@ -598,7 +604,7 @@ export const ApprovalPolicyList = ({ projectId }: IProps) => {
         paywallKey="secret-manager.approval-policy-list"
         isOpen={popUp.upgradePlan.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("upgradePlan", isOpen)}
-        text="Adding secret approval policies can be unlocked if you upgrade to Infisical Pro plan."
+        text={t("approvals-page.policies.upgrade")}
       />
     </>
   );

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -59,6 +60,7 @@ enum TagsOrderBy {
 }
 
 export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
   const { data: tags = [], isPending } = useGetWsTags(currentProject?.id ?? "");
@@ -109,7 +111,7 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
         <InputGroupInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search tags..."
+          placeholder={t("settings-tabs.tags.search")}
         />
       </InputGroup>
       {isPending && (
@@ -123,11 +125,13 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
       {!isPending && !filteredTags.length && (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>{tags.length ? "No tags match search" : "No tags found"}</EmptyTitle>
+            <EmptyTitle>
+              {tags.length ? t("settings-tabs.tags.no-match") : t("settings-tabs.tags.none")}
+            </EmptyTitle>
             <EmptyDescription>
               {tags.length
-                ? "Try a different search term."
-                : "Create a tag to organize secrets in this project."}
+                ? t("settings-tabs.tags.try-different")
+                : t("settings-tabs.tags.create-hint")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -139,9 +143,9 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
               <TableRow>
                 <TableHead className="w-full">
                   <div className="flex items-center gap-2">
-                    Slug
+                    {t("settings-tabs.tags.col-slug")}
                     <IconButton
-                      aria-label="Sort by slug"
+                      aria-label={t("settings-tabs.tags.sort")}
                       variant="ghost-muted"
                       size="xs"
                       onClick={toggleOrderDirection}
@@ -173,7 +177,11 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
                         ) ? (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <IconButton aria-label="Tag options" variant="ghost" size="xs">
+                              <IconButton
+                                aria-label={t("settings-tabs.tags.options")}
+                                variant="ghost"
+                                size="xs"
+                              >
                                 <MoreHorizontalIcon className="size-4" />
                               </IconButton>
                             </DropdownMenuTrigger>
@@ -186,7 +194,7 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
                                   onClick={() => handlePopUpOpen("editSecretTag", tag)}
                                 >
                                   <PencilIcon />
-                                  Edit Tag
+                                  {t("settings-tabs.tags.edit")}
                                 </DropdownMenuItem>
                               )}
                               {permission.can(
@@ -203,7 +211,7 @@ export const SecretTagsTable = ({ handlePopUpOpen }: Props) => {
                                   }
                                 >
                                   <TrashIcon />
-                                  Delete Tag
+                                  {t("settings-tabs.tags.delete-title")}
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>

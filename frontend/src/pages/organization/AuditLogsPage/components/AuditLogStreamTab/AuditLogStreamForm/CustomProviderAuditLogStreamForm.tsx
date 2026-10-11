@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleHelp, Plus, Trash2 } from "lucide-react";
@@ -32,14 +33,14 @@ type Props = {
   onSubmit: (formData: FormData) => void;
 };
 
-const formSchema = z.object({
+const buildFormSchema = (t: (key: string) => string) => z.object({
   provider: z.literal(LogProvider.Custom),
   credentials: z.object({
     url: z.string().url().trim().min(1).max(255),
     headers: z
       .object({
-        key: z.string().min(1, "Required"),
-        value: z.string().min(1, "Required")
+        key: z.string().min(1, t("audit-logs.required")),
+        value: z.string().min(1, t("audit-logs.required"))
       })
       .array()
   }),
@@ -47,9 +48,10 @@ const formSchema = z.object({
   ...auditLogStreamFiltersSchema.shape
 });
 
-type FormData = z.infer<typeof formSchema>;
+type FormData = z.infer<ReturnType<typeof buildFormSchema>>;
 
 export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
 
   const isUpdate = Boolean(auditLogStream);
@@ -58,7 +60,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
   const scopeVariant = useScopeVariant();
 
   const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(buildFormSchema(t)),
     defaultValues: auditLogStream
       ? {
           ...auditLogStream,
@@ -89,7 +91,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
           shouldUnregister
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
-              <FieldLabel htmlFor="custom-url">Endpoint URL</FieldLabel>
+              <FieldLabel htmlFor="custom-url">{t("audit-logs.endpoint-url")}</FieldLabel>
               <Input
                 id="custom-url"
                 {...field}
@@ -102,7 +104,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
         />
 
         <FieldLabel className="mb-2">
-          Headers <span className="text-muted">(optional)</span>
+          {t("audit-logs.headers")} <span className="text-muted">{t("audit-logs.optional")}</span>
         </FieldLabel>
         {headerFields.fields.map(({ id: headerFieldId }, i) => (
           <div key={headerFieldId} className="flex items-start gap-2">
@@ -157,7 +159,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="delete key"
+                  aria-label={t("audit-logs.delete-key")}
                   variant="outline"
                   className="hover:text-danger"
                   onClick={() => headerFields.remove(i)}
@@ -165,7 +167,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
                   <Trash2 />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Remove header</TooltipContent>
+              <TooltipContent>{t("audit-logs.remove-header")}</TooltipContent>
             </Tooltip>
           </div>
         ))}
@@ -176,7 +178,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
           onClick={() => headerFields.append({ value: "", key: "" })}
         >
           <Plus />
-          Add Key
+          {t("audit-logs.add-key")}
         </Button>
         {isUpdate && (
           <Controller
@@ -188,13 +190,13 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
                 <div className="mb-4">
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="stream-batch-mode" className="text-sm">
-                      Batch delivery
+                      {t("audit-logs.batch-delivery")}
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <CircleHelp />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-md">
-                          Send events as a JSON array.
+                          {t("audit-logs.batch-json-array")}
                         </TooltipContent>
                       </Tooltip>
                     </FieldLabel>
@@ -211,13 +213,11 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
                   {isSingleStream &&
                     (isBatch ? (
                       <p className="mt-2 text-xs text-warning">
-                        Switching from single to batch delivery cannot be undone. Make sure your
-                        endpoint accepts a JSON array of events.
+                        {t("audit-logs.batch-custom-warning")}
                       </p>
                     ) : (
                       <p className="mt-2 text-xs text-muted">
-                        This stream uses legacy single-event delivery (one event per request).
-                        Enable batch delivery to send events as a JSON array.
+                        {t("audit-logs.batch-custom-hint")}
                       </p>
                     ))}
                 </div>
@@ -226,7 +226,7 @@ export const CustomProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: P
           />
         )}
         <ProductsField />
-        <AuditLogStreamFormFooter submitLabel={isUpdate ? "Update" : "Create Log Stream"} />
+        <AuditLogStreamFormFooter submitLabel={isUpdate ? t("audit-logs.update") : t("audit-logs.create-stream")} />
       </form>
     </FormProvider>
   );

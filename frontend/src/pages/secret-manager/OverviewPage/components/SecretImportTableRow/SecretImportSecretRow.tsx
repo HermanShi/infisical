@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { TriangleAlertIcon } from "lucide-react";
 
 import { TableCell, TableRow, Tooltip, TooltipContent, TooltipTrigger } from "@app/components/v3";
@@ -22,6 +23,8 @@ export const SecretImportSecretRow = ({
   missingFromEnvs,
   isVisible
 }: Props) => {
+  const { t } = useTranslation();
+
   return (
     <TableRow className="group">
       <TableCell aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
@@ -33,7 +36,9 @@ export const SecretImportSecretRow = ({
               <TooltipTrigger asChild>
                 <TriangleAlertIcon className="size-3 shrink-0 text-warning" />
               </TooltipTrigger>
-              <TooltipContent>Missing from {missingFromEnvs.join(", ")}</TooltipContent>
+              <TooltipContent>
+                {t("secret-resources.import.missing-from", { envs: missingFromEnvs.join(", ") })}
+              </TooltipContent>
             </Tooltip>
           )}
         </div>

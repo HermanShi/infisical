@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronRight, InfoIcon } from "lucide-react";
 
 import {
@@ -25,6 +26,7 @@ type TagProps = {
   value?: string;
 };
 const Tag = ({ label, value }: TagProps) => {
+  const { t } = useTranslation();
   if (!value) return null;
 
   return (
@@ -40,8 +42,7 @@ const Tag = ({ label, value }: TagProps) => {
               <InfoIcon />
             </TooltipTrigger>
             <TooltipContent side="right" className="max-w-sm">
-              This action doesn&apos;t require authentication, so the requesting actor cannot be
-              identified.
+              {t("audit-logs.unknown-actor")}
             </TooltipContent>
           </Tooltip>
         )}
@@ -51,6 +52,7 @@ const Tag = ({ label, value }: TagProps) => {
 };
 
 export const LogsTableRow = ({ auditLog, rowNumber, timezone, onClick }: Props) => {
+  const { t } = useTranslation();
   return (
     <TableRow
       role="button"
@@ -64,30 +66,30 @@ export const LogsTableRow = ({ auditLog, rowNumber, timezone, onClick }: Props) 
       <TableCell>{formatDateTime({ timestamp: auditLog.createdAt, timezone })}</TableCell>
       <TableCell>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Tag label="event" value={auditLog.event.type} />
-          <Tag label="actor" value={auditLog.actor.type} />
+          <Tag label={t("common.event")} value={auditLog.event.type} />
+          <Tag label={t("audit-logs.tag-actor")} value={auditLog.actor.type} />
           {auditLog.actor.type === ActorType.USER && (
             <>
-              <Tag label="user_email" value={auditLog.actor.metadata.email} />
+              <Tag label={t("common.email")} value={auditLog.actor.metadata.email} />
               {auditLog.actor.metadata.oauthClientId && (
-                <Tag label="oauth_application" value={auditLog.actor.metadata.oauthClientId} />
+                <Tag label={t("audit-logs.tag-oauth-application")} value={auditLog.actor.metadata.oauthClientId} />
               )}
             </>
           )}
           {auditLog.actor.type === ActorType.IDENTITY && (
-            <Tag label="identity_name" value={auditLog.actor.metadata.name} />
+            <Tag label={t("audit-logs.tag-identity-name")} value={auditLog.actor.metadata.name} />
           )}
           {auditLog.actor.type === ActorType.ACME_PROFILE && (
-            <Tag label="acme_profile_id" value={auditLog.actor.metadata.profileId} />
+            <Tag label={t("audit-logs.tag-acme-profile")} value={auditLog.actor.metadata.profileId} />
           )}
           {auditLog.actor.type === ActorType.ACME_ACCOUNT && (
-            <Tag label="acme_account_id" value={auditLog.actor.metadata.accountId} />
+            <Tag label={t("audit-logs.tag-acme-account")} value={auditLog.actor.metadata.accountId} />
           )}
           {auditLog.actor.type === ActorType.EST_ACCOUNT && (
-            <Tag label="est_profile_id" value={auditLog.actor.metadata.profileId} />
+            <Tag label={t("audit-logs.tag-est-profile")} value={auditLog.actor.metadata.profileId} />
           )}
           {auditLog.actor.type === ActorType.AGENT_VAULT_PROXY && (
-            <Tag label="proxy_id" value={auditLog.actor.metadata.agentVaultProxyId} />
+            <Tag label={t("audit-logs.tag-proxy")} value={auditLog.actor.metadata.agentVaultProxyId} />
           )}
         </div>
       </TableCell>

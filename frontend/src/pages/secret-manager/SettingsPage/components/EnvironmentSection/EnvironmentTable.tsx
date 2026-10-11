@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { format, intervalToDuration } from "date-fns";
 import {
   ArrowDownIcon,
@@ -53,11 +54,13 @@ type Props = {
   onMutationPendingChange: (isPending: boolean) => void;
 };
 
-const getActorLabel = (actor: ProjectDeletedEnvActor | null): string => {
-  if (!actor) return "Someone";
-  if (actor.type === "identity") return actor.name || "An identity";
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
 
-  return actor.firstName || actor.username || actor.email || "A user";
+const getActorLabel = (actor: ProjectDeletedEnvActor | null, t: TTranslate): string => {
+  if (!actor) return t("settings-tabs.env.someone");
+  if (actor.type === "identity") return actor.name || t("settings-tabs.env.an-identity");
+
+  return actor.firstName || actor.username || actor.email || t("settings-tabs.env.a-user");
 };
 
 const formatRemainingDuration = (target: Date): string | null => {
@@ -84,6 +87,7 @@ export const EnvironmentTable = ({
   isExternalMutationPending,
   onMutationPendingChange
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject } = useProject();
   const { subscription } = useSubscription();
 
@@ -111,7 +115,7 @@ export const EnvironmentTable = ({
       });
 
       createNotification({
-        text: "Successfully re-ordered environments",
+        text: t("settings-tabs.env.reordered"),
         type: "success"
       });
     } finally {
@@ -136,10 +140,8 @@ export const EnvironmentTable = ({
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>No environments found</EmptyTitle>
-          <EmptyDescription>
-            Create your first environment to organize secrets by stage.
-          </EmptyDescription>
+          <EmptyTitle>{t("settings-tabs.env.empty-title")}</EmptyTitle>
+          <EmptyDescription>{t("settings-tabs.env.empty-desc")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -149,8 +151,8 @@ export const EnvironmentTable = ({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Slug</TableHead>
+          <TableHead>{t("settings-tabs.env.col-name")}</TableHead>
+          <TableHead>{t("settings-tabs.env.col-slug")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -166,7 +168,7 @@ export const EnvironmentTable = ({
                 >
                   {(isAllowed) => (
                     <IconButton
-                      aria-label="Move down"
+                      aria-label={t("settings-tabs.env.move-down")}
                       variant="ghost-muted"
                       onClick={() =>
                         handleReorderEnv(id, Math.min(activeEnvironments.length, pos + 2), "down")
@@ -186,7 +188,7 @@ export const EnvironmentTable = ({
                 >
                   {(isAllowed) => (
                     <IconButton
-                      aria-label="Move up"
+                      aria-label={t("settings-tabs.env.move-up")}
                       variant="ghost-muted"
                       onClick={() => handleReorderEnv(id, Math.max(1, pos), "up")}
                       isPending={pendingAction?.id === id && pendingAction.direction === "up"}
@@ -199,7 +201,7 @@ export const EnvironmentTable = ({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <IconButton
-                      aria-label="Environment options"
+                      aria-label={t("settings-tabs.env.options")}
                       variant="ghost-muted"
                       isDisabled={isMutationPending}
                     >
@@ -221,14 +223,16 @@ export const EnvironmentTable = ({
                               onClick={() => handlePopUpOpen("updateEnv", { name, slug, id })}
                             >
                               <PencilIcon />
-                              Edit environment
+                              {t("settings-tabs.env.edit")}
                             </DropdownMenuItem>
                           </TooltipTrigger>
                           <TooltipContent side="left">
-                            You have exceeded the number of environments allowed by your plan. To
-                            edit an existing environment, either upgrade your plan or remove at
-                            least {environmentsOverPlanLimit} environment
-                            {environmentsOverPlanLimit === 1 ? "" : "s"}.
+                            {t(
+                              environmentsOverPlanLimit === 1
+                                ? "settings-tabs.env.over-limit"
+                                : "settings-tabs.env.over-limit-many",
+                              { count: environmentsOverPlanLimit }
+                            )}
                           </TooltipContent>
                         </Tooltip>
                       )}
@@ -244,7 +248,7 @@ export const EnvironmentTable = ({
                           onClick={() => handlePopUpOpen("deleteEnv", { name, slug, id })}
                         >
                           <Trash2Icon />
-                          Delete environment
+                          {t("settings-tabs.env.delete")}
                         </DropdownMenuItem>
                       )}
                     </ProjectPermissionCan>
@@ -268,24 +272,28 @@ export const EnvironmentTable = ({
                     <TooltipTrigger asChild>
                       <Badge variant="warning">
                         <HourglassIcon />
-                        Pending deletion
+                        {t("settings-tabs.env.pending-deletion")}
                       </Badge>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-xs">
                       <div className="flex flex-col gap-1">
                         <span className="text-sm font-semibold text-foreground">
                           {remaining
-                            ? `${remaining} until permanent deletion`
-                            : "Will be permanently deleted soon"}
+                            ? t("settings-tabs.env.until-deletion", { remaining })
+                            : t("settings-tabs.env.deleted-soon")}
                         </span>
                         <span className="text-xs text-accent">
                           {remaining
-                            ? `Scheduled for ${format(deleteAfterDate, "MMM d, yyyy, h:mm a")}`
-                            : "Awaiting the next daily cleanup sweep"}
+                            ? t("settings-tabs.env.scheduled-for", {
+                                time: format(deleteAfterDate, "MMM d, yyyy, h:mm a")
+                              })
+                            : t("settings-tabs.env.awaiting-sweep")}
                         </span>
                         <span className="text-xs text-accent">
-                          Soft-deleted by {getActorLabel(deletedBy)} ·{" "}
-                          {format(new Date(softDeletedAt), "MMM d, yyyy")}
+                          {t("settings-tabs.env.soft-deleted-by", {
+                            actor: getActorLabel(deletedBy, t),
+                            time: format(new Date(softDeletedAt), "MMM d, yyyy")
+                          })}
                         </span>
                       </div>
                     </TooltipContent>
@@ -298,7 +306,7 @@ export const EnvironmentTable = ({
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild disabled={!isAllowed || isMutationPending}>
                           <IconButton
-                            aria-label="Environment options"
+                            aria-label={t("settings-tabs.env.options")}
                             variant="ghost-muted"
                             isDisabled={!isAllowed || isMutationPending}
                           >
@@ -313,7 +321,7 @@ export const EnvironmentTable = ({
                             }
                           >
                             <RotateCcwIcon />
-                            Restore environment
+                            {t("settings-tabs.env.restore")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="danger"
@@ -323,7 +331,7 @@ export const EnvironmentTable = ({
                             }
                           >
                             <Trash2Icon />
-                            Delete Now
+                            {t("settings-tabs.env.delete-now")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

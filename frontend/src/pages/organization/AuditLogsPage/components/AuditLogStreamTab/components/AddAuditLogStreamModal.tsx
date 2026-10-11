@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@app/components/v3";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export const AddAuditLogStreamModal = ({ isOpen, onOpenChange }: Props) => {
+  const { t } = useTranslation();
   const [selectedProvider, setSelectedProvider] = useState<LogProvider | null>(null);
 
   const closeSheet = () => {
@@ -39,7 +41,7 @@ export const AddAuditLogStreamModal = ({ isOpen, onOpenChange }: Props) => {
                 className="mb-1 flex w-fit cursor-pointer items-center gap-1 text-xs text-muted transition-colors hover:text-foreground hover:underline"
               >
                 <ArrowLeftIcon className="size-3" />
-                Select another provider
+                {t("audit-logs.select-another-provider")}
               </button>
               <SheetTitle>
                 <AuditLogStreamHeader provider={selectedProvider} logStreamExists={false} />
@@ -47,18 +49,21 @@ export const AddAuditLogStreamModal = ({ isOpen, onOpenChange }: Props) => {
             </>
           ) : (
             <>
-              <SheetTitle>Add Log Stream</SheetTitle>
+              <SheetTitle>{t("audit-logs.add-stream")}</SheetTitle>
               <SheetDescription asChild>
                 <div>
-                  Select a log provider or{" "}
-                  <button
-                    type="button"
-                    className="underline underline-offset-2 hover:text-foreground"
-                    onClick={() => setSelectedProvider(LogProvider.Custom)}
-                  >
-                    input a custom URL
-                  </button>{" "}
-                  to stream logs to.
+                  <Trans
+                    i18nKey="audit-logs.add-stream-description"
+                    components={{
+                      link: (
+                        <button
+                          type="button"
+                          className="underline underline-offset-2 hover:text-foreground"
+                          onClick={() => setSelectedProvider(LogProvider.Custom)}
+                        />
+                      )
+                    }}
+                  />
                 </div>
               </SheetDescription>
             </>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { format, formatDistance } from "date-fns";
@@ -100,6 +101,7 @@ type Props = {
 };
 
 export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
+  const { t } = useTranslation();
   const { currentProject, projectId } = useProject();
   const queryClient = useQueryClient();
 
@@ -258,10 +260,10 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
       <Card>
         <CardHeader>
           <CardTitle>
-            Change Requests
+            {t("approvals-page.changes.title")}
             <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/pr-workflows" />
           </CardTitle>
-          <CardDescription>Review pending and closed change requests</CardDescription>
+          <CardDescription>{t("approvals-page.changes.description")}</CardDescription>
         </CardHeader>
         <CardContent className="@container flex flex-col">
           <div className="mb-4 flex flex-wrap items-center gap-2 @4xl:flex-nowrap">
@@ -272,7 +274,7 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
               <InputGroupInput
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder="Search by author, environment, path or secret..."
+                placeholder={t("approvals-page.changes.search-placeholder")}
               />
             </InputGroup>
             <Tabs
@@ -296,17 +298,21 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
               <TabsList variant="filled">
                 <TabsTrigger value="open">
                   <GitPullRequestIcon className="size-3.5" />
-                  Open {secretApprovalRequestCount?.open ?? 0}
+                  {t("approvals-page.changes.open-count", {
+                    count: secretApprovalRequestCount?.open ?? 0
+                  })}
                 </TabsTrigger>
                 <TabsTrigger value="close">
                   <CheckIcon className="size-3.5" />
-                  Closed {secretApprovalRequestCount?.closed ?? 0}
+                  {t("approvals-page.changes.closed-count", {
+                    count: secretApprovalRequestCount?.closed ?? 0
+                  })}
                 </TabsTrigger>
               </TabsList>
             </Tabs>
             <div className="w-42 shrink-0">
               <Combobox
-                aria-label="Filter environments"
+                aria-label={t("approvals-page.common.filter-environments")}
                 className="w-full"
                 options={environmentOptions}
                 value={environmentOptions.find((option) => option.value === envFilter) ?? null}
@@ -314,16 +320,16 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                 onClear={() => setEnvFilter(undefined)}
                 getOptionValue={(option) => option.value}
                 getOptionLabel={(option) => option.label}
-                clearAriaLabel="Clear environment filter"
-                searchPlaceholder="Filter environments"
-                searchAriaLabel="Filter environments"
-                placeholder="All Environments"
+                clearAriaLabel={t("approvals-page.common.clear-environment-filter")}
+                searchPlaceholder={t("approvals-page.common.filter-environments")}
+                searchAriaLabel={t("approvals-page.common.filter-environments")}
+                placeholder={t("approvals-page.common.all-environments")}
               />
             </div>
             {permission.can(ProjectPermissionMemberActions.Read, ProjectPermissionSub.Member) && (
               <div className="w-42 shrink-0">
                 <Combobox
-                  aria-label="Filter authors"
+                  aria-label={t("approvals-page.changes.filter-authors")}
                   className="w-full"
                   options={authorOptions}
                   value={authorOptions.find((option) => option.value === committerFilter) ?? null}
@@ -331,10 +337,10 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                   onClear={() => setCommitterFilter(undefined)}
                   getOptionValue={(option) => option.value}
                   getOptionLabel={(option) => option.label}
-                  clearAriaLabel="Clear author filter"
-                  searchPlaceholder="Filter authors"
-                  searchAriaLabel="Filter authors"
-                  placeholder="All Authors"
+                  clearAriaLabel={t("approvals-page.changes.clear-author-filter")}
+                  searchPlaceholder={t("approvals-page.changes.filter-authors")}
+                  searchAriaLabel={t("approvals-page.changes.filter-authors")}
+                  placeholder={t("approvals-page.changes.all-authors")}
                 />
               </div>
             )}
@@ -343,19 +349,21 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
             <Empty className="border">
               <EmptyHeader>
                 <EmptyTitle>
-                  No {statusFilter === "open" ? "Open" : "Closed"} Change Requests
+                  {statusFilter === "open"
+                    ? t("approvals-page.changes.empty-open-title")
+                    : t("approvals-page.changes.empty-closed-title")}
                 </EmptyTitle>
                 <EmptyDescription>
                   {statusFilter === "open"
-                    ? "Change requests awaiting review will appear here."
-                    : "Merged and rejected change requests will appear here."}
+                    ? t("approvals-page.changes.empty-open-desc")
+                    : t("approvals-page.changes.empty-closed-desc")}
                 </EmptyDescription>
               </EmptyHeader>
               {showConfigurePoliciesCta && (
                 <EmptyContent>
                   <Button variant="project" size="sm" onClick={onConfigurePolicies}>
                     <PlusIcon />
-                    Configure Policy
+                    {t("approvals-page.changes.configure-policy")}
                   </Button>
                 </EmptyContent>
               )}
@@ -364,10 +372,8 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
           {Boolean(!secretApprovalRequests.length && isFiltered && !isApprovalRequestLoading) && (
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>No Requests Match Filters</EmptyTitle>
-                <EmptyDescription>
-                  No change requests match your current search or filters.
-                </EmptyDescription>
+                <EmptyTitle>{t("approvals-page.common.no-match-title")}</EmptyTitle>
+                <EmptyDescription>{t("approvals-page.changes.no-match-desc")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           )}
@@ -375,14 +381,14 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Change</TableHead>
+                  <TableHead>{t("approvals-page.changes.col-change")}</TableHead>
                   <TableHead
                     sortDirection={getSortDirection(ChangeRequestOrderBy.Environment)}
                     onSortChange={(direction) =>
                       handleSort(ChangeRequestOrderBy.Environment, direction)
                     }
                   >
-                    Environment
+                    {t("approvals-page.common.environment")}
                     <ChevronDownIcon
                       className={getSortIconClassName(ChangeRequestOrderBy.Environment)}
                     />
@@ -393,7 +399,7 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                       handleSort(ChangeRequestOrderBy.SecretPath, direction)
                     }
                   >
-                    Secret Path
+                    {t("approvals-page.common.secret-path")}
                     <ChevronDownIcon
                       className={getSortIconClassName(ChangeRequestOrderBy.SecretPath)}
                     />
@@ -402,7 +408,7 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                     sortDirection={getSortDirection(ChangeRequestOrderBy.Author)}
                     onSortChange={(direction) => handleSort(ChangeRequestOrderBy.Author, direction)}
                   >
-                    Author
+                    {t("approvals-page.changes.col-author")}
                     <ChevronDownIcon
                       className={getSortIconClassName(ChangeRequestOrderBy.Author)}
                     />
@@ -413,12 +419,12 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                       handleSort(ChangeRequestOrderBy.OpenedAt, direction)
                     }
                   >
-                    Opened
+                    {t("approvals-page.changes.col-opened")}
                     <ChevronDownIcon
                       className={getSortIconClassName(ChangeRequestOrderBy.OpenedAt)}
                     />
                   </TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("approvals-page.common.status")}</TableHead>
                   <TableHead variant="action" />
                 </TableRow>
               </TableHeader>
@@ -495,28 +501,32 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                       : undefined;
                     statusDisplay = hasMerged
                       ? {
-                          label: "Merged",
+                          label: t("approvals-page.common.merged"),
                           type: "success",
                           icon: GitMergeIcon,
                           tooltipContent: closedAt
                         }
                       : {
-                          label: "Rejected",
+                          label: t("approvals-page.common.rejected"),
                           type: "danger",
                           icon: BanIcon,
                           tooltipContent: closedAt
                         };
                   } else if (requiresUserReview) {
                     statusDisplay = {
-                      label: "Review Required",
+                      label: t("approvals-page.access.review-required"),
                       type: "warning",
                       icon: ClipboardCheckIcon
                     };
                   } else if (isMergable) {
-                    statusDisplay = { label: "Pending Merge", type: "info", icon: GitMergeIcon };
+                    statusDisplay = {
+                      label: t("approvals-page.changes.pending-merge"),
+                      type: "info",
+                      icon: GitMergeIcon
+                    };
                   } else {
                     statusDisplay = {
-                      label: "Review in Progress",
+                      label: t("approvals-page.changes.review-in-progress"),
                       type: "warning",
                       icon: HourglassIcon
                     };
@@ -536,7 +546,7 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                           navigate({ search: (prev) => ({ ...prev, requestId: reqId }) });
                       }}
                     >
-                      <TableCell>{generateCommitText(commits, isReplicated, true)}</TableCell>
+                      <TableCell>{generateCommitText(t, commits, isReplicated, true)}</TableCell>
                       <TableCell title={environmentDisplayName}>{environmentDisplayName}</TableCell>
                       <TableCell title={policy.secretPath}>{policy.secretPath}</TableCell>
                       <TableCell>
@@ -544,18 +554,26 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                           <div className="flex items-center gap-2">
                             <span className="text-foreground">{committerName}</span>
                             {committerUser && committerUserId === userSession.id && (
-                              <Badge variant="neutral">You</Badge>
+                              <Badge variant="neutral">{t("approvals-page.common.you")}</Badge>
                             )}
-                            {committerIdentity && <Badge variant="neutral">Machine</Badge>}
+                            {committerIdentity && (
+                              <Badge variant="neutral">{t("approvals-page.common.machine")}</Badge>
+                            )}
                           </div>
                         ) : (
-                          <span className="text-muted">Deleted User</span>
+                          <span className="text-muted">
+                            {t("approvals-page.common.deleted-user")}
+                          </span>
                         )}
                       </TableCell>
                       <TableCell>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span>{formatDistance(new Date(createdAt), new Date())} ago</span>
+                            <span>
+                              {t("approvals-page.common.ago", {
+                                distance: formatDistance(new Date(createdAt), new Date())
+                              })}
+                            </span>
                           </TooltipTrigger>
                           <TooltipContent>
                             {format(new Date(createdAt), "M/d/yyyy h:mm aa")}
@@ -587,7 +605,11 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                       >
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <IconButton variant="ghost" size="xs" aria-label="Request actions">
+                            <IconButton
+                              variant="ghost"
+                              size="xs"
+                              aria-label={t("approvals-page.common.request-actions")}
+                            >
                               <EllipsisIcon />
                             </IconButton>
                           </DropdownMenuTrigger>
@@ -598,7 +620,7 @@ export const SecretApprovalRequest = ({ onConfigurePolicies }: Props) => {
                               }
                             >
                               <EyeIcon />
-                              View Request
+                              {t("approvals-page.common.view-request")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

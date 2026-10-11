@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   BanIcon,
@@ -81,6 +82,7 @@ export const HoneyTokenTableRow = ({
   onRevoke,
   onViewDetails
 }: Props) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useToggle(false);
   const [, isNameCopied, setIsNameCopied] = useTimedReset({ initialState: false });
 
@@ -118,13 +120,13 @@ export const HoneyTokenTableRow = ({
               variant="ghost"
               size="xs"
               className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
-              aria-label={`View details for ${honeyToken.name}`}
+              aria-label={t("secret-resources.honey.view-details-aria", { name: honeyToken.name })}
               onClick={() => onViewDetails(honeyToken)}
             >
               <ListIcon />
             </IconButton>
           </TooltipTrigger>
-          <TooltipContent>View details</TooltipContent>
+          <TooltipContent>{t("secret-resources.honey.view-details")}</TooltipContent>
         </Tooltip>
         {isRevoked ? (
           <Tooltip>
@@ -136,13 +138,15 @@ export const HoneyTokenTableRow = ({
                   TABLE_ROW_ACTION_BUTTON_CLASS_NAME,
                   "cursor-not-allowed opacity-50 hover:bg-transparent"
                 )}
-                aria-label={`More actions unavailable for ${honeyToken.name}`}
+                aria-label={t("secret-resources.honey.more-unavailable-aria", {
+                  name: honeyToken.name
+                })}
                 aria-disabled
               >
                 <EllipsisIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent>Revoked honey tokens cannot be edited.</TooltipContent>
+            <TooltipContent>{t("secret-resources.honey.revoked-locked")}</TooltipContent>
           </Tooltip>
         ) : (
           <DropdownMenu>
@@ -151,7 +155,7 @@ export const HoneyTokenTableRow = ({
                 variant="ghost"
                 size="xs"
                 className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
-                aria-label={`More actions for ${honeyToken.name}`}
+                aria-label={t("secret-resources.honey.more-aria", { name: honeyToken.name })}
               >
                 <EllipsisIcon />
               </IconButton>
@@ -167,7 +171,7 @@ export const HoneyTokenTableRow = ({
                 {(isAllowed) => (
                   <DropdownMenuItem isDisabled={!isAllowed} onSelect={() => onEdit(honeyToken)}>
                     <EditIcon />
-                    Edit
+                    {t("secret-resources.common.edit")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>
@@ -185,7 +189,7 @@ export const HoneyTokenTableRow = ({
                     onSelect={() => onRevoke(honeyToken)}
                   >
                     <BanIcon />
-                    Revoke
+                    {t("secret-resources.honey.revoke")}
                   </DropdownMenuItem>
                 )}
               </ProjectPermissionCan>
@@ -216,9 +220,9 @@ export const HoneyTokenTableRow = ({
             <ProviderIcon
               icon={tokenInfo.image}
               style={{ width: "11px" }}
-              alt={`${tokenInfo.name} logo`}
+              alt={t("secret-resources.common.provider-logo-alt", { name: tokenInfo.name })}
             />
-            {tokenInfo.name} Honey Token
+            {t("secret-resources.honey.type-badge", { name: tokenInfo.name })}
           </Badge>
         )}
         {mappedKeys.length > 0 && (
@@ -226,7 +230,9 @@ export const HoneyTokenTableRow = ({
             <TooltipTrigger asChild>
               <InfoIcon className="mr-2.5 !size-3 text-accent" />
             </TooltipTrigger>
-            <TooltipContent>Mapped secrets: {mappedKeys.join(", ")}</TooltipContent>
+            <TooltipContent>
+              {t("secret-resources.honey.mapped-secrets", { keys: mappedKeys.join(", ") })}
+            </TooltipContent>
           </Tooltip>
         )}
       </>
@@ -235,9 +241,9 @@ export const HoneyTokenTableRow = ({
 
   const renderStatusBadge = (honeyToken: TDashboardHoneyToken) => (
     <Badge variant={STATUS_BADGE_VARIANT[honeyToken.status] ?? "neutral"}>
-      {honeyToken.status === HoneyTokenStatus.Active && "Active"}
-      {honeyToken.status === HoneyTokenStatus.Triggered && "Triggered"}
-      {honeyToken.status === HoneyTokenStatus.Revoked && "Revoked"}
+      {honeyToken.status === HoneyTokenStatus.Active && t("secret-resources.honey.active")}
+      {honeyToken.status === HoneyTokenStatus.Triggered && t("secret-resources.honey.triggered")}
+      {honeyToken.status === HoneyTokenStatus.Revoked && t("secret-resources.honey.revoked")}
     </Badge>
   );
 
@@ -327,7 +333,9 @@ export const HoneyTokenTableRow = ({
                   <IconButton
                     variant="ghost"
                     size="xs"
-                    aria-label={`Copy honey token name ${honeyTokenName}`}
+                    aria-label={t("secret-resources.honey.copy-name-aria", {
+                      name: honeyTokenName
+                    })}
                     className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -338,7 +346,7 @@ export const HoneyTokenTableRow = ({
                     {isNameCopied ? <ClipboardCheckIcon /> : <CopyIcon />}
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Copy Honey Token Name</TooltipContent>
+                <TooltipContent>{t("secret-resources.honey.copy-name")}</TooltipContent>
               </Tooltip>
             </div>
           )}
@@ -375,7 +383,7 @@ export const HoneyTokenTableRow = ({
                   <TableRow>
                     <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
                     <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
-                      Environment
+                      {t("secret-resources.table.environment")}
                     </TableHead>
                     <TableHead className="w-full" />
                   </TableRow>

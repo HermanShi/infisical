@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   AlertTriangleIcon,
@@ -74,6 +75,7 @@ export const DynamicSecretTableRow = ({
   onDelete,
   onForceDelete
 }: Props) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useToggle(false);
 
   const isSingleEnvView = environments.length === 1;
@@ -90,13 +92,15 @@ export const DynamicSecretTableRow = ({
     if (!dynamicSecret.status) return null;
     const statusLabel = dynamicSecret.statusDetails || dynamicSecret.status;
     const visibleStatusLabel =
-      dynamicSecret.status === DynamicSecretStatus.Deleting ? "Revoking" : "Deletion Failed";
+      dynamicSecret.status === DynamicSecretStatus.Deleting
+        ? t("secret-resources.dynamic.revoking")
+        : t("secret-resources.dynamic.deletion-failed");
 
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <Badge
-            aria-label={`Dynamic secret status: ${statusLabel}`}
+            aria-label={t("secret-resources.dynamic.status-aria", { status: statusLabel })}
             className="ml-2"
             variant={dynamicSecret.status === DynamicSecretStatus.Deleting ? "warning" : "danger"}
           >
@@ -131,7 +135,7 @@ export const DynamicSecretTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="View leases"
+                  aria-label={t("secret-resources.dynamic.view-leases-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -144,7 +148,7 @@ export const DynamicSecretTableRow = ({
                   <ListIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>View Leases</TooltipContent>
+              <TooltipContent>{t("secret-resources.dynamic.view-leases")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -160,7 +164,7 @@ export const DynamicSecretTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="Generate lease"
+                  aria-label={t("secret-resources.dynamic.generate-lease-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -173,7 +177,7 @@ export const DynamicSecretTableRow = ({
                   <FileKeyIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Generate Lease</TooltipContent>
+              <TooltipContent>{t("secret-resources.dynamic.generate-lease")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -189,7 +193,7 @@ export const DynamicSecretTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="Edit dynamic secret"
+                  aria-label={t("secret-resources.dynamic.edit-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -202,7 +206,7 @@ export const DynamicSecretTableRow = ({
                   <EditIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
+              <TooltipContent>{t("secret-resources.common.edit")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -219,7 +223,7 @@ export const DynamicSecretTableRow = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton
-                    aria-label="Force delete dynamic secret"
+                    aria-label={t("secret-resources.dynamic.force-delete-aria")}
                     variant="ghost"
                     size="xs"
                     className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -232,7 +236,7 @@ export const DynamicSecretTableRow = ({
                     <XIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Force Delete</TooltipContent>
+                <TooltipContent>{t("secret-resources.dynamic.force-delete")}</TooltipContent>
               </Tooltip>
             )}
           </ProjectPermissionCan>
@@ -249,7 +253,7 @@ export const DynamicSecretTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  aria-label="Delete dynamic secret"
+                  aria-label={t("secret-resources.dynamic.delete-aria")}
                   variant="ghost"
                   size="xs"
                   className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -262,7 +266,7 @@ export const DynamicSecretTableRow = ({
                   <TrashIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("secret-resources.common.delete")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -334,11 +338,11 @@ export const DynamicSecretTableRow = ({
                     <Badge className="absolute top-1/2 right-2 -translate-y-1/2" variant="danger">
                       <XIcon />
                       {statuses?.some((status) => status === DynamicSecretStatus.FailedDeletion)
-                        ? "Deletion Failed"
-                        : "Revoking"}
+                        ? t("secret-resources.dynamic.deletion-failed")
+                        : t("secret-resources.dynamic.revoking")}
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent>One or more dynamic secrets have issues.</TooltipContent>
+                  <TooltipContent>{t("secret-resources.dynamic.issues")}</TooltipContent>
                 </Tooltip>
               )}
             </>
@@ -376,7 +380,7 @@ export const DynamicSecretTableRow = ({
                   <TableRow>
                     <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
                     <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
-                      Environment
+                      {t("secret-resources.table.environment")}
                     </TableHead>
                     <TableHead className="w-full" />
                   </TableRow>

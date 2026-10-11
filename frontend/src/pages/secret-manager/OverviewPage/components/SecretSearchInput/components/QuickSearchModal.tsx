@@ -7,6 +7,8 @@ import {
   useRef,
   useState
 } from "react";
+import { useTranslation } from "react-i18next";
+import { TFunction } from "i18next";
 import {
   FilterIcon,
   FingerprintIcon,
@@ -100,21 +102,6 @@ type ResourceType =
 
 const QUICK_SEARCH_PER_PAGE_OPTIONS = [25, 50, 100];
 
-const QUICK_SEARCH_RESOURCE_TYPES: ResourceTypeOption[] = [
-  { type: RowType.Folder, label: "Folders", icon: <FolderIcon className="text-folder" /> },
-  {
-    type: RowType.DynamicSecret,
-    label: "Dynamic Secrets",
-    icon: <FingerprintIcon className="text-dynamic-secret" />
-  },
-  {
-    type: RowType.SecretRotation,
-    label: "Secret Rotations",
-    icon: <RefreshCw className="text-secret-rotation" />
-  },
-  { type: RowType.Secret, label: "Secrets", icon: <KeyIcon className="text-secret" /> }
-];
-
 const QUICK_SEARCH_SKELETON_ROWS = [
   { key: "row-a", name: "w-40", path: "w-72" },
   { key: "row-b", name: "w-28", path: "w-56" },
@@ -127,8 +114,8 @@ const QUICK_SEARCH_SKELETON_ROWS = [
 ];
 
 // Mirrors QuickSearchEnvTable's heading + column layout so results swap in without shifting
-const QuickSearchResultsSkeleton = () => (
-  <div role="status" aria-label="Loading search results">
+const QuickSearchResultsSkeleton = ({ t }: { t: TFunction }) => (
+  <div role="status" aria-label={t("secret-actions.search.loading")}>
     <div className="mb-2 flex h-5 items-center">
       <Skeleton className="h-3.5 w-28" />
     </div>
@@ -136,8 +123,8 @@ const QuickSearchResultsSkeleton = () => (
       <TableHeader>
         <TableRow>
           <TableHead className="w-8" />
-          <TableHead>Name</TableHead>
-          <TableHead>Location</TableHead>
+          <TableHead>{t("secret-actions.search.name")}</TableHead>
+          <TableHead>{t("secret-actions.search.location")}</TableHead>
           <TableHead className="w-24" />
         </TableRow>
       </TableHeader>
@@ -178,6 +165,29 @@ const Content = ({
 }: Omit<QuickSearchModalProps, "isOpen" | "onOpenChange" | "isSingleEnv"> & {
   searchInputRef: RefObject<HTMLInputElement>;
 }) => {
+  const { t } = useTranslation();
+  const resourceTypes: ResourceTypeOption[] = [
+    {
+      type: RowType.Folder,
+      label: t("secret-actions.filter.folders"),
+      icon: <FolderIcon className="text-folder" />
+    },
+    {
+      type: RowType.DynamicSecret,
+      label: t("secret-actions.filter.dynamic-secrets"),
+      icon: <FingerprintIcon className="text-dynamic-secret" />
+    },
+    {
+      type: RowType.SecretRotation,
+      label: t("secret-actions.filter.secret-rotations"),
+      icon: <RefreshCw className="text-secret-rotation" />
+    },
+    {
+      type: RowType.Secret,
+      label: t("secret-actions.filter.secrets"),
+      icon: <KeyIcon className="text-secret" />
+    }
+  ];
   const [search, setSearch] = useState(initialValue);
   const [debouncedSearch] = useDebounce(search);
   const [page, setPage] = useState(1);
@@ -447,8 +457,8 @@ const Content = ({
   const noResultsEmpty = (
     <Empty className="bg-transparent shadow-none">
       <EmptyHeader>
-        <EmptyTitle>No results match search.</EmptyTitle>
-        <EmptyDescription>Try updating your search filters...</EmptyDescription>
+        <EmptyTitle>{t("secret-actions.search.no-results")}</EmptyTitle>
+        <EmptyDescription>{t("secret-actions.search.update-filters")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -456,13 +466,13 @@ const Content = ({
   let resultsContent: ReactNode;
   if (isMetadataMode) {
     if (isMetadataPending) {
-      resultsContent = <QuickSearchResultsSkeleton />;
+      resultsContent = <QuickSearchResultsSkeleton t={t} />;
     } else if (metadataResultsByEnv.length === 0) {
       resultsContent = (
         <Empty className="bg-transparent shadow-none">
           <EmptyHeader>
-            <EmptyTitle>No secrets match these conditions.</EmptyTitle>
-            <EmptyDescription>Try removing a condition or switching ALL to ANY.</EmptyDescription>
+            <EmptyTitle>{t("secret-actions.search.no-conditions")}</EmptyTitle>
+            <EmptyDescription>{t("secret-actions.search.adjust-conditions")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -473,7 +483,7 @@ const Content = ({
             <QuickSearchEnvTable
               key={env.slug}
               envName={env.name}
-              trailingHead={<TableHead>Metadata</TableHead>}
+              trailingHead={<TableHead>{t("secret-actions.search.metadata")}</TableHead>}
             >
               {envSecrets.map((secret) => (
                 <QuickSearchMetadataSecretItem
@@ -491,7 +501,7 @@ const Content = ({
     }
   } else if (isDeepSearchEnabled) {
     if (isDeepSearchPending) {
-      resultsContent = <QuickSearchResultsSkeleton />;
+      resultsContent = <QuickSearchResultsSkeleton t={t} />;
     } else if (resultsByEnv.length === 0) {
       resultsContent = noResultsEmpty;
     } else {
@@ -554,8 +564,8 @@ const Content = ({
     resultsContent = (
       <Empty className="bg-transparent shadow-none">
         <EmptyHeader>
-          <EmptyTitle>Start typing to begin search...</EmptyTitle>
-          <EmptyDescription>Search by resource name, secret metadata or tag...</EmptyDescription>
+          <EmptyTitle>{t("secret-actions.search.start-typing")}</EmptyTitle>
+          <EmptyDescription>{t("secret-actions.search.by-resource")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -575,11 +585,11 @@ const Content = ({
                 </IconButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent>Search Filters</TooltipContent>
+            <TooltipContent>{t("secret-actions.search.filters")}</TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="start">
             <ResourceFilterMenuContent
-              resourceTypes={QUICK_SEARCH_RESOURCE_TYPES}
+              resourceTypes={resourceTypes}
               resourceTypeFilter={showFilter}
               onToggleResourceType={handleToggleShowType}
               tags={tags}
@@ -588,7 +598,7 @@ const Content = ({
               onClearTags={handleClearTags}
               onOpenMetadata={handleOpenMetadata}
               metadataCount={activeConditions.length}
-              menuLabel="Filter By"
+              menuLabel={t("secret-actions.search.filter-by")}
             />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -598,7 +608,7 @@ const Content = ({
           </InputGroupAddon>
           <InputGroupInput
             ref={searchInputRef}
-            placeholder="Search by resource name, secret metadata or tag..."
+            placeholder={t("secret-actions.search.by-resource")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -606,7 +616,7 @@ const Content = ({
       </div>
 
       <ScrollableContent
-        aria-label="Search results"
+        aria-label={t("secret-actions.search.results")}
         edgeBehavior="fade"
         outline={false}
         maxHeight="100%"
@@ -646,7 +656,7 @@ const Content = ({
                 />
                 {(isSearchLimitReached || pageableResultCount < visibleResultCount) && (
                   <span className="text-xs text-accent">
-                    {`Only the first ${searchLimit} matches per resource type can be reached. Narrow your search to see the rest.`}
+                    {t("secret-actions.search.limit", { limit: searchLimit })}
                   </span>
                 )}
               </div>
@@ -673,6 +683,7 @@ export const QuickSearchModal = ({
   onOpenChange,
   ...props
 }: QuickSearchModalProps) => {
+  const { t } = useTranslation();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -688,11 +699,17 @@ export const QuickSearchModal = ({
         }}
       >
         <SheetHeader>
-          <SheetTitle>{`Search All Folders${isSingleEnv ? " In Environment" : ""}`}</SheetTitle>
+          <SheetTitle>
+            {isSingleEnv
+              ? t("secret-actions.search.all-folders-environment")
+              : t("secret-actions.search.all-folders-title")}
+          </SheetTitle>
           <SheetDescription>
-            {`Search the ${
-              isSingleEnv ? "current environment" : "entire project"
-            } to quickly reference secrets and navigate deeply.`}
+            {t("secret-actions.search.scope-description", {
+              scope: isSingleEnv
+                ? t("secret-actions.search.current-environment")
+                : t("secret-actions.search.entire-project")
+            })}
           </SheetDescription>
         </SheetHeader>
         <Content {...props} searchInputRef={searchInputRef} />

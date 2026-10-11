@@ -1,5 +1,6 @@
 import { ClipboardEvent, KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -61,17 +62,20 @@ import { slugSchema } from "@app/lib/schemas";
 
 import { didAllSecretCreationsSucceed } from "./createSecretFormState";
 
-const formSchema = (enforceEncryptedMetadata: boolean) =>
+const formSchema = (
+  enforceEncryptedMetadata: boolean,
+  messages: { required: string; keyRequired: string; keyUnique: string }
+) =>
   z
     .object({
       environments: z
         .object({ name: z.string(), slug: z.string() })
         .array()
-        .min(1, { message: "Required" }),
+        .min(1, { message: messages.required }),
       secrets: z
         .array(
           z.object({
-            key: z.string().trim().min(1, "Key is required"),
+            key: z.string().trim().min(1, messages.keyRequired),
             value: z.string().optional(),
             comment: z.string().optional(),
             skipMultilineEncoding: z.boolean().optional(),
@@ -82,7 +86,7 @@ const formSchema = (enforceEncryptedMetadata: boolean) =>
               .array(
                 z.object({
                   id: z.string(),
-                  key: z.string().min(1, "Key is required"),
+                  key: z.string().min(1, messages.keyRequired),
                   value: z.string(),
                   isEncrypted: enforceEncryptedMetadata
                     ? z.literal(true)
@@ -101,7 +105,7 @@ const formSchema = (enforceEncryptedMetadata: boolean) =>
         if (seenKeys.has(normalizedKey)) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Key must be unique",
+            message: messages.keyUnique,
             path: ["secrets", index, "key"]
           });
         }
@@ -145,6 +149,7 @@ export const CreateSecretForm = ({
   onSecretCreated,
   onUploadSecrets
 }: Props) => {
+  const { t } = useTranslation();
   const { currentProject, projectId } = useProject();
   const { permission } = useProjectPermission();
   const canReadTags = permission.can(ProjectPermissionActions.Read, ProjectPermissionSub.Tags);
@@ -177,7 +182,11 @@ export const CreateSecretForm = ({
     formState: { isSubmitting, errors }
   } = useForm<TFormSchema>({
     resolver: zodResolver(
-      formSchema(Boolean(currentProject?.enforceEncryptedSecretManagerSecretMetadata))
+      formSchema(Boolean(currentProject?.enforceEncryptedSecretManagerSecretMetadata), {
+        required: t("secret-actions.create.required"),
+        keyRequired: t("secret-actions.create.key-required"),
+        keyUnique: t("secret-actions.create.key-unique")
+      })
     ),
     defaultValues: {
       environments: defaultEnvs,
@@ -309,18 +318,26 @@ export const CreateSecretForm = ({
     if (forApprovalEnvs.length) {
       createNotification({
         type: "info",
-        text: `Change request submitted for ${
-          forApprovalEnvs.length > 1 ? "environments" : "environment"
-        }: ${forApprovalEnvs.join(", ")}`
+        text: t("secret-actions.create.change-request", {
+          scope:
+            forApprovalEnvs.length > 1
+              ? t("secret-actions.create.environments")
+              : t("secret-actions.create.environment"),
+          names: forApprovalEnvs.join(", ")
+        })
       });
     }
 
     if (updatedEnvs.length) {
       createNotification({
         type: "success",
-        text: `Secrets created in ${
-          updatedEnvs.length > 1 ? "environments" : "environment"
-        }: ${updatedEnvs.join(", ")}`
+        text: t("secret-actions.create.secrets-created", {
+          scope:
+            updatedEnvs.length > 1
+              ? t("secret-actions.create.environments")
+              : t("secret-actions.create.environment"),
+          names: updatedEnvs.join(", ")
+        })
       });
 
       // The user just created a secret: let the parent check whether to surface the nudge.
@@ -436,7 +453,9 @@ export const CreateSecretForm = ({
                   name={`secrets.${index}.key`}
                   render={({ field, fieldState: { error } }) => (
                     <Field className="flex-1">
-                      <FieldLabel htmlFor={`create-secret-${index}-key`}>Key</FieldLabel>
+                      <FieldLabel htmlFor={`create-secret-${index}-key`}>
+                        {t("secret-actions.create.key")}
+                      </FieldLabel>
                       <FieldContent>
                         <div className="relative">
                           <Input
@@ -452,7 +471,7 @@ export const CreateSecretForm = ({
                               field.onChange(val);
                             }}
                             onBlur={field.onBlur}
-                            placeholder="Type your secret name"
+                            placeholder={t("secret-actions.create.key-placeholder")}
                             onPaste={(event) => handlePaste(event, index)}
                             autoFocus={index === 0}
                             autoComplete="off"
@@ -465,12 +484,9 @@ export const CreateSecretForm = ({
                                 <AlertTriangleIcon className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-warning" />
                               </TooltipTrigger>
                               <TooltipContent className="max-w-72">
-                                Secret key contains whitespaces. If this is the desired format, you
-                                need to provide it as{" "}
-                                <code className="rounded-md bg-container px-1 py-0.5">
-                                  {encodeURIComponent(secretKey.trim())}
-                                </code>{" "}
-                                when making API requests.
+                                {t("secret-actions.create.whitespace-warning", {
+                                  encodedKey: encodeURIComponent(secretKey.trim())
+                                })}
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -486,7 +502,7 @@ export const CreateSecretForm = ({
                     variant="ghost"
                     size="xs"
                     className="mt-6.5"
-                    aria-label={`Remove secret ${index + 1}`}
+                    aria-label={t("secret-actions.create.remove-secret", { index: index + 1 })}
                     onClick={() => removeSecret(index)}
                   >
                     <TrashIcon className="size-4" />
@@ -501,16 +517,13 @@ export const CreateSecretForm = ({
                   <Field className="grid grid-cols-[1fr_auto]">
                     <div className="flex items-end">
                       <FieldLabel htmlFor={`create-secret-${index}-value`}>
-                        Value
+                        {t("secret-actions.create.value")}
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <InfoIcon />
                           </TooltipTrigger>
                           <TooltipContent>
-                            You can add references to other secrets using the format{" "}
-                            <code className="rounded-sm bg-accent px-1 py-0.5 text-background">
-                              &#36;{"{"}secret_name{"}"}
-                            </code>
+                            {t("secret-actions.create.reference-hint")}
                           </TooltipContent>
                         </Tooltip>
                       </FieldLabel>
@@ -526,7 +539,7 @@ export const CreateSecretForm = ({
                             generateButtonRefs.current[index]?.focus();
                           }
                         }}
-                        placeholder="Enter secret value..."
+                        placeholder={t("secret-actions.create.value-placeholder")}
                       />
                       <FieldError errors={[errors.secrets?.[index]?.value]} />
                     </FieldContent>
@@ -540,7 +553,7 @@ export const CreateSecretForm = ({
                             variant="ghost"
                             size="xs"
                           >
-                            Generate
+                            {t("secret-actions.create.generate")}
                           </Button>
                         }
                         selectedEnvironments={selectedEnvironments}
@@ -558,12 +571,14 @@ export const CreateSecretForm = ({
                 name={`secrets.${index}.comment`}
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor={`create-secret-${index}-comment`}>Comment</FieldLabel>
+                    <FieldLabel htmlFor={`create-secret-${index}-comment`}>
+                      {t("secret-actions.create.comment")}
+                    </FieldLabel>
                     <FieldContent>
                       <TextArea
                         {...field}
                         id={`create-secret-${index}-comment`}
-                        placeholder="Add a comment for this secret..."
+                        placeholder={t("secret-actions.create.comment-placeholder")}
                         className="max-h-32 min-h-[60px] resize-y"
                       />
                     </FieldContent>
@@ -573,7 +588,7 @@ export const CreateSecretForm = ({
 
               <Accordion type="single" collapsible variant="ghost">
                 <AccordionItem value="advanced" className="border-b-0">
-                  <AccordionTrigger>Advanced Options</AccordionTrigger>
+                  <AccordionTrigger>{t("secret-actions.create.advanced")}</AccordionTrigger>
                   <AccordionContent>
                     <div className="flex flex-col gap-4">
                       <Controller
@@ -581,13 +596,15 @@ export const CreateSecretForm = ({
                         name={`secrets.${index}.tags`}
                         render={({ field }) => (
                           <Field>
-                            <FieldLabel htmlFor={`create-secret-${index}-tags`}>Tags</FieldLabel>
+                            <FieldLabel htmlFor={`create-secret-${index}-tags`}>
+                              {t("secret-actions.create.tags")}
+                            </FieldLabel>
                             <FieldContent>
                               {!canReadTags ? (
                                 <FieldDescription>
                                   <span className="flex items-center gap-1.5 text-warning">
                                     <TriangleAlertIcon className="size-3" />
-                                    You do not have permission to read tags.
+                                    {t("secret-actions.create.no-tag-permission")}
                                   </span>
                                 </FieldDescription>
                               ) : (
@@ -607,10 +624,12 @@ export const CreateSecretForm = ({
                                   }
                                   getOptionLabel={(option) => option.label}
                                   getOptionValue={(option) => option.value}
-                                  placeholder="Select tags to assign to secret..."
-                                  searchPlaceholder="Search tags..."
-                                  searchAriaLabel="Search tags"
-                                  emptyMessage="No tags found."
+                                  placeholder={t("secret-actions.create.tags-placeholder")}
+                                  searchPlaceholder={t(
+                                    "secret-actions.create.search-tags-placeholder"
+                                  )}
+                                  searchAriaLabel={t("secret-actions.create.search-tags")}
+                                  emptyMessage={t("secret-actions.create.no-tags")}
                                   isLoading={isTagsLoading && canReadTags}
                                   listFooter={
                                     canCreateTag && (
@@ -621,7 +640,7 @@ export const CreateSecretForm = ({
                                         onClick={() => createNewTag(tagSlug, index, secretField.id)}
                                       >
                                         <PlusIcon className="size-3" />
-                                        Create Tag &ldquo;{tagSlug}&rdquo;
+                                        {t("secret-actions.create.create-tag", { tag: tagSlug })}
                                       </Button>
                                     )
                                   }
@@ -642,21 +661,20 @@ export const CreateSecretForm = ({
                                 htmlFor={`create-secret-${index}-multiline-encoding`}
                                 className="cursor-pointer"
                               >
-                                Enable Multiline Encoding
+                                {t("secret-actions.create.enable-multiline")}
                               </FieldLabel>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
                                     type="button"
-                                    aria-label="About multiline encoding"
+                                    aria-label={t("secret-actions.create.about-multiline")}
                                     className="text-muted hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                                   >
                                     <CircleHelpIcon className="size-3.5" />
                                   </button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  When enabled, newlines in secret values are escaped as \n for
-                                  environment variable output.
+                                  {t("secret-actions.create.multiline-help")}
                                 </TooltipContent>
                               </Tooltip>
                             </div>
@@ -672,12 +690,12 @@ export const CreateSecretForm = ({
 
                       <FieldGroup>
                         <Field>
-                          <FieldLabel>Metadata</FieldLabel>
+                          <FieldLabel>{t("secret-actions.create.metadata")}</FieldLabel>
                           <FieldContent>
                             <div className="mb-1.5 flex max-h-64 thin-scrollbar flex-col gap-3 overflow-y-auto rounded-md border border-border bg-container/50 p-4">
                               {metadata.length === 0 && (
                                 <p className="py-2 text-center text-sm text-muted">
-                                  No metadata entries.
+                                  {t("secret-actions.create.no-metadata")}
                                 </p>
                               )}
                               {metadata.map((metadataEntry, metadataIndex) => (
@@ -687,7 +705,7 @@ export const CreateSecretForm = ({
                                       htmlFor={`create-secret-${index}-metadata-${metadataIndex}-key`}
                                       className={metadataIndex === 0 ? "text-xs" : "sr-only"}
                                     >
-                                      Key
+                                      {t("secret-actions.create.key")}
                                     </FieldLabel>
                                     <FieldContent>
                                       <Controller
@@ -698,7 +716,9 @@ export const CreateSecretForm = ({
                                             <Input
                                               {...inputField}
                                               id={`create-secret-${index}-metadata-${metadataIndex}-key`}
-                                              placeholder="Enter key"
+                                              placeholder={t(
+                                                "secret-actions.create.metadata-key-placeholder"
+                                              )}
                                               className="h-8"
                                             />
                                             <FieldError errors={[error]} />
@@ -713,7 +733,7 @@ export const CreateSecretForm = ({
                                       htmlFor={`create-secret-${index}-metadata-${metadataIndex}-value`}
                                       className={metadataIndex === 0 ? "text-xs" : "sr-only"}
                                     >
-                                      Value
+                                      {t("secret-actions.create.value")}
                                     </FieldLabel>
                                     <FieldContent>
                                       <Controller
@@ -724,7 +744,9 @@ export const CreateSecretForm = ({
                                             <Input
                                               {...inputField}
                                               id={`create-secret-${index}-metadata-${metadataIndex}-value`}
-                                              placeholder="Enter value"
+                                              placeholder={t(
+                                                "secret-actions.create.metadata-value-placeholder"
+                                              )}
                                               className="h-8"
                                             />
                                             <FieldError errors={[error]} />
@@ -739,7 +761,7 @@ export const CreateSecretForm = ({
                                       htmlFor={`create-secret-${index}-metadata-${metadataIndex}-encrypted`}
                                       className={metadataIndex === 0 ? "text-xs" : "sr-only"}
                                     >
-                                      Encrypt
+                                      {t("secret-actions.create.encrypt")}
                                     </FieldLabel>
                                     <Controller
                                       control={control}
@@ -772,7 +794,9 @@ export const CreateSecretForm = ({
                                     variant="ghost"
                                     size="xs"
                                     type="button"
-                                    aria-label={`Remove metadata entry ${metadataIndex + 1}`}
+                                    aria-label={t("secret-actions.create.remove-metadata", {
+                                      index: metadataIndex + 1
+                                    })}
                                     className={twMerge(
                                       metadataIndex === 0 ? "mt-6.5" : "mt-0.5",
                                       "transition-transform hover:text-danger"
@@ -815,11 +839,11 @@ export const CreateSecretForm = ({
                                 }
                               >
                                 <PlusIcon className="mr-1 size-4" />
-                                Add Entry
+                                {t("secret-actions.create.add-entry")}
                               </Button>
                             </div>
                             <FieldDescription>
-                              Encrypted Metadata will not be searchable via the UI or API.
+                              {t("secret-actions.create.encrypted-hint")}
                             </FieldDescription>
                           </FieldContent>
                         </Field>
@@ -847,14 +871,16 @@ export const CreateSecretForm = ({
           }}
         >
           <PlusIcon className="size-4" />
-          Add More
+          {t("secret-actions.create.add-more")}
         </Button>
         <Controller
           control={control}
           name="environments"
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field>
-              <FieldLabel htmlFor="create-secret-environments">Environments</FieldLabel>
+              <FieldLabel htmlFor="create-secret-environments">
+                {t("secret-actions.create.environments-label")}
+              </FieldLabel>
               <FieldContent>
                 <Combobox
                   id="create-secret-environments"
@@ -874,10 +900,10 @@ export const CreateSecretForm = ({
                   onValueChange={onChange}
                   isError={Boolean(error)}
                   modal
-                  placeholder="Select environments to create secret in..."
-                  searchPlaceholder="Search environments..."
-                  searchAriaLabel="Search environments"
-                  emptyMessage="No environments found."
+                  placeholder={t("secret-actions.create.environments-placeholder")}
+                  searchPlaceholder={t("secret-actions.create.search-environments-placeholder")}
+                  searchAriaLabel={t("secret-actions.create.search-environments")}
+                  emptyMessage={t("secret-actions.create.no-environments")}
                   getOptionLabel={(option) => option.name}
                   getOptionValue={(option) => option.slug}
                 />
@@ -891,12 +917,12 @@ export const CreateSecretForm = ({
         {onUploadSecrets && (
           <Button variant="outline" type="button" onClick={() => onUploadSecrets()}>
             <UploadIcon className="size-4" />
-            Upload
+            {t("secret-actions.create.upload")}
           </Button>
         )}
         <div className="ml-auto flex gap-2">
           <Button onClick={onClose} variant="ghost" type="button">
-            Cancel
+            {t("secret-actions.create.cancel")}
           </Button>
           <Button
             isPending={isSubmitting}
@@ -904,7 +930,7 @@ export const CreateSecretForm = ({
             variant="project"
             type="submit"
           >
-            Create
+            {t("secret-actions.create.create")}
           </Button>
         </div>
       </SheetFooter>

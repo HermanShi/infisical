@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { KeyRoundIcon, SearchIcon } from "lucide-react";
 
 import { dynamicSecretProviderRegistry } from "@app/components/dynamic-secrets";
@@ -22,6 +23,7 @@ const ProviderCard = ({
   provider: DynamicSecretProviders;
   onSelect: () => void;
 }) => {
+  const { t } = useTranslation();
   const definition = dynamicSecretProviderRegistry.requireDefinition(provider);
   const { providerFamily, logoFileName } =
     dynamicSecretProviderRegistry.requirePresentation(provider);
@@ -37,7 +39,7 @@ const ProviderCard = ({
           {logoFileName ? (
             <ProviderIcon
               icon={logoFileName}
-              alt={`${providerFamily} logo`}
+              alt={t("secret-resources.common.provider-logo-alt", { name: providerFamily })}
               className="size-6 object-contain"
             />
           ) : (
@@ -49,7 +51,7 @@ const ProviderCard = ({
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold text-foreground">{definition.label}</p>
         <p className="text-xs leading-relaxed text-muted">
-          Generate time-limited {definition.label} credentials on demand.
+          {t("secret-resources.dynamic.provider-card", { provider: definition.label })}
         </p>
       </div>
     </button>
@@ -61,6 +63,7 @@ export const DynamicSecretProviderSelect = ({
 }: {
   onSelect: (provider: DynamicSecretProviders) => void;
 }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const filteredProviders = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -84,13 +87,15 @@ export const DynamicSecretProviderSelect = ({
         <InputGroupInput
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search providers — SQL, AWS, MongoDB..."
-          aria-label="Search dynamic secret providers"
+          placeholder={t("secret-resources.dynamic.search-placeholder")}
+          aria-label={t("secret-resources.dynamic.search-aria")}
         />
       </InputGroup>
 
       <section>
-        <p className="mb-3 text-xs font-medium text-muted">All providers</p>
+        <p className="mb-3 text-xs font-medium text-muted">
+          {t("secret-resources.dynamic.all-providers")}
+        </p>
         {filteredProviders.length ? (
           <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
             {filteredProviders.map((provider) => (
@@ -107,8 +112,10 @@ export const DynamicSecretProviderSelect = ({
               <EmptyMedia variant="icon">
                 <SearchIcon />
               </EmptyMedia>
-              <EmptyTitle>No matching providers</EmptyTitle>
-              <EmptyDescription>Try a different search term.</EmptyDescription>
+              <EmptyTitle>{t("secret-resources.dynamic.no-providers")}</EmptyTitle>
+              <EmptyDescription>
+                {t("secret-resources.dynamic.try-different-search")}
+              </EmptyDescription>
             </EmptyHeader>
           </Empty>
         )}

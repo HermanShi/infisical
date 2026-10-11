@@ -43,7 +43,9 @@ export enum ConstraintTarget {
   GeneratedPassword = "password"
 }
 
-export const CONSTRAINT_OPTIONS: {
+type TTranslate = (key: string, options?: Record<string, unknown>) => string;
+
+export type TConstraintOption = {
   type: ConstraintType;
   label: string;
   description: string;
@@ -51,76 +53,78 @@ export const CONSTRAINT_OPTIONS: {
   placeholder: string | number;
   icon: LucideIcon;
   allowedTargets?: ConstraintTarget[];
-}[] = [
+};
+
+export const getConstraintOptions = (t: TTranslate): TConstraintOption[] => [
   {
     type: ConstraintType.MinLength,
-    label: "Min Length",
-    description: "Minimum character count",
+    label: t("settings-tabs.rules.min-length"),
+    description: t("settings-tabs.rules.min-length-desc"),
     placeholder: 8,
     icon: RulerIcon
   },
   {
     type: ConstraintType.MaxLength,
-    label: "Max Length",
-    description: "Maximum character count",
+    label: t("settings-tabs.rules.max-length"),
+    description: t("settings-tabs.rules.max-length-desc"),
     placeholder: 256,
     icon: RulerIcon
   },
   {
     type: ConstraintType.RegexPattern,
-    label: "Regex Pattern",
-    description: "Must match a regular expression",
+    label: t("settings-tabs.rules.regex"),
+    description: t("settings-tabs.rules.regex-desc"),
     placeholder: "^[A-Z_]+$",
     icon: HashIcon
   },
   {
     type: ConstraintType.RequiredPrefix,
-    label: "Required Prefix",
-    description: "Must start with specific text",
+    label: t("settings-tabs.rules.prefix"),
+    description: t("settings-tabs.rules.prefix-desc"),
     placeholder: "PREFIX-",
     icon: TextCursorInputIcon
   },
   {
     type: ConstraintType.RequiredSuffix,
-    label: "Required Suffix",
-    description: "Must end with specific text",
+    label: t("settings-tabs.rules.suffix"),
+    description: t("settings-tabs.rules.suffix-desc"),
     placeholder: "-SUFFIX",
     icon: TextIcon
   },
   {
     type: ConstraintType.PreventValueReuse,
-    label: "Prevent Value Reuse",
-    description: "Reject values already in use",
-    cardDescription: "Rejects an update when the new value matches a value already in use.",
+    label: t("settings-tabs.rules.reuse"),
+    description: t("settings-tabs.rules.reuse-desc"),
+    cardDescription: t("settings-tabs.rules.reuse-card"),
     placeholder: 10,
     icon: EqualNotIcon,
     allowedTargets: [ConstraintTarget.SecretValue]
   }
 ];
 
-export const CONSTRAINT_VALUE_LABELS: Record<ConstraintType, string> = {
-  [ConstraintType.MinLength]: "Characters",
-  [ConstraintType.MaxLength]: "Characters",
-  [ConstraintType.RegexPattern]: "Pattern",
-  [ConstraintType.RequiredPrefix]: "Text",
-  [ConstraintType.RequiredSuffix]: "Text",
-  [ConstraintType.PreventValueReuse]: "Versions to check"
-};
+export const getConstraintValueLabels = (t: TTranslate): Record<ConstraintType, string> => ({
+  [ConstraintType.MinLength]: t("settings-tabs.rules.characters"),
+  [ConstraintType.MaxLength]: t("settings-tabs.rules.characters"),
+  [ConstraintType.RegexPattern]: t("settings-tabs.rules.pattern"),
+  [ConstraintType.RequiredPrefix]: t("settings-tabs.rules.text"),
+  [ConstraintType.RequiredSuffix]: t("settings-tabs.rules.text"),
+  [ConstraintType.PreventValueReuse]: t("settings-tabs.rules.versions-to-check")
+});
 
-export const CONSTRAINT_TYPE_LABELS: Record<ConstraintType, string> = {
-  [ConstraintType.MinLength]: "Min Length",
-  [ConstraintType.MaxLength]: "Max Length",
-  [ConstraintType.RegexPattern]: "Regex Pattern",
-  [ConstraintType.RequiredPrefix]: "Required Prefix",
-  [ConstraintType.RequiredSuffix]: "Required Suffix",
-  [ConstraintType.PreventValueReuse]: "Prevent Value Reuse"
-};
+export const getConstraintTypeLabels = (t: TTranslate): Record<ConstraintType, string> => ({
+  [ConstraintType.MinLength]: t("settings-tabs.rules.min-length"),
+  [ConstraintType.MaxLength]: t("settings-tabs.rules.max-length"),
+  [ConstraintType.RegexPattern]: t("settings-tabs.rules.regex"),
+  [ConstraintType.RequiredPrefix]: t("settings-tabs.rules.prefix"),
+  [ConstraintType.RequiredSuffix]: t("settings-tabs.rules.suffix"),
+  [ConstraintType.PreventValueReuse]: t("settings-tabs.rules.reuse")
+});
 
-export const RULE_TYPE_LABELS: Record<RuleType, string> = {
-  [RuleType.StaticSecrets]: "Static Secrets",
-  [RuleType.DynamicSecrets]: "Dynamic Secrets",
-  [RuleType.SecretRotations]: "Secret Rotations"
-};
+export const getRuleTypeLabels = (t: TTranslate): Record<RuleType, string> => ({
+  [RuleType.StaticSecrets]: t("settings-tabs.rules.type-static"),
+  [RuleType.DynamicSecrets]: t("settings-tabs.rules.type-dynamic"),
+  [RuleType.SecretRotations]: t("settings-tabs.rules.type-rotations")
+});
 
 export type TProviderOption<T extends string> = {
   value: T;
@@ -128,40 +132,48 @@ export type TProviderOption<T extends string> = {
   icon: LucideIcon;
 };
 
-export const DYNAMIC_SECRET_PROVIDER_OPTIONS: TProviderOption<DynamicSecretRuleProvider>[] = [
-  { value: DynamicSecretRuleProvider.SqlDatabase, label: "SQL Database", icon: DatabaseIcon },
+export const getDynamicSecretProviderOptions = (
+  t: TTranslate
+): TProviderOption<DynamicSecretRuleProvider>[] => [
+  {
+    value: DynamicSecretRuleProvider.SqlDatabase,
+    label: t("settings-tabs.rules.provider-sql"),
+    icon: DatabaseIcon
+  },
   { value: DynamicSecretRuleProvider.Milvus, label: "Milvus", icon: LayersIcon }
 ];
 
-export const SECRET_ROTATION_PROVIDER_OPTIONS: TProviderOption<SecretRotationRuleProvider>[] = [
+export const getSecretRotationProviderOptions = (
+  t: TTranslate
+): TProviderOption<SecretRotationRuleProvider>[] => [
   {
     value: SecretRotationRuleProvider.PostgresCredentials,
-    label: "PostgreSQL Credentials",
+    label: t("settings-tabs.rules.provider-postgres"),
     icon: DatabaseIcon
   },
   {
     value: SecretRotationRuleProvider.MySqlCredentials,
-    label: "MySQL Credentials",
+    label: t("settings-tabs.rules.provider-mysql"),
     icon: DatabaseIcon
   },
   {
     value: SecretRotationRuleProvider.MsSqlCredentials,
-    label: "MsSQL Credentials",
+    label: t("settings-tabs.rules.provider-mssql"),
     icon: DatabaseIcon
   },
   {
     value: SecretRotationRuleProvider.OracleDBCredentials,
-    label: "OracleDB Credentials",
+    label: t("settings-tabs.rules.provider-oracle"),
     icon: DatabaseIcon
   },
   {
     value: SecretRotationRuleProvider.UnixLinuxLocalAccount,
-    label: "Unix/Linux Local Account",
+    label: t("settings-tabs.rules.provider-unix"),
     icon: TerminalIcon
   },
   {
     value: SecretRotationRuleProvider.LdapPassword,
-    label: "LDAP Password",
+    label: t("settings-tabs.rules.provider-ldap"),
     icon: KeyRoundIcon
   }
 ];
@@ -180,70 +192,73 @@ export const SECRET_ROTATION_RULE_DISALLOWED_CONSTRAINTS: ConstraintType[] = [
 export const MAX_PREVENT_VALUE_REUSE_VERSIONS = MAX_PREVENT_DUPLICATE_SECRET_VALUE_VERSIONS;
 export const DEFAULT_PREVENT_VALUE_REUSE_VERSIONS = 10;
 
-export const constraintSchema = z
-  .object({
-    type: z.nativeEnum(ConstraintType),
-    appliesTo: z.nativeEnum(ConstraintTarget),
-    value: z.string(),
-    // Reuse prevention holds two independently toggleable checks; every other
-    // constraint is a single setting carried in `value`.
-    checkPreviousVersions: z.boolean().optional(),
-    checkOtherSecretsInScope: z.boolean().optional()
-  })
-  .refine((c) => c.type === ConstraintType.PreventValueReuse || c.value.length > 0, {
-    message: "Value is required",
-    path: ["value"]
-  })
-  .superRefine((c, ctx) => {
-    if (c.type === ConstraintType.PreventValueReuse) {
-      if (!c.checkPreviousVersions && !c.checkOtherSecretsInScope) {
-        ctx.addIssue({
-          path: ["checkPreviousVersions"],
-          code: z.ZodIssueCode.custom,
-          message: "Turn on at least one check"
-        });
-        return;
+export const buildConstraintSchema = (t: TTranslate) =>
+  z
+    .object({
+      type: z.nativeEnum(ConstraintType),
+      appliesTo: z.nativeEnum(ConstraintTarget),
+      value: z.string(),
+      // Reuse prevention holds two independently toggleable checks; every other
+      // constraint is a single setting carried in `value`.
+      checkPreviousVersions: z.boolean().optional(),
+      checkOtherSecretsInScope: z.boolean().optional()
+    })
+    .refine((c) => c.type === ConstraintType.PreventValueReuse || c.value.length > 0, {
+      message: t("settings-tabs.rules.value-required"),
+      path: ["value"]
+    })
+    .superRefine((c, ctx) => {
+      if (c.type === ConstraintType.PreventValueReuse) {
+        if (!c.checkPreviousVersions && !c.checkOtherSecretsInScope) {
+          ctx.addIssue({
+            path: ["checkPreviousVersions"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.rules.check-required")
+          });
+          return;
+        }
+
+        if (!c.checkPreviousVersions) return;
+
+        const num = Number(c.value);
+
+        if (!c.value.length || !Number.isInteger(num)) {
+          ctx.addIssue({
+            path: ["value"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.rules.versions-required")
+          });
+        } else if (num < 1 || num > MAX_PREVENT_VALUE_REUSE_VERSIONS) {
+          ctx.addIssue({
+            path: ["value"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.rules.versions-range", {
+              max: MAX_PREVENT_VALUE_REUSE_VERSIONS
+            })
+          });
+        }
+      } else if (c.type === ConstraintType.MinLength) {
+        const num = Number(c.value);
+
+        if (num <= 0) {
+          ctx.addIssue({
+            path: ["value"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.rules.min-length-invalid")
+          });
+        }
+      } else if (c.type === ConstraintType.MaxLength) {
+        const num = Number(c.value);
+
+        if (num <= 0) {
+          ctx.addIssue({
+            path: ["value"],
+            code: z.ZodIssueCode.custom,
+            message: t("settings-tabs.rules.max-length-invalid")
+          });
+        }
       }
-
-      if (!c.checkPreviousVersions) return;
-
-      const num = Number(c.value);
-
-      if (!c.value.length || !Number.isInteger(num)) {
-        ctx.addIssue({
-          path: ["value"],
-          code: z.ZodIssueCode.custom,
-          message: "Number of previous versions is required"
-        });
-      } else if (num < 1 || num > MAX_PREVENT_VALUE_REUSE_VERSIONS) {
-        ctx.addIssue({
-          path: ["value"],
-          code: z.ZodIssueCode.custom,
-          message: `Must be a number between 1 and ${MAX_PREVENT_VALUE_REUSE_VERSIONS}`
-        });
-      }
-    } else if (c.type === ConstraintType.MinLength) {
-      const num = Number(c.value);
-
-      if (num <= 0) {
-        ctx.addIssue({
-          path: ["value"],
-          code: z.ZodIssueCode.custom,
-          message: "Minimum length must be a at least 1"
-        });
-      }
-    } else if (c.type === ConstraintType.MaxLength) {
-      const num = Number(c.value);
-
-      if (num <= 0) {
-        ctx.addIssue({
-          path: ["value"],
-          code: z.ZodIssueCode.custom,
-          message: "Maximum length must be a at least 1"
-        });
-      }
-    }
-  });
+    });
 
 const duplicateConstraintRefinement = (
   constraints: { type: ConstraintType; appliesTo: ConstraintTarget }[]
@@ -252,48 +267,67 @@ const duplicateConstraintRefinement = (
   return new Set(pairs).size === pairs.length;
 };
 
-const staticSecretsInputsSchema = z.object({
-  constraints: z
-    .array(constraintSchema)
-    .min(1, "At least one constraint is required")
-    .refine(duplicateConstraintRefinement, { message: "Duplicate constraint for the same target" })
-});
+const buildStaticSecretsInputsSchema = (t: TTranslate) =>
+  z.object({
+    constraints: z
+      .array(buildConstraintSchema(t))
+      .min(1, t("settings-tabs.rules.constraint-required"))
+      .refine(duplicateConstraintRefinement, {
+        message: t("settings-tabs.rules.constraint-duplicate")
+      })
+  });
 
-const dynamicSecretsInputsSchema = z.object({
-  providers: z
-    .array(z.nativeEnum(DynamicSecretRuleProvider))
-    .min(1, "Select at least one provider"),
-  constraints: z
-    .array(constraintSchema)
-    .min(1, "At least one constraint is required")
-    .refine(duplicateConstraintRefinement, { message: "Duplicate constraint for the same target" })
-});
+const buildDynamicSecretsInputsSchema = (t: TTranslate) =>
+  z.object({
+    providers: z
+      .array(z.nativeEnum(DynamicSecretRuleProvider))
+      .min(1, t("settings-tabs.rules.provider-required")),
+    constraints: z
+      .array(buildConstraintSchema(t))
+      .min(1, t("settings-tabs.rules.constraint-required"))
+      .refine(duplicateConstraintRefinement, {
+        message: t("settings-tabs.rules.constraint-duplicate")
+      })
+  });
 
-const secretRotationsInputsSchema = z.object({
-  providers: z
-    .array(z.nativeEnum(SecretRotationRuleProvider))
-    .min(1, "Select at least one provider"),
-  constraints: z
-    .array(constraintSchema)
-    .min(1, "At least one constraint is required")
-    .refine(duplicateConstraintRefinement, { message: "Duplicate constraint for the same target" })
-});
+const buildSecretRotationsInputsSchema = (t: TTranslate) =>
+  z.object({
+    providers: z
+      .array(z.nativeEnum(SecretRotationRuleProvider))
+      .min(1, t("settings-tabs.rules.provider-required")),
+    constraints: z
+      .array(buildConstraintSchema(t))
+      .min(1, t("settings-tabs.rules.constraint-required"))
+      .refine(duplicateConstraintRefinement, {
+        message: t("settings-tabs.rules.constraint-duplicate")
+      })
+  });
 
-export const ruleFormSchema = z.object({
-  name: z.string().min(1, "Name is required").max(100),
-  description: z.string().max(500).optional(),
-  environment: z.string().nullable().default(null),
-  folderPath: z.string().min(1, "Folder path is required").default("/**"),
-  // Mirrors the API rule config shape (see backend `SecretValidationRuleSchema`).
-  enforcement: z.discriminatedUnion("type", [
-    z.object({ type: z.literal(RuleType.StaticSecrets), ...staticSecretsInputsSchema.shape }),
-    z.object({ type: z.literal(RuleType.DynamicSecrets), ...dynamicSecretsInputsSchema.shape }),
-    z.object({ type: z.literal(RuleType.SecretRotations), ...secretRotationsInputsSchema.shape })
-  ])
-});
+export const buildRuleFormSchema = (t: TTranslate) =>
+  z.object({
+    name: z.string().min(1, t("settings-tabs.rules.name-required")).max(100),
+    description: z.string().max(500).optional(),
+    environment: z.string().nullable().default(null),
+    folderPath: z.string().min(1, t("settings-tabs.rules.folder-required")).default("/**"),
+    // Mirrors the API rule config shape (see backend `SecretValidationRuleSchema`).
+    enforcement: z.discriminatedUnion("type", [
+      z.object({
+        type: z.literal(RuleType.StaticSecrets),
+        ...buildStaticSecretsInputsSchema(t).shape
+      }),
+      z.object({
+        type: z.literal(RuleType.DynamicSecrets),
+        ...buildDynamicSecretsInputsSchema(t).shape
+      }),
+      z.object({
+        type: z.literal(RuleType.SecretRotations),
+        ...buildSecretRotationsInputsSchema(t).shape
+      })
+    ])
+  });
 
-export type TRuleForm = z.infer<typeof ruleFormSchema>;
-export type TConstraint = z.infer<typeof constraintSchema>;
+export type TRuleForm = z.infer<ReturnType<typeof buildRuleFormSchema>>;
+export type TConstraint = z.infer<ReturnType<typeof buildConstraintSchema>>;
 
 export type TRule = TRuleForm & {
   id: string;

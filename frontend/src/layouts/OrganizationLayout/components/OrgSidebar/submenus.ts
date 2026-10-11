@@ -78,43 +78,82 @@ export const SM_SETTINGS_SUBMENU: Submenu = {
 
 export const CERT_CERTIFICATES_SUBMENU: Submenu = {
   title: "Certificates",
+  titleKey: "nav.cert-manager.certificates",
   pathSuffix: "policies",
   defaultTab: "certificates",
   items: [
-    { label: "Certificates", icon: FileKey, tab: "certificates" },
-    { label: "Certificate Requests", icon: FileCheck, tab: "certificate-requests" },
-    { label: "Certificate Profiles", icon: ClipboardList, tab: "profiles" },
-    { label: "Certificate Policies", icon: Shield, tab: "policies" }
+    {
+      label: "Certificates",
+      labelKey: "nav.cert-manager.certificates",
+      icon: FileKey,
+      tab: "certificates"
+    },
+    {
+      label: "Certificate Requests",
+      labelKey: "nav.cert-manager.certificate-requests",
+      icon: FileCheck,
+      tab: "certificate-requests"
+    },
+    {
+      label: "Certificate Profiles",
+      labelKey: "nav.cert-manager.certificate-profiles",
+      icon: ClipboardList,
+      tab: "profiles"
+    },
+    {
+      label: "Certificate Policies",
+      labelKey: "nav.cert-manager.certificate-policies",
+      icon: Shield,
+      tab: "policies"
+    }
   ]
 };
 
 export const CERT_DISCOVERY_SUBMENU: Submenu = {
   title: "Discovery",
+  titleKey: "nav.cert-manager.discovery",
   pathSuffix: "discovery",
   defaultTab: "jobs",
   items: [
-    { label: "Jobs", icon: Search, tab: "jobs" },
-    { label: "Installations", icon: MapPin, tab: "installations" }
+    { label: "Jobs", labelKey: "nav.cert-manager.jobs", icon: Search, tab: "jobs" },
+    {
+      label: "Installations",
+      labelKey: "nav.cert-manager.installations",
+      icon: MapPin,
+      tab: "installations"
+    }
   ]
 };
 
 export const CERT_APPROVALS_SUBMENU: Submenu = {
   title: "Approvals",
+  titleKey: "nav.approvals",
   pathSuffix: "approvals",
   defaultTab: "requests",
   items: [
-    { label: "Requests", icon: FileCheck, tab: "requests" },
-    { label: "Policies", icon: Shield, tab: "policies" }
+    { label: "Requests", labelKey: "nav.cert-manager.requests", icon: FileCheck, tab: "requests" },
+    { label: "Policies", labelKey: "nav.cert-manager.policies", icon: Shield, tab: "policies" }
   ]
 };
 
 export const CERT_INTEGRATIONS_SUBMENU: Submenu = {
   title: "Integrations",
+  titleKey: "nav.integrations",
   pathSuffix: "integrations",
   defaultTab: "app-connections",
   items: [
-    { label: "App Connections", icon: Cable, tab: "app-connections" },
-    { label: "Certificate Syncs", icon: ArrowLeftRight, tab: "pki-syncs" }
+    {
+      label: "App Connections",
+      labelKey: "nav.cert-manager.app-connections",
+      icon: Cable,
+      tab: "app-connections"
+    },
+    {
+      label: "Certificate Syncs",
+      labelKey: "nav.cert-manager.certificate-syncs",
+      icon: ArrowLeftRight,
+      tab: "pki-syncs"
+    }
   ]
 };
 

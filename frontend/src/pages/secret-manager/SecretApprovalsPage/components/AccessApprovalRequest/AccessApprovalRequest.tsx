@@ -1,6 +1,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/jsx-no-useless-fragment */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { format, formatDistance } from "date-fns";
 import {
@@ -107,14 +108,6 @@ enum AccessRequestOrderBy {
 
 type ClosedRequestFilter = Exclude<ReturnType<typeof getAccessRequestState>, "pending">;
 
-const CLOSED_REQUEST_FILTERS: { label: string; value: ClosedRequestFilter }[] = [
-  { label: "Approved", value: "approved" },
-  { label: "Rejected", value: "rejected" },
-  { label: "Revoked", value: "revoked" },
-  { label: "Expired", value: "expired" },
-  { label: "Policy Deleted", value: "policy-deleted" }
-];
-
 export const AccessApprovalRequest = ({
   projectSlug,
   projectId
@@ -122,6 +115,14 @@ export const AccessApprovalRequest = ({
   projectSlug: string;
   projectId: string;
 }) => {
+  const { t } = useTranslation();
+  const closedRequestFiltersOptions: { label: string; value: ClosedRequestFilter }[] = [
+    { label: t("approvals-page.common.approved"), value: "approved" },
+    { label: t("approvals-page.common.rejected"), value: "rejected" },
+    { label: t("approvals-page.common.revoked"), value: "revoked" },
+    { label: t("approvals-page.common.expired"), value: "expired" },
+    { label: t("approvals-page.common.policy-deleted"), value: "policy-deleted" }
+  ];
   const [selectedRequest, setSelectedRequest] = useState<
     | (TAccessApprovalRequest & {
         user: { firstName?: string | null; lastName?: string | null; email?: string | null } | null;
@@ -186,7 +187,7 @@ export const AccessApprovalRequest = ({
   const [requestedByFilter, setRequestedByFilter] = useState<string | undefined>(undefined);
   const [envFilter, setEnvFilter] = useState<string | undefined>(undefined);
   const [closedRequestFilters, setClosedRequestFilters] = useState<ClosedRequestFilter[]>(() =>
-    CLOSED_REQUEST_FILTERS.map(({ value }) => value)
+    closedRequestFiltersOptions.map(({ value }) => value)
   );
   const [sort, setSort] = useState<{
     column: AccessRequestOrderBy;
@@ -409,58 +410,68 @@ export const AccessApprovalRequest = ({
 
       if (hasRequestExpired)
         displayData = {
-          label: "Expired",
+          label: t("approvals-page.common.expired"),
           type: "danger",
           icon: TimerIcon,
-          tooltipContent: `Expired ${format(request.expiresAt!, "M/d/yyyy h:mm aa")}`
+          tooltipContent: t("approvals-page.access.expired-at", {
+            time: format(request.expiresAt!, "M/d/yyyy h:mm aa")
+          })
         };
       else if (isRevoked)
         displayData = {
-          label: "Revoked",
+          label: t("approvals-page.common.revoked"),
           type: "danger",
           icon: ShieldBanIcon,
           tooltipContent: request.revokedAt
-            ? `Revoked ${format(request.revokedAt, "M/d/yyyy h:mm aa")}`
+            ? t("approvals-page.access.revoked-at", {
+                time: format(request.revokedAt, "M/d/yyyy h:mm aa")
+              })
             : undefined
         };
       else if (isAccessExpired)
         displayData = {
-          label: "Access Expired",
+          label: t("approvals-page.access.access-expired"),
           type: "danger",
           icon: TimerIcon,
           tooltipContent: request.privilege?.temporaryAccessEndTime
-            ? `Expired ${format(request.privilege.temporaryAccessEndTime, "M/d/yyyy h:mm aa")}`
+            ? t("approvals-page.access.expired-at", {
+                time: format(request.privilege.temporaryAccessEndTime, "M/d/yyyy h:mm aa")
+              })
             : undefined
         };
       else if (isAccepted)
         displayData = {
-          label: "Access Granted",
+          label: t("approvals-page.access.access-granted"),
           type: "success",
           icon: CheckIcon,
-          tooltipContent: `Granted ${format(request.updatedAt, "M/d/yyyy h:mm aa")}`
+          tooltipContent: t("approvals-page.access.granted-at", {
+            time: format(request.updatedAt, "M/d/yyyy h:mm aa")
+          })
         };
       else if (requestState === "rejected")
         displayData = {
-          label: "Rejected",
+          label: t("approvals-page.common.rejected"),
           type: "danger",
           icon: BanIcon,
-          tooltipContent: `Rejected ${format(request.updatedAt, "M/d/yyyy h:mm aa")}`
+          tooltipContent: t("approvals-page.access.rejected-at", {
+            time: format(request.updatedAt, "M/d/yyyy h:mm aa")
+          })
         };
       else if (isPolicyDeleted)
         displayData = {
-          label: "Policy Deleted",
+          label: t("approvals-page.common.policy-deleted"),
           type: "danger",
           icon: ShieldBanIcon
         };
       else if (userReviewStatus === ApprovalStatus.APPROVED) {
         displayData = {
-          label: "Pending Additional Reviews",
+          label: t("approvals-page.access.pending-additional"),
           type: "warning",
           icon: ClipboardCheckIcon
         };
       } else if (!isReviewedByUser)
         displayData = {
-          label: "Review Required",
+          label: t("approvals-page.access.review-required"),
           type: "warning",
           icon: ClipboardCheckIcon
         };
@@ -478,7 +489,7 @@ export const AccessApprovalRequest = ({
         isSelfApproveAllowed
       };
     },
-    [user]
+    [user, t]
   );
 
   const handleSelectRequest = useCallback(
@@ -511,7 +522,7 @@ export const AccessApprovalRequest = ({
     search ||
       validEnvFilter ||
       validRequestedByFilter ||
-      (statusFilter === "close" && closedRequestFilters.length < CLOSED_REQUEST_FILTERS.length)
+      (statusFilter === "close" && closedRequestFilters.length < closedRequestFiltersOptions.length)
   );
 
   useEffect(() => {
@@ -528,12 +539,10 @@ export const AccessApprovalRequest = ({
       <Card>
         <CardHeader>
           <CardTitle>
-            Access Requests
+            {t("approvals-page.access.title")}
             <DocumentationLinkBadge href="https://infisical.com/docs/documentation/platform/access-controls/access-requests" />
           </CardTitle>
-          <CardDescription>
-            Request and review access to secrets in sensitive environments and folders
-          </CardDescription>
+          <CardDescription>{t("approvals-page.access.description")}</CardDescription>
           <CardAction>
             {(() => {
               const requestAccessButton = (
@@ -541,7 +550,7 @@ export const AccessApprovalRequest = ({
                   onClick={() => {
                     if (subscription && !subscription?.secretApproval) {
                       handlePopUpOpen("upgradePlan", {
-                        text: "Access requests feature can be unlocked if you upgrade to Infisical Pro plan."
+                        text: t("approvals-page.access.upgrade")
                       });
                       return;
                     }
@@ -551,7 +560,7 @@ export const AccessApprovalRequest = ({
                   isDisabled={policiesLoading || !policies?.length}
                 >
                   <PlusIcon />
-                  Request Access
+                  {t("approvals-page.access.request-access")}
                 </Button>
               );
 
@@ -562,10 +571,7 @@ export const AccessApprovalRequest = ({
                       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable wrapper required so the tooltip surfaces on keyboard focus despite the inner button being disabled */}
                       <span tabIndex={0}>{requestAccessButton}</span>
                     </TooltipTrigger>
-                    <TooltipContent>
-                      To submit Access Requests, your project needs to create Access Request
-                      policies first.
-                    </TooltipContent>
+                    <TooltipContent>{t("approvals-page.access.need-policy")}</TooltipContent>
                   </Tooltip>
                 );
               }
@@ -583,7 +589,7 @@ export const AccessApprovalRequest = ({
               <InputGroupInput
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by requesting user or environment..."
+                placeholder={t("approvals-page.access.search-placeholder")}
               />
             </InputGroup>
             <div className="flex shrink-0 items-center">
@@ -591,10 +597,10 @@ export const AccessApprovalRequest = ({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <IconButton
-                      aria-label="Filter closed access requests by status"
+                      aria-label={t("approvals-page.access.filter-status")}
                       className="mr-2"
                       variant={
-                        closedRequestFilters.length < CLOSED_REQUEST_FILTERS.length
+                        closedRequestFilters.length < closedRequestFiltersOptions.length
                           ? "project"
                           : "outline"
                       }
@@ -603,8 +609,10 @@ export const AccessApprovalRequest = ({
                     </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
-                    {CLOSED_REQUEST_FILTERS.map((filter) => (
+                    <DropdownMenuLabel>
+                      {t("approvals-page.common.filter-by-status")}
+                    </DropdownMenuLabel>
+                    {closedRequestFiltersOptions.map((filter) => (
                       <DropdownMenuCheckboxItem
                         key={filter.value}
                         checked={closedRequestFilters.includes(filter.value)}
@@ -630,18 +638,22 @@ export const AccessApprovalRequest = ({
                 <TabsList variant="filled">
                   <TabsTrigger value="open">
                     <HourglassIcon className="size-3.5" />
-                    Pending {requestCount?.pendingCount ?? 0}
+                    {t("approvals-page.access.pending-count", {
+                      count: requestCount?.pendingCount ?? 0
+                    })}
                   </TabsTrigger>
                   <TabsTrigger value="close">
                     <CheckIcon className="size-3.5" />
-                    Closed {requestCount?.finalizedCount ?? 0}
+                    {t("approvals-page.access.closed-count", {
+                      count: requestCount?.finalizedCount ?? 0
+                    })}
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
             <div className="w-42 shrink-0">
               <Combobox
-                aria-label="Filter environments"
+                aria-label={t("approvals-page.common.filter-environments")}
                 className="w-full"
                 options={environmentOptions}
                 value={environmentOptions.find((option) => option.value === envFilter) ?? null}
@@ -649,17 +661,17 @@ export const AccessApprovalRequest = ({
                 onClear={() => setEnvFilter(undefined)}
                 getOptionValue={(option) => option.value}
                 getOptionLabel={(option) => option.label}
-                clearAriaLabel="Clear environment filter"
-                searchPlaceholder="Filter environments"
-                searchAriaLabel="Filter environments"
-                emptyMessage="No results found."
-                placeholder="All Environments"
+                clearAriaLabel={t("approvals-page.common.clear-environment-filter")}
+                searchPlaceholder={t("approvals-page.common.filter-environments")}
+                searchAriaLabel={t("approvals-page.common.filter-environments")}
+                emptyMessage={t("approvals-page.common.no-results")}
+                placeholder={t("approvals-page.common.all-environments")}
               />
             </div>
             {canReadMembers && (
               <div className="w-42 shrink-0">
                 <Combobox
-                  aria-label="Filter users"
+                  aria-label={t("approvals-page.access.filter-users")}
                   className="w-full"
                   options={requesterOptions}
                   value={
@@ -669,11 +681,11 @@ export const AccessApprovalRequest = ({
                   onClear={() => setRequestedByFilter(undefined)}
                   getOptionValue={(option) => option.value}
                   getOptionLabel={(option) => option.label}
-                  clearAriaLabel="Clear user filter"
-                  searchPlaceholder="Filter users"
-                  searchAriaLabel="Filter users"
-                  emptyMessage="No results found."
-                  placeholder="All Users"
+                  clearAriaLabel={t("approvals-page.access.clear-user-filter")}
+                  searchPlaceholder={t("approvals-page.access.filter-users")}
+                  searchAriaLabel={t("approvals-page.access.filter-users")}
+                  emptyMessage={t("approvals-page.common.no-results")}
+                  placeholder={t("approvals-page.access.all-users")}
                 />
               </div>
             )}
@@ -682,12 +694,14 @@ export const AccessApprovalRequest = ({
             <Empty className="border">
               <EmptyHeader>
                 <EmptyTitle>
-                  No {statusFilter === "open" ? "Pending" : "Closed"} Access Requests
+                  {statusFilter === "open"
+                    ? t("approvals-page.access.empty-open-title")
+                    : t("approvals-page.access.empty-closed-title")}
                 </EmptyTitle>
                 <EmptyDescription>
                   {statusFilter === "open"
-                    ? "Access requests awaiting review will appear here."
-                    : "Approved, rejected, revoked, or expired access requests will appear here."}
+                    ? t("approvals-page.access.empty-open-desc")
+                    : t("approvals-page.access.empty-closed-desc")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -695,10 +709,8 @@ export const AccessApprovalRequest = ({
           {Boolean(!filteredRequests?.length && isFiltered && !areRequestsPending) && (
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>No Requests Match Filters</EmptyTitle>
-                <EmptyDescription>
-                  No access requests match your current search or filters.
-                </EmptyDescription>
+                <EmptyTitle>{t("approvals-page.common.no-match-title")}</EmptyTitle>
+                <EmptyDescription>{t("approvals-page.access.no-match-desc")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           )}
@@ -712,7 +724,7 @@ export const AccessApprovalRequest = ({
                       handleSort(AccessRequestOrderBy.Duration, direction)
                     }
                   >
-                    Duration
+                    {t("approvals-page.access.col-duration")}
                     <ChevronDownIcon
                       className={getSortIconClassName(AccessRequestOrderBy.Duration)}
                     />
@@ -723,7 +735,7 @@ export const AccessApprovalRequest = ({
                       handleSort(AccessRequestOrderBy.Environment, direction)
                     }
                   >
-                    Environment
+                    {t("approvals-page.common.environment")}
                     <ChevronDownIcon
                       className={getSortIconClassName(AccessRequestOrderBy.Environment)}
                     />
@@ -734,7 +746,7 @@ export const AccessApprovalRequest = ({
                       handleSort(AccessRequestOrderBy.SecretPath, direction)
                     }
                   >
-                    Secret Path
+                    {t("approvals-page.common.secret-path")}
                     <ChevronDownIcon
                       className={getSortIconClassName(AccessRequestOrderBy.SecretPath)}
                     />
@@ -745,7 +757,7 @@ export const AccessApprovalRequest = ({
                       handleSort(AccessRequestOrderBy.RequestedBy, direction)
                     }
                   >
-                    Requested By
+                    {t("approvals-page.access.col-requested-by")}
                     <ChevronDownIcon
                       className={getSortIconClassName(AccessRequestOrderBy.RequestedBy)}
                     />
@@ -756,12 +768,12 @@ export const AccessApprovalRequest = ({
                       handleSort(AccessRequestOrderBy.RequestedAt, direction)
                     }
                   >
-                    Requested
+                    {t("approvals-page.access.col-requested")}
                     <ChevronDownIcon
                       className={getSortIconClassName(AccessRequestOrderBy.RequestedAt)}
                     />
                   </TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("approvals-page.common.status")}</TableHead>
                   <TableHead variant="action" />
                 </TableRow>
               </TableHeader>
@@ -824,12 +836,14 @@ export const AccessApprovalRequest = ({
                             <span className="whitespace-nowrap">
                               {(() => {
                                 const rangeMs = parseAccessDurationMs(request.temporaryRange);
-                                return rangeMs ? formatAccessDuration(rangeMs) : "Temporary";
+                                return rangeMs
+                                  ? formatAccessDuration(rangeMs, t)
+                                  : t("approvals-page.common.temporary");
                               })()}
                             </span>
                           </Badge>
                         ) : (
-                          <Badge variant="neutral">Permanent</Badge>
+                          <Badge variant="neutral">{t("approvals-page.common.permanent")}</Badge>
                         )}
                       </TableCell>
                       <TableCell title={environmentDisplayName}>{environmentDisplayName}</TableCell>
@@ -841,7 +855,7 @@ export const AccessApprovalRequest = ({
                           <div className="flex items-center gap-2">
                             <span className="text-foreground">{requesterName}</span>
                             {request.requestedByUserId === user.id && (
-                              <Badge variant="neutral">You</Badge>
+                              <Badge variant="neutral">{t("approvals-page.common.you")}</Badge>
                             )}
                           </div>
                         ) : (
@@ -852,7 +866,9 @@ export const AccessApprovalRequest = ({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span>
-                              {formatDistance(new Date(request.createdAt), new Date())} ago
+                              {t("approvals-page.common.ago", {
+                                distance: formatDistance(new Date(request.createdAt), new Date())
+                              })}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -896,7 +912,9 @@ export const AccessApprovalRequest = ({
                                 </Badge>
                               </TooltipTrigger>
                               <TooltipContent>
-                                Expires {format(request.expiresAt!, "M/d/yyyy h:mm aa")}
+                                {t("approvals-page.access.expires-at", {
+                                  time: format(request.expiresAt!, "M/d/yyyy h:mm aa")
+                                })}
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -909,14 +927,18 @@ export const AccessApprovalRequest = ({
                       >
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <IconButton variant="ghost" size="xs" aria-label="Request actions">
+                            <IconButton
+                              variant="ghost"
+                              size="xs"
+                              aria-label={t("approvals-page.common.request-actions")}
+                            >
                               <EllipsisIcon />
                             </IconButton>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleSelectRequest(request)}>
                               <EyeIcon />
-                              View Request
+                              {t("approvals-page.common.view-request")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

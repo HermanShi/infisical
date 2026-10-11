@@ -1,6 +1,7 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CopyIcon,
@@ -83,19 +84,19 @@ import {
 
 import { ConstraintCard } from "./ConstraintCard";
 import {
-  CONSTRAINT_OPTIONS,
+  buildRuleFormSchema,
   ConstraintTarget,
   ConstraintType,
   DEFAULT_PREVENT_VALUE_REUSE_VERSIONS,
-  DYNAMIC_SECRET_PROVIDER_OPTIONS,
   DYNAMIC_SECRET_RULE_DISALLOWED_CONSTRAINTS,
   DynamicSecretRuleProvider,
   flattenConstraints,
+  getConstraintOptions,
+  getDynamicSecretProviderOptions,
+  getRuleTypeLabels,
+  getSecretRotationProviderOptions,
   groupConstraintsByTarget,
-  RULE_TYPE_LABELS,
-  ruleFormSchema,
   RuleType,
-  SECRET_ROTATION_PROVIDER_OPTIONS,
   SECRET_ROTATION_RULE_DISALLOWED_CONSTRAINTS,
   SecretRotationRuleProvider,
   TProviderOption,
@@ -114,6 +115,7 @@ const ProviderMultiSelect = <T extends string>({
   control: any;
   error?: string;
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-muted">{label}</label>
@@ -127,7 +129,7 @@ const ProviderMultiSelect = <T extends string>({
           return (
             <FilterableSelect
               isMulti
-              placeholder="Select provider(s)..."
+              placeholder={t("settings-tabs.rules.select-providers")}
               value={selected}
               onChange={(next) => {
                 const arr = (next as TProviderOption<T>[] | null) ?? [];
@@ -163,6 +165,12 @@ const RuleFormContent = ({
 }) => {
   const [isActive, setIsActive] = useState(initialIsActive);
 
+  const { t } = useTranslation();
+  const ruleFormSchema = useMemo(() => buildRuleFormSchema(t), [t]);
+  const constraintOptions = useMemo(() => getConstraintOptions(t), [t]);
+  const ruleTypeLabels = useMemo(() => getRuleTypeLabels(t), [t]);
+  const dynamicProviderOptions = useMemo(() => getDynamicSecretProviderOptions(t), [t]);
+  const rotationProviderOptions = useMemo(() => getSecretRotationProviderOptions(t), [t]);
   const form = useForm<TRuleForm>({
     resolver: zodResolver(ruleFormSchema),
     defaultValues: defaultValues || {
@@ -229,7 +237,7 @@ const RuleFormContent = ({
       return false;
     });
   })();
-  const availableConstraintOptions = CONSTRAINT_OPTIONS.filter((opt) => {
+  const availableConstraintOptions = constraintOptions.filter((opt) => {
     if (disallowedConstraintTypes.includes(opt.type)) return false;
     const targets = isGeneratedCredentialRule
       ? [ConstraintTarget.GeneratedPassword]
@@ -245,7 +253,9 @@ const RuleFormContent = ({
       >
         {isEditing && (
           <div className="flex items-center justify-between border-b border-border px-6 py-3">
-            <span className="text-xs text-muted">{isActive ? "Enabled" : "Disabled"}</span>
+            <span className="text-xs text-muted">
+              {t(isActive ? "settings-tabs.rules.enabled" : "settings-tabs.rules.disabled")}
+            </span>
             <Toggle checked={isActive} onCheckedChange={setIsActive} variant="project" />
           </div>
         )}
@@ -255,14 +265,16 @@ const RuleFormContent = ({
           {/* Name & Description */}
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-muted">Name</label>
+              <label className="text-xs font-medium text-muted">
+                {t("settings-tabs.rules.name")}
+              </label>
               <Controller
                 control={control}
                 name="name"
                 render={({ field }) => (
                   <Input
                     {...field}
-                    placeholder="e.g. Production key naming"
+                    placeholder={t("settings-tabs.rules.name-placeholder")}
                     isError={Boolean(errors.name)}
                     autoComplete="off"
                     name="validation-rule-name"
@@ -271,7 +283,9 @@ const RuleFormContent = ({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-muted">Description (optional)</label>
+              <label className="text-xs font-medium text-muted">
+                {t("settings-tabs.rules.description-label")}
+              </label>
               <Controller
                 control={control}
                 name="description"
@@ -279,7 +293,7 @@ const RuleFormContent = ({
                   <Input
                     {...field}
                     value={field.value ?? ""}
-                    placeholder="Brief description of this rule"
+                    placeholder={t("settings-tabs.rules.description-placeholder")}
                   />
                 )}
               />
@@ -288,7 +302,9 @@ const RuleFormContent = ({
 
           {/* Rule Type */}
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted">Rule Type</label>
+            <label className="text-xs font-medium text-muted">
+              {t("settings-tabs.rules.rule-type")}
+            </label>
             <Controller
               control={control}
               name="enforcement.type"
@@ -310,9 +326,9 @@ const RuleFormContent = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper">
-                    {(Object.values(RuleType) as RuleType[]).map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {RULE_TYPE_LABELS[t]}
+                    {(Object.values(RuleType) as RuleType[]).map((ruleType) => (
+                      <SelectItem key={ruleType} value={ruleType}>
+                        {ruleTypeLabels[ruleType]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -324,8 +340,8 @@ const RuleFormContent = ({
           {/* Providers */}
           {watchedRuleType === RuleType.DynamicSecrets && (
             <ProviderMultiSelect<DynamicSecretRuleProvider>
-              label="Dynamic Secret Providers"
-              options={DYNAMIC_SECRET_PROVIDER_OPTIONS}
+              label={t("settings-tabs.rules.dynamic-providers")}
+              options={dynamicProviderOptions}
               control={control}
               error={
                 // discriminated form types: providers only exists on this arm
@@ -336,8 +352,8 @@ const RuleFormContent = ({
           )}
           {watchedRuleType === RuleType.SecretRotations && (
             <ProviderMultiSelect<SecretRotationRuleProvider>
-              label="Rotation Providers"
-              options={SECRET_ROTATION_PROVIDER_OPTIONS}
+              label={t("settings-tabs.rules.rotation-providers")}
+              options={rotationProviderOptions}
               control={control}
               error={
                 (errors.enforcement as { providers?: { message?: string } } | undefined)?.providers
@@ -348,10 +364,14 @@ const RuleFormContent = ({
 
           {/* Scope */}
           <div>
-            <h4 className="mb-3 text-sm font-medium text-foreground">Scope</h4>
+            <h4 className="mb-3 text-sm font-medium text-foreground">
+              {t("settings-tabs.rules.scope")}
+            </h4>
             <div className="space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-muted">Environment</label>
+                <label className="text-xs font-medium text-muted">
+                  {t("settings-tabs.rules.environment")}
+                </label>
                 <Controller
                   control={control}
                   name="environment"
@@ -361,10 +381,12 @@ const RuleFormContent = ({
                       onValueChange={(val) => onChange(val === "all" ? null : val)}
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="All Environments" />
+                        <SelectValue placeholder={t("settings-tabs.rules.all-environments")} />
                       </SelectTrigger>
                       <SelectContent position="popper">
-                        <SelectItem value="all">All Environments</SelectItem>
+                        <SelectItem value="all">
+                          {t("settings-tabs.rules.all-environments")}
+                        </SelectItem>
                         {environments.map((env) => (
                           <SelectItem key={env.slug} value={env.slug}>
                             {env.name}
@@ -378,7 +400,7 @@ const RuleFormContent = ({
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-muted">
                   <div className="flex items-center gap-2">
-                    <p>Folder Path</p>
+                    <p>{t("settings-tabs.rules.folder-path")}</p>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <InfoIcon className="size-4 text-muted" />
@@ -408,42 +430,31 @@ const RuleFormContent = ({
           {hasRegexLengthConflict && (
             <Alert variant="warning">
               <TriangleAlertIcon />
-              <AlertTitle>Regex pattern takes precedence over length constraints</AlertTitle>
-              <AlertDescription>
-                <p>
-                  When a regex pattern is set, generated values are produced directly from the
-                  pattern and the min/max length constraints are ignored. Define the length
-                  requirement inside the regex pattern itself
-                  <br /> (e.g.{" "}
-                  <code className="rounded-md bg-surface-hover px-1 py-0.5">{"[A-Z]{12,20}"}</code>
-                  ).
-                </p>
-              </AlertDescription>
+              <AlertTitle>{t("settings-tabs.rules.regex-precedence-title")}</AlertTitle>
+              <AlertDescription>{t("settings-tabs.rules.regex-precedence-desc")}</AlertDescription>
             </Alert>
           )}
 
           {showOracleLengthWarning && (
             <Alert variant="warning">
               <TriangleAlertIcon />
-              <AlertTitle>Oracle 12c password length limitation</AlertTitle>
-              <AlertDescription>
-                If you are using Oracle 12c or older, passwords are limited to 30 characters. Make
-                sure your length and pattern constraints stay within this limit to avoid rotation
-                failures.
-              </AlertDescription>
+              <AlertTitle>{t("settings-tabs.rules.oracle-title")}</AlertTitle>
+              <AlertDescription>{t("settings-tabs.rules.oracle-desc")}</AlertDescription>
             </Alert>
           )}
 
           {/* Constraints */}
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h4 className="text-sm font-medium text-foreground">Validation Constraints</h4>
+              <h4 className="text-sm font-medium text-foreground">
+                {t("settings-tabs.rules.constraints")}
+              </h4>
               {availableConstraintOptions.length > 0 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button type="button" variant="outline" size="xs">
                       <PlusIcon className="size-4" />
-                      Add Constraint
+                      {t("settings-tabs.rules.add-constraint")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -455,8 +466,9 @@ const RuleFormContent = ({
                             ConstraintTarget.SecretKey
                           ];
                       const defaultTarget =
-                        targets.find((t) => !usedConstraintPairs.has(`${opt.type}:${t}`)) ??
-                        targets[0];
+                        targets.find(
+                          (target) => !usedConstraintPairs.has(`${opt.type}:${target}`)
+                        ) ?? targets[0];
 
                       return (
                         <DropdownMenuItem
@@ -490,7 +502,7 @@ const RuleFormContent = ({
 
             {fields.length === 0 && (
               <div className="rounded-md border border-dashed border-border py-8 text-center">
-                <p className="text-sm text-muted">No constraints added yet</p>
+                <p className="text-sm text-muted">{t("settings-tabs.rules.no-constraints")}</p>
                 {(errors.enforcement?.constraints?.root?.message ||
                   errors.enforcement?.constraints?.message) && (
                   <p className="mt-1 text-xs text-danger">
@@ -521,10 +533,10 @@ const RuleFormContent = ({
         {/* Footer */}
         <SheetFooter className="border-t">
           <Button variant="project" type="submit">
-            {isEditing ? "Save Changes" : "Create Rule"}
+            {t(isEditing ? "settings-tabs.rules.save-changes" : "settings-tabs.rules.create-rule")}
           </Button>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
+            {t("settings-tabs.encryption.cancel")}
           </Button>
         </SheetFooter>
       </form>
@@ -538,6 +550,8 @@ type SheetState =
   | { open: true; mode: "edit"; ruleId: string };
 
 export const SecretValidationRulesSection = () => {
+  const { t } = useTranslation();
+  const ruleTypeLabels = useMemo(() => getRuleTypeLabels(t), [t]);
   const { currentProject } = useProject();
   const { permission } = useProjectPermission();
 
@@ -608,7 +622,7 @@ export const SecretValidationRulesSection = () => {
             }
           : generatedConfig)
       });
-      createNotification({ text: "Rule updated", type: "success" });
+      createNotification({ text: t("settings-tabs.rules.updated"), type: "success" });
     } else {
       await createRule.mutateAsync({
         ...scope,
@@ -620,7 +634,7 @@ export const SecretValidationRulesSection = () => {
             }
           : generatedConfig)
       });
-      createNotification({ text: "Rule created", type: "success" });
+      createNotification({ text: t("settings-tabs.rules.created"), type: "success" });
     }
     handleClose();
   };
@@ -660,11 +674,8 @@ export const SecretValidationRulesSection = () => {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Secret Validation Rules</CardTitle>
-        <CardDescription>
-          Define constraints applied to static secret keys and values on write, and to the passwords
-          generated for dynamic secrets and secret rotations.
-        </CardDescription>
+        <CardTitle>{t("settings-tabs.rules.title")}</CardTitle>
+        <CardDescription>{t("settings-tabs.rules.description")}</CardDescription>
         <CardAction>
           <ProjectPermissionCan
             I={ProjectPermissionSecretValidationRuleActions.Create}
@@ -681,12 +692,12 @@ export const SecretValidationRulesSection = () => {
                       onClick={() => setSheetState({ open: true, mode: "create" })}
                     >
                       <PlusIcon className="size-4" />
-                      Create Rule
+                      {t("settings-tabs.rules.create-rule")}
                     </Button>
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top" hidden={isAllowed}>
-                  <p>Access restricted</p>
+                  <p>{t("settings-tabs.rules.access-restricted")}</p>
                 </TooltipContent>
               </Tooltip>
             )}
@@ -696,16 +707,14 @@ export const SecretValidationRulesSection = () => {
       <CardContent>
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <p className="text-sm text-muted">Loading rules...</p>
+            <p className="text-sm text-muted">{t("settings-tabs.rules.loading")}</p>
           </div>
         )}
         {!isLoading && rules.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyTitle>No validation rules configured</EmptyTitle>
-              <EmptyDescription>
-                Create a rule to enforce validation constraints on secret keys and values
-              </EmptyDescription>
+              <EmptyTitle>{t("settings-tabs.rules.empty-title")}</EmptyTitle>
+              <EmptyDescription>{t("settings-tabs.rules.empty-desc")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <ProjectPermissionCan
@@ -723,12 +732,12 @@ export const SecretValidationRulesSection = () => {
                           onClick={() => setSheetState({ open: true, mode: "create" })}
                         >
                           <PlusIcon className="size-4" />
-                          Create Rule
+                          {t("settings-tabs.rules.create-rule")}
                         </Button>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="top" hidden={isAllowed}>
-                      <p>Access restricted</p>
+                      <p>{t("settings-tabs.rules.access-restricted")}</p>
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -740,10 +749,10 @@ export const SecretValidationRulesSection = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("settings-tabs.rules.name")}</TableHead>
+                  <TableHead>{t("settings-tabs.rules.col-type")}</TableHead>
+                  <TableHead>{t("settings-tabs.rules.col-scope")}</TableHead>
+                  <TableHead>{t("settings-tabs.rules.col-status")}</TableHead>
                   <TableHead variant="action" />
                 </TableRow>
               </TableHeader>
@@ -764,25 +773,33 @@ export const SecretValidationRulesSection = () => {
                       </div>
                     </TableCell>
                     <TableCell className="py-3">
-                      <Badge variant="neutral">{RULE_TYPE_LABELS[rule.type]}</Badge>
+                      <Badge variant="neutral">{ruleTypeLabels[rule.type]}</Badge>
                     </TableCell>
                     <TableCell className="py-3">
                       <div className="flex items-center gap-1.5">
                         <Badge variant="neutral">
-                          {rule.environment?.name ?? "All Environments"}
+                          {rule.environment?.name ?? t("settings-tabs.rules.all-environments")}
                         </Badge>
                         <Badge variant="neutral">{rule.secretPath}</Badge>
                       </div>
                     </TableCell>
                     <TableCell className="py-3">
                       <Badge variant={rule.isActive ? "success" : "neutral"}>
-                        {rule.isActive ? "Active" : "Inactive"}
+                        {t(
+                          rule.isActive
+                            ? "settings-tabs.rules.active"
+                            : "settings-tabs.rules.inactive"
+                        )}
                       </Badge>
                     </TableCell>
                     <TableCell variant="action" className="py-3">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <IconButton aria-label="Actions" variant="ghost" size="xs">
+                          <IconButton
+                            aria-label={t("settings-tabs.rules.actions")}
+                            variant="ghost"
+                            size="xs"
+                          >
                             <EllipsisVerticalIcon className="size-4" />
                           </IconButton>
                         </DropdownMenuTrigger>
@@ -791,13 +808,13 @@ export const SecretValidationRulesSection = () => {
                             onClick={() => {
                               navigator.clipboard.writeText(rule.id);
                               createNotification({
-                                text: "Rule ID copied to clipboard",
+                                text: t("settings-tabs.rules.copied"),
                                 type: "success"
                               });
                             }}
                           >
                             <CopyIcon className="mr-2 size-4" />
-                            Copy Rule ID
+                            {t("settings-tabs.rules.copy-id")}
                           </DropdownMenuItem>
                           <ProjectPermissionCan
                             I={ProjectPermissionSecretValidationRuleActions.Edit}
@@ -811,7 +828,7 @@ export const SecretValidationRulesSection = () => {
                                 }
                               >
                                 <PencilIcon className="mr-2 size-4" />
-                                Edit
+                                {t("settings-tabs.rules.edit")}
                               </DropdownMenuItem>
                             )}
                           </ProjectPermissionCan>
@@ -826,7 +843,7 @@ export const SecretValidationRulesSection = () => {
                                 onClick={() => setDeleteRuleId(rule.id)}
                               >
                                 <TrashIcon className="mr-2 size-4" />
-                                Delete
+                                {t("settings-tabs.rules.delete")}
                               </DropdownMenuItem>
                             )}
                           </ProjectPermissionCan>
@@ -852,16 +869,12 @@ export const SecretValidationRulesSection = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Validation Rule</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this rule? This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("settings-tabs.rules.delete-title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("settings-tabs.rules.delete-desc")}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="w-full pb-4">
             <p className="mb-2 text-sm text-muted">
-              Enter the rule name{" "}
-              <span className="font-medium text-foreground">{ruleToDelete?.name}</span> to confirm
-              the deletion
+              {t("settings-tabs.rules.delete-confirm", { name: ruleToDelete?.name ?? "" })}
             </p>
             <Input
               value={deleteConfirmation}
@@ -870,13 +883,13 @@ export const SecretValidationRulesSection = () => {
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("settings-tabs.encryption.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               onClick={handleDelete}
               disabled={deleteConfirmation !== ruleToDelete?.name}
             >
-              Delete
+              {t("settings-tabs.rules.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -885,9 +898,15 @@ export const SecretValidationRulesSection = () => {
       <Sheet open={sheetState.open} onOpenChange={(open) => !open && handleClose()}>
         <SheetContent className="flex h-full flex-col gap-y-0 overflow-y-auto sm:max-w-lg">
           <SheetHeader className="border-b">
-            <SheetTitle>{isEditing ? "Edit Rule" : "Create Rule"}</SheetTitle>
+            <SheetTitle>
+              {t(isEditing ? "settings-tabs.rules.edit-rule" : "settings-tabs.rules.create-rule")}
+            </SheetTitle>
             <SheetDescription>
-              {isEditing ? "Modify this validation rule" : "Define a new secret validation rule"}
+              {t(
+                isEditing
+                  ? "settings-tabs.rules.edit-rule-desc"
+                  : "settings-tabs.rules.create-rule-desc"
+              )}
             </SheetDescription>
           </SheetHeader>
           {sheetState.open && (

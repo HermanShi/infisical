@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { DocumentationLinkBadge, ProviderIcon } from "@app/components/v3";
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export const AuditLogStreamHeader = ({ provider, logStreamExists }: Props) => {
+  const { t } = useTranslation();
   const providerDetails = AUDIT_LOG_STREAM_PROVIDER_MAP[provider];
 
   return (
@@ -34,8 +36,8 @@ export const AuditLogStreamHeader = ({ provider, logStreamExists }: Props) => {
         </div>
         <p className="text-sm leading-4 font-normal text-muted">
           {logStreamExists
-            ? `${providerDetails.name} Log Stream`
-            : `Create a ${providerDetails.name} Log Stream`}
+            ? t("audit-logs.stream-exists", { provider: providerDetails.name })
+            : t("audit-logs.stream-create", { provider: providerDetails.name })}
         </p>
       </div>
     </div>

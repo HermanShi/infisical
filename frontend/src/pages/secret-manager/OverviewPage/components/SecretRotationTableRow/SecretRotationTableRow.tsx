@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { subject } from "@casl/ability";
 import {
   ActivityIcon,
@@ -104,6 +105,7 @@ export const SecretRotationTableRow = ({
   activityId,
   onActivityChange
 }: Props) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useToggle(false);
   const [checkingRotationId, setCheckingRotationId] = useState<string | null>(null);
 
@@ -167,7 +169,7 @@ export const SecretRotationTableRow = ({
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Validate rotation credentials"
+                  aria-label={t("secret-resources.rotation.validate-aria")}
                   variant="ghost"
                   size="xs"
                   className={twMerge(
@@ -184,7 +186,7 @@ export const SecretRotationTableRow = ({
                   )}
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Validate Credentials</TooltipContent>
+              <TooltipContent>{t("secret-resources.rotation.validate")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -202,7 +204,7 @@ export const SecretRotationTableRow = ({
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="View generated rotation credentials"
+                  aria-label={t("secret-resources.rotation.view-credentials-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -212,7 +214,7 @@ export const SecretRotationTableRow = ({
                   <EyeIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>View Generated Credentials</TooltipContent>
+              <TooltipContent>{t("secret-resources.rotation.view-credentials")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -230,7 +232,7 @@ export const SecretRotationTableRow = ({
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Rotate secret"
+                  aria-label={t("secret-resources.rotation.rotate-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -240,7 +242,7 @@ export const SecretRotationTableRow = ({
                   <RefreshCwIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Rotate Secret</TooltipContent>
+              <TooltipContent>{t("secret-resources.rotation.rotate")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -259,7 +261,7 @@ export const SecretRotationTableRow = ({
               <Tooltip>
                 <TooltipTrigger>
                   <IconButton
-                    aria-label="Reconcile secret rotation"
+                    aria-label={t("secret-resources.rotation.reconcile-aria")}
                     variant="ghost"
                     size="xs"
                     className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -269,7 +271,7 @@ export const SecretRotationTableRow = ({
                     <HandshakeIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent>Reconcile Secret</TooltipContent>
+                <TooltipContent>{t("secret-resources.rotation.reconcile")}</TooltipContent>
               </Tooltip>
             )}
           </ProjectPermissionCan>
@@ -284,13 +286,13 @@ export const SecretRotationTableRow = ({
             })
           })}
           renderTooltip
-          allowedLabel="Edit"
+          allowedLabel={t("secret-resources.common.edit")}
         >
           {(isAllowed) => (
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Edit secret rotation"
+                  aria-label={t("secret-resources.rotation.edit-aria")}
                   variant="ghost"
                   size="xs"
                   className={TABLE_ROW_ACTION_BUTTON_CLASS_NAME}
@@ -300,7 +302,7 @@ export const SecretRotationTableRow = ({
                   <EditIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
+              <TooltipContent>{t("secret-resources.common.edit")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -318,7 +320,7 @@ export const SecretRotationTableRow = ({
             <Tooltip>
               <TooltipTrigger>
                 <IconButton
-                  aria-label="Delete secret rotation"
+                  aria-label={t("secret-resources.rotation.delete-aria")}
                   variant="ghost"
                   size="xs"
                   className={twMerge(TABLE_ROW_ACTION_BUTTON_CLASS_NAME, "hover:text-danger")}
@@ -328,7 +330,7 @@ export const SecretRotationTableRow = ({
                   <TrashIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("secret-resources.common.delete")}</TooltipContent>
             </Tooltip>
           )}
         </ProjectPermissionCan>
@@ -395,7 +397,9 @@ export const SecretRotationTableRow = ({
                 <ProviderIcon
                   icon={SECRET_ROTATION_MAP[singleEnvRotation.type].image}
                   style={{ width: "11px" }}
-                  alt={`${SECRET_ROTATION_MAP[singleEnvRotation.type].name} logo`}
+                  alt={t("secret-resources.common.provider-logo-alt", {
+                    name: SECRET_ROTATION_MAP[singleEnvRotation.type].name
+                  })}
                 />
                 {SECRET_ROTATION_MAP[singleEnvRotation.type].name}
               </Badge>
@@ -437,10 +441,10 @@ export const SecretRotationTableRow = ({
                   <TooltipTrigger asChild>
                     <Badge className="absolute top-1/2 right-2 -translate-y-1/2" variant="danger">
                       <XIcon />
-                      Rotation Failed
+                      {t("secret-resources.rotation.failed")}
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent>One or more secrets failed to rotate.</TooltipContent>
+                  <TooltipContent>{t("secret-resources.rotation.failed-hint")}</TooltipContent>
                 </Tooltip>
               )}
             </>
@@ -474,7 +478,7 @@ export const SecretRotationTableRow = ({
                   <TableRow>
                     <TableHead aria-hidden="true" className="w-10 max-w-10 min-w-10 p-0" />
                     <TableHead className={TABLE_ROW_NAME_HEADER_COLUMN_CLASS_NAME}>
-                      Environment
+                      {t("secret-resources.table.environment")}
                     </TableHead>
                     <TableHead className="w-full" />
                   </TableRow>
@@ -508,7 +512,9 @@ export const SecretRotationTableRow = ({
                                   style={{
                                     width: "11px"
                                   }}
-                                  alt={`${rotationType} logo`}
+                                  alt={t("secret-resources.common.provider-logo-alt", {
+                                    name: rotationType
+                                  })}
                                 />
                                 {rotationType}
                               </Badge>

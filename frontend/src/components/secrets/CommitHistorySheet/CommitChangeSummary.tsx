@@ -1,3 +1,6 @@
+import { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
 import { CommitChangeSummary } from "@app/hooks/api/folderCommits";
 
 type ChangeKind = {
@@ -7,11 +10,11 @@ type ChangeKind = {
   className: string;
 };
 
-const getChangeKinds = (summary: CommitChangeSummary): ChangeKind[] =>
+const getChangeKinds = (summary: CommitChangeSummary, t: TFunction): ChangeKind[] =>
   [
-    { count: summary.addedCount, symbol: "+", label: "added", className: "text-success" },
-    { count: summary.updatedCount, symbol: "~", label: "updated", className: "text-warning" },
-    { count: summary.deletedCount, symbol: "-", label: "deleted", className: "text-danger" }
+    { count: summary.addedCount, symbol: "+", label: t("commit-history.summary-added"), className: "text-success" },
+    { count: summary.updatedCount, symbol: "~", label: t("commit-history.summary-updated"), className: "text-warning" },
+    { count: summary.deletedCount, symbol: "-", label: t("commit-history.summary-deleted"), className: "text-danger" }
   ].filter((kind) => kind.count > 0);
 
 export const CommitChangeSummaryText = ({
@@ -21,7 +24,8 @@ export const CommitChangeSummaryText = ({
   summary: CommitChangeSummary;
   showLabels?: boolean;
 }) => {
-  const kinds = getChangeKinds(summary);
+  const { t } = useTranslation();
+  const kinds = getChangeKinds(summary, t);
 
   if (!kinds.length) return null;
 
@@ -40,14 +44,11 @@ export const CommitChangeSummaryText = ({
   );
 };
 
-export const formatCommitResourceSummary = (summary: CommitChangeSummary) =>
+export const formatCommitResourceSummary = (summary: CommitChangeSummary, t: TFunction) =>
   [
-    { count: summary.secretCount, singular: "secret" },
-    { count: summary.folderCount, singular: "folder" }
+    { count: summary.secretCount, one: "commit-history.summary-secret", many: "commit-history.summary-secrets" },
+    { count: summary.folderCount, one: "commit-history.summary-folder", many: "commit-history.summary-folders" }
   ]
     .filter((resource) => resource.count > 0)
-    .map(
-      (resource) =>
-        `${resource.count} ${resource.count === 1 ? resource.singular : `${resource.singular}s`}`
-    )
+    .map((resource) => t(resource.count === 1 ? resource.one : resource.many, { count: resource.count }))
     .join(", ");

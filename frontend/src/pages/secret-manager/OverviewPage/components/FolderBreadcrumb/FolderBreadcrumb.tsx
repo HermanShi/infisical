@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronDownIcon, CopyIcon, FolderIcon, SlashIcon } from "lucide-react";
 
@@ -34,6 +35,7 @@ const breadcrumbLinkClassName =
   "-my-1 inline-flex min-h-7 items-center rounded px-1.5 hover:bg-foreground/10 hover:no-underline";
 
 export function FolderBreadcrumb({ secretPath = "" }: Props) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const measureContainerRef = useRef<HTMLDivElement>(null);
 
@@ -202,11 +204,11 @@ export function FolderBreadcrumb({ secretPath = "" }: Props) {
   const handleCopyPath = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(fullPath);
-      createNotification({ type: "success", text: "Folder path copied to clipboard" });
+      createNotification({ type: "success", text: t("secret-resources.folder.copy-success") });
     } catch {
-      createNotification({ type: "error", text: "Failed to copy folder path to clipboard" });
+      createNotification({ type: "error", text: t("secret-resources.folder.copy-failed") });
     }
-  }, [fullPath]);
+  }, [fullPath, t]);
 
   const renderCurrentFolder = (path: string) => (
     <DropdownMenu>
@@ -215,7 +217,7 @@ export function FolderBreadcrumb({ secretPath = "" }: Props) {
           variant="ghost"
           size="xs"
           aria-current="page"
-          aria-label={`Open actions for ${path}`}
+          aria-label={t("secret-resources.folder.actions-aria", { path })}
           title={path}
           className={`${breadcrumbLinkClassName} max-w-full min-w-0 shrink gap-1 text-sm font-normal focus-visible:ring-inset`}
         >
@@ -226,7 +228,7 @@ export function FolderBreadcrumb({ secretPath = "" }: Props) {
       <DropdownMenuContent align="start">
         <DropdownMenuItem onSelect={handleCopyPath}>
           <CopyIcon />
-          Copy path
+          {t("secret-resources.folder.copy-path")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -282,7 +284,7 @@ export function FolderBreadcrumb({ secretPath = "" }: Props) {
                 from="/organizations/$orgId/projects/secret-management/$projectId/overview"
                 to="."
                 search={(prev) => ({ ...prev, secretPath: getCrumbPath(0) })}
-                aria-label="Root folder"
+                aria-label={t("secret-resources.folder.root-aria")}
                 title="/"
               >
                 <FolderIcon className="size-4 shrink-0 text-folder" />
@@ -332,7 +334,11 @@ export function FolderBreadcrumb({ secretPath = "" }: Props) {
               <BreadcrumbItem>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <IconButton aria-label="Show hidden folders" variant="ghost-muted" size="xs">
+                    <IconButton
+                      aria-label={t("secret-resources.folder.show-hidden")}
+                      variant="ghost-muted"
+                      size="xs"
+                    >
                       <BreadcrumbEllipsis className="size-6" />
                     </IconButton>
                   </DropdownMenuTrigger>

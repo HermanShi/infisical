@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { Tabs, TabsList, TabsTrigger } from "@app/components/v3";
 
 export enum ProjectListView {
@@ -11,11 +13,13 @@ type Props = {
 };
 
 export const ProjectListToggle = ({ value, onChange }: Props) => {
+  const { t } = useTranslation();
+
   return (
     <Tabs value={value} onValueChange={(next) => onChange(next as ProjectListView)}>
-      <TabsList variant="filled" aria-label="Project list views">
-        <TabsTrigger value={ProjectListView.MyProjects}>My Projects</TabsTrigger>
-        <TabsTrigger value={ProjectListView.AllProjects}>All Projects</TabsTrigger>
+      <TabsList variant="filled" aria-label={t("nav.projects")}>
+        <TabsTrigger value={ProjectListView.MyProjects}>{t("nav.my-projects")}</TabsTrigger>
+        <TabsTrigger value={ProjectListView.AllProjects}>{t("nav.all-projects")}</TabsTrigger>
       </TabsList>
     </Tabs>
   );

@@ -298,25 +298,27 @@ const OVERVIEW_BATCH_MODE_KEY = "overview-batch-mode-enabled";
 const getSecretSortValue = (orderBy: DashboardSecretsOrderBy, orderDirection: OrderByDirection) =>
   `${orderBy}:${orderDirection}`;
 
-const SECRET_NAME_SORT_OPTIONS = [
+const SECRET_SORT_OPTION_DEFS = [
   {
-    label: "Name (A to Z)",
+    labelKey: "overview.sort-name-asc",
     Icon: ArrowUpAZIcon,
     orderBy: DashboardSecretsOrderBy.Name,
     orderDirection: OrderByDirection.ASC
   },
   {
-    label: "Name (Z to A)",
+    labelKey: "overview.sort-name-desc",
     Icon: ArrowDownZAIcon,
     orderBy: DashboardSecretsOrderBy.Name,
     orderDirection: OrderByDirection.DESC
   }
 ] as const;
 
-const SECRET_SORT_OPTIONS = SECRET_NAME_SORT_OPTIONS;
-
 const OverviewPageContent = () => {
   const { t } = useTranslation();
+  const secretSortOptions = SECRET_SORT_OPTION_DEFS.map((option) => ({
+    ...option,
+    label: t(option.labelKey)
+  }));
 
   const router = useRouter();
   const navigate = useNavigate({
@@ -578,7 +580,7 @@ const OverviewPageContent = () => {
 
   const handleSecretSortChange = useCallback(
     (value: string) => {
-      const option = SECRET_SORT_OPTIONS.find(
+      const option = secretSortOptions.find(
         ({ orderBy: nextOrderBy, orderDirection: nextOrderDirection }) =>
           getSecretSortValue(nextOrderBy, nextOrderDirection) === value
       );
@@ -592,7 +594,7 @@ const OverviewPageContent = () => {
     [setOrderBy, setOrderDirection, setPage]
   );
 
-  const activeSecretSort = SECRET_SORT_OPTIONS.find(
+  const activeSecretSort = secretSortOptions.find(
     (option) =>
       getSecretSortValue(option.orderBy, option.orderDirection) ===
       getSecretSortValue(orderBy, orderDirection)
@@ -1070,8 +1072,7 @@ const OverviewPageContent = () => {
   useNavigationBlocker({
     shouldBlock:
       isBatchModeActive && (pendingChanges.secrets.length > 0 || pendingChanges.folders.length > 0),
-    message:
-      "You have unsaved changes. If you leave now, your work will be lost. Do you want to continue?",
+    message: t("overview.unsaved-changes"),
     context: {
       projectId,
       environment: singleVisibleEnv?.slug ?? "",
@@ -1183,7 +1184,7 @@ const OverviewPageContent = () => {
   const handleViewCommitHistory = (envSlug: string) => {
     if (!subscription?.pitRecovery) {
       handlePopUpOpen("upgradePlan", {
-        text: "You can use point-in-time recovery if you upgrade your Infisical plan."
+        text: t("overview.pit-recovery-upgrade")
       });
       return;
     }
@@ -1197,7 +1198,7 @@ const OverviewPageContent = () => {
   const ensureFolderRbacPlan = useCallback(() => {
     if (subscription?.secretsFolderRbac) return true;
     handlePopUpOpen("upgradePlan", {
-      text: "Folder-level access controls can be unlocked if you upgrade to Infisical Pro plan."
+      text: t("overview.folder-rbac-upgrade")
     });
     return false;
   }, [subscription?.secretsFolderRbac, handlePopUpOpen]);
@@ -1256,20 +1257,22 @@ const OverviewPageContent = () => {
         type: "info",
         text:
           pendingCount > 1
-            ? `Secret change request created for ${pendingCount} Vault paths. Awaiting approval.`
-            : "Secret change request created successfully. Awaiting approval."
+            ? t("overview.vault-change-request-many", { count: pendingCount })
+            : t("overview.vault-change-request")
       });
     } else {
       const folderCount = importedPaths?.length ?? 0;
       const source =
-        vaultPaths.length > 1 ? `${vaultPaths.length} HashiCorp Vault paths` : "HashiCorp Vault";
+        vaultPaths.length > 1
+          ? t("overview.vault-paths", { count: vaultPaths.length })
+          : "HashiCorp Vault";
 
       createNotification({
         type: "success",
         text:
           folderCount > 1
-            ? `Imported secrets from ${source} into ${folderCount} folders`
-            : `Imported secrets from ${source}`
+            ? t("overview.imported-into-folders", { source, count: folderCount })
+            : t("overview.imported-from", { source })
       });
     }
   };
@@ -1290,14 +1293,14 @@ const OverviewPageContent = () => {
 
     createNotification({
       type: "success",
-      text: "Successfully imported secrets from Doppler"
+      text: t("overview.imported-from-doppler")
     });
   };
 
   const handleFolderCreate = async (folderName: string, description: string | null) => {
     if (isBatchModeActive && singleVisibleEnv) {
       if (isFolderPresentInEnv(folderName, singleVisibleEnv.slug)) {
-        createNotification({ type: "info", text: "Folder already exists" });
+        createNotification({ type: "info", text: t("overview.folder-exists") });
         handlePopUpClose("addFolder");
         return;
       }
@@ -1339,7 +1342,7 @@ const OverviewPageContent = () => {
       handlePopUpClose("addFolder");
       createNotification({
         type: "info",
-        text: "Folder already exists in all environments"
+        text: t("overview.folder-exists-all")
       });
       return;
     }
@@ -1351,12 +1354,12 @@ const OverviewPageContent = () => {
       handlePopUpClose("addFolder");
       createNotification({
         type: "success",
-        text: "Successfully created folder"
+        text: t("overview.folder-created")
       });
     } else {
       createNotification({
         type: "error",
-        text: "Failed to create folder"
+        text: t("overview.folder-create-failed")
       });
     }
   };
@@ -1458,7 +1461,7 @@ const OverviewPageContent = () => {
     if (updatedFolders.length === 0) {
       createNotification({
         type: "info",
-        text: "You don't have access to rename selected folder"
+        text: t("overview.folder-rename-denied")
       });
 
       handlePopUpClose("updateFolder");
@@ -1472,12 +1475,12 @@ const OverviewPageContent = () => {
       });
       createNotification({
         type: "success",
-        text: "Successfully renamed folder across environments"
+        text: t("overview.folder-renamed")
       });
     } catch {
       createNotification({
         type: "error",
-        text: "Failed to rename folder across environments"
+        text: t("overview.folder-rename-failed")
       });
     } finally {
       handlePopUpClose("updateFolder");
@@ -1548,7 +1551,7 @@ const OverviewPageContent = () => {
     if (promises.length === 0) {
       createNotification({
         type: "info",
-        text: "You don't have access to delete this folder in any environment"
+        text: t("overview.folder-delete-denied")
       });
       handlePopUpClose("deleteFolder");
       return;
@@ -1558,12 +1561,12 @@ const OverviewPageContent = () => {
       await Promise.all(promises);
       createNotification({
         type: "success",
-        text: "Successfully deleted folder"
+        text: t("overview.folder-deleted")
       });
     } catch {
       createNotification({
         type: "error",
-        text: "Failed to delete folder"
+        text: t("overview.folder-delete-failed")
       });
     } finally {
       handlePopUpClose("deleteFolder");
@@ -1585,7 +1588,7 @@ const OverviewPageContent = () => {
     handlePopUpClose("deleteDynamicSecret");
     createNotification({
       type: "success",
-      text: "Dynamic secret deleted"
+      text: t("overview.dynamic-secret-deleted")
     });
   };
 
@@ -1603,12 +1606,12 @@ const OverviewPageContent = () => {
       handlePopUpClose("deleteSecretImport");
       createNotification({
         type: "success",
-        text: "Successfully removed secret link"
+        text: t("overview.secret-link-removed")
       });
     } catch {
       createNotification({
         type: "error",
-        text: "Failed to remove secret link"
+        text: t("overview.secret-link-remove-failed")
       });
     }
   };
@@ -1618,7 +1621,7 @@ const OverviewPageContent = () => {
     if (!id) return;
 
     await deleteWsEnvironment({ projectId: currentProject.id, id });
-    createNotification({ text: "Successfully removed environment", type: "success" });
+    createNotification({ text: t("overview.environment-removed"), type: "success" });
     handlePopUpClose("deleteEnv");
   };
 
@@ -1707,12 +1710,12 @@ const OverviewPageContent = () => {
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("overview.change-sent-for-review")
       });
     } else {
       createNotification({
         type: "success",
-        text: "Successfully created secret"
+        text: t("overview.secret-created")
       });
 
       // The user just created a secret: check whether to surface the activation nudge.
@@ -1836,12 +1839,12 @@ const OverviewPageContent = () => {
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("overview.change-sent-for-review")
       });
     } else {
       createNotification({
         type: "success",
-        text: "Successfully updated secret"
+        text: t("overview.secret-updated")
       });
     }
   };
@@ -1901,12 +1904,12 @@ const OverviewPageContent = () => {
     if ("approval" in result) {
       createNotification({
         type: "info",
-        text: "Requested change has been sent for review"
+        text: t("overview.change-sent-for-review")
       });
     } else {
       createNotification({
         type: "success",
-        text: "Successfully deleted secret"
+        text: t("overview.secret-deleted")
       });
     }
   };
@@ -2155,8 +2158,8 @@ const OverviewPageContent = () => {
 
       createNotification({
         text: requiresApproval
-          ? "Requested changes have been sent for review"
-          : "Changes saved successfully",
+          ? t("overview.changes-sent-for-review")
+          : t("overview.changes-saved"),
         type: requiresApproval ? "info" : "success"
       });
 
@@ -2590,8 +2593,8 @@ const OverviewPageContent = () => {
   })();
 
   let quickAddSaveLabel: string | undefined;
-  if (isBatchModeActive) quickAddSaveLabel = "Add Pending Change";
-  else if (visibleEnvs.length > 1) quickAddSaveLabel = "Add to all environments";
+  if (isBatchModeActive) quickAddSaveLabel = t("overview.add-pending-change");
+  else if (visibleEnvs.length > 1) quickAddSaveLabel = t("overview.add-to-all-environments");
 
   if (!isProjectV3)
     return (
@@ -2635,7 +2638,7 @@ const OverviewPageContent = () => {
       }
       handlePopUpOpen("upgradePlan", {
         isEnterpriseFeature: true,
-        text: "Upgrade to the Infisical Secret Management advanced plan to unlock dynamic secrets."
+        text: t("overview.dynamic-secrets-upgrade")
       });
     },
     onAddSecretRotation: () => {
@@ -2644,7 +2647,7 @@ const OverviewPageContent = () => {
         return;
       }
       handlePopUpOpen("upgradePlan", {
-        text: "Adding secret rotations can be unlocked if you upgrade to Infisical Pro plan."
+        text: t("overview.secret-rotation-upgrade")
       });
     },
     onAddHoneyToken: async () => {
@@ -2659,13 +2662,13 @@ const OverviewPageContent = () => {
 
           if (data.used >= data.limit) {
             handlePopUpOpen("upgradePlan", {
-              text: `You have used ${data.used} out of the ${data.limit} honey token limit.`
+              text: t("overview.honey-token-limit", { used: data.used, limit: data.limit })
             });
             return;
           }
         } catch {
           createNotification({
-            text: "Failed to check honey token limits. Please try again.",
+            text: t("overview.honey-token-limit-failed"),
             type: "error"
           });
           return;
@@ -2675,7 +2678,7 @@ const OverviewPageContent = () => {
         return;
       }
       handlePopUpOpen("upgradePlan", {
-        text: "Adding honey tokens can be unlocked if you upgrade to Infisical Pro plan."
+        text: t("overview.honey-token-upgrade")
       });
     },
     onAddProxiedService: () => {
@@ -2685,7 +2688,7 @@ const OverviewPageContent = () => {
       }
       handlePopUpOpen("upgradePlan", {
         isEnterpriseFeature: true,
-        text: "Secrets brokering can be unlocked if you upgrade to Infisical Enterprise plan."
+        text: t("overview.secrets-brokering-upgrade")
       });
     },
     onCopySecrets: () =>
@@ -2697,7 +2700,7 @@ const OverviewPageContent = () => {
     canCopySecrets: canReadSecrets || canReadFolders,
     isCopySecretsDisabled: hasPendingBatchChanges,
     copySecretsDisabledReason: hasPendingBatchChanges
-      ? "Commit or discard pending changes first"
+      ? t("overview.commit-or-discard-first")
       : undefined,
     isDyanmicSecretAvailable: visibleDynamicSecretEnvs.length > 0,
     isSecretRotationAvailable: visibleSecretRotationEnvs.length > 0,
@@ -2733,7 +2736,7 @@ const OverviewPageContent = () => {
             params={{ orgId, type: "secret-management" }}
           >
             <ChevronLeftIcon aria-hidden className="size-4" />
-            All Projects
+            {t("overview.all-projects")}
           </Link>
         }
       />
@@ -2798,9 +2801,13 @@ const OverviewPageContent = () => {
               <AlertTitle className="flex items-center gap-3">
                 <InfoIcon className="size-4 shrink-0 text-info" />
                 <span>
-                  You have {relevantPendingApprovalsCount} pending secret change request
-                  {relevantPendingApprovalsCount === 1 ? "" : "s"}.
-                  {!canApproveAny && " Once approved, your changes will be applied to this folder."}
+                  {t(
+                    relevantPendingApprovalsCount === 1
+                      ? "overview.pending-change-request-one"
+                      : "overview.pending-change-request",
+                    { count: relevantPendingApprovalsCount }
+                  )}
+                  {!canApproveAny && ` ${t("overview.pending-change-applied")}`}
                 </span>
                 {canApproveAny && (
                   <Link
@@ -2809,7 +2816,7 @@ const OverviewPageContent = () => {
                     search={{ selectedTab: "approval-requests", requestId: "" }}
                     className="ml-auto flex shrink-0 items-center gap-1 text-xs underline underline-offset-2"
                   >
-                    Review
+                    {t("overview.review")}
                     <ChevronRightIcon className="mt-px size-4" />
                   </Link>
                 )}
@@ -2823,7 +2830,7 @@ const OverviewPageContent = () => {
               <Alert variant="info" className="mb-6 py-1.5">
                 <InfoIcon className="mt-1" />
                 <AlertTitle className="flex items-center">
-                  <span>You do not have permission to read secrets in this folder</span>
+                  <span>{t("overview.no-read-permission")}</span>
                   <Button
                     variant="outline"
                     size="xs"
@@ -2832,7 +2839,7 @@ const OverviewPageContent = () => {
                       handlePopUpOpen("requestAccess", [ProjectPermissionActions.Read])
                     }
                   >
-                    Request Access
+                    {t("overview.request-access")}
                   </Button>
                 </AlertTitle>
               </Alert>
@@ -2841,17 +2848,19 @@ const OverviewPageContent = () => {
                 <InfoIcon className="mt-1" />
                 <AlertTitle className="flex items-center">
                   <span>
-                    You do not have permission to{" "}
-                    {(() => {
-                      const missing = [
-                        ...(!canCreateSecrets ? ["create"] : []),
-                        ...(!canEditSecrets ? ["edit"] : []),
-                        ...(!canDeleteSecrets ? ["delete"] : [])
-                      ];
-                      if (missing.length <= 2) return missing.join(" or ");
-                      return `${missing.slice(0, -1).join(", ")}, or ${missing[missing.length - 1]}`;
-                    })()}{" "}
-                    secrets in this folder
+                    {t("overview.no-permission-actions", {
+                      actions: (() => {
+                        const missing = [
+                          ...(!canCreateSecrets ? [t("overview.action-create")] : []),
+                          ...(!canEditSecrets ? [t("overview.action-edit")] : []),
+                          ...(!canDeleteSecrets ? [t("overview.action-delete")] : [])
+                        ];
+                        if (missing.length <= 2) return missing.join(t("overview.action-join-or"));
+                        return `${missing.slice(0, -1).join(t("overview.action-join-comma"))}${t(
+                          "overview.action-join-or-last"
+                        )}${missing[missing.length - 1]}`;
+                      })()
+                    })}
                   </span>
                   <Button
                     variant="outline"
@@ -2865,7 +2874,7 @@ const OverviewPageContent = () => {
                       ])
                     }
                   >
-                    Request Access
+                    {t("overview.request-access")}
                   </Button>
                 </AlertTitle>
               </Alert>
@@ -2884,7 +2893,7 @@ const OverviewPageContent = () => {
                 className="mr-1.5 shrink-0"
                 onClick={handleCurrentFolderAccessOpen}
               >
-                Manage Access
+                {t("overview.manage-access")}
               </Button>
             )}
           </div>
@@ -2896,7 +2905,7 @@ const OverviewPageContent = () => {
                   handlePopUpOpen("createEnvironment");
                 } else {
                   handlePopUpOpen("upgradePlan", {
-                    text: "Your current plan does not include access to adding custom environments. To unlock this feature, please upgrade to Infisical Pro plan."
+                    text: t("overview.custom-environments-upgrade")
                   });
                 }
               }}
@@ -2944,9 +2953,11 @@ const OverviewPageContent = () => {
                             <button
                               type="button"
                               className="flex h-full w-full cursor-pointer items-center justify-between px-3 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                              aria-label={`Sort secrets. Current order: ${activeSecretSort?.label ?? "Name (A to Z)"}`}
+                              aria-label={t("dashboard.table.sort-aria", {
+                                order: activeSecretSort?.label ?? t("dashboard.table.default-order")
+                              })}
                             >
-                              <span className="text-foreground">Name</span>
+                              <span className="text-foreground">{t("dashboard.table.name")}</span>
                               <ChevronDownIcon className="size-3.5 shrink-0 text-muted" />
                             </button>
                           </DropdownMenuTrigger>
@@ -2956,13 +2967,15 @@ const OverviewPageContent = () => {
                             onCloseAutoFocus={(event) => event.preventDefault()}
                           >
                             <DropdownMenuLabel>
-                              {visibleEnvs.length > 1 ? "Sort secret names" : "Sort secrets"}
+                              {visibleEnvs.length > 1
+                                ? t("dashboard.table.sort-names")
+                                : t("dashboard.table.sort-secrets")}
                             </DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                               value={getSecretSortValue(orderBy, orderDirection)}
                               onValueChange={(value) => handleSecretSortChange(value)}
                             >
-                              {SECRET_SORT_OPTIONS.map((option) => (
+                              {secretSortOptions.map((option) => (
                                 <DropdownMenuRadioItem
                                   key={getSecretSortValue(option.orderBy, option.orderDirection)}
                                   value={getSecretSortValue(option.orderBy, option.orderDirection)}
@@ -2987,7 +3000,9 @@ const OverviewPageContent = () => {
                                   <button
                                     type="button"
                                     title={name}
-                                    aria-label={`Open ${name} environment menu`}
+                                    aria-label={t("dashboard.table.open-environment-menu", {
+                                      name
+                                    })}
                                     className="flex h-full w-full min-w-40 cursor-pointer items-center justify-center gap-x-2 px-3 hover:bg-foreground/5 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                                   >
                                     <span className="whitespace-nowrap">{name}</span>
@@ -3003,12 +3018,12 @@ const OverviewPageContent = () => {
                                       navigator.clipboard.writeText(slug);
                                       createNotification({
                                         type: "info",
-                                        text: "Environment slug copied to clipboard"
+                                        text: t("dashboard.table.slug-copied")
                                       });
                                     }}
                                   >
                                     <CopyIcon />
-                                    Copy Environment Slug
+                                    {t("dashboard.table.copy-environment-slug")}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     onClick={async () => {
@@ -3030,28 +3045,29 @@ const OverviewPageContent = () => {
                                             error.message.includes("readValue")
                                           ) {
                                             createNotification({
-                                              title:
-                                                "You don't have permission to download secrets",
-                                              text: "You don't have permission to view one or more of the secrets in the current folder. Please contact your administrator.",
+                                              title: t(
+                                                "dashboard.export.no-download-permission-title"
+                                              ),
+                                              text: t("dashboard.export.no-permission-text"),
                                               type: "error"
                                             });
                                             return;
                                           }
                                         }
                                         createNotification({
-                                          title: "Failed to download secrets",
-                                          text: "Please try again later.",
+                                          title: t("dashboard.export.failed-download-title"),
+                                          text: t("dashboard.export.failed-text"),
                                           type: "error"
                                         });
                                       }
                                     }}
                                   >
                                     <DownloadIcon />
-                                    Download as .env
+                                    {t("dashboard.export.download")}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={() => handleViewCommitHistory(slug)}>
                                     <GitCommitIcon />
-                                    View Commit History
+                                    {t("dashboard.table.view-commit-history")}
                                   </DropdownMenuItem>
                                   <ProjectPermissionCan
                                     I={ProjectPermissionActions.Delete}
@@ -3072,11 +3088,11 @@ const OverviewPageContent = () => {
                                             }
                                           >
                                             <TrashIcon />
-                                            Delete Environment
+                                            {t("dashboard.table.delete-environment")}
                                           </DropdownMenuItem>
                                         </TooltipTrigger>
                                         <TooltipContent side="left">
-                                          Access Restricted
+                                          {t("dashboard.add-menu.access-restricted")}
                                         </TooltipContent>
                                       </Tooltip>
                                     )}
@@ -3089,19 +3105,19 @@ const OverviewPageContent = () => {
                       ) : (
                         <TableHead className="w-full">
                           <div className="flex w-full items-center justify-between gap-2">
-                            Value
+                            {t("dashboard.table.value")}
                             <div className="flex items-center gap-2">
                               <Badge variant="ghost" asChild>
                                 <button type="button" onClick={setIsSingleEnvSecretsVisible.toggle}>
                                   {isSingleEnvSecretsVisible ? (
                                     <>
                                       <EyeOffIcon />
-                                      Hide Values
+                                      {t("dashboard.table.hide-values")}
                                     </>
                                   ) : (
                                     <>
                                       <EyeIcon />
-                                      Reveal All
+                                      {t("dashboard.table.reveal-all")}
                                     </>
                                   )}
                                 </button>
@@ -3111,12 +3127,15 @@ const OverviewPageContent = () => {
                                   <TooltipTrigger>
                                     <Badge variant="info">
                                       <LockIcon />
-                                      Protected
+                                      {t("dashboard.table.protected")}
                                     </Badge>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Protected
-                                    {boardPolicy?.name ? ` by policy ${boardPolicy.name}` : ""}
+                                    {boardPolicy?.name
+                                      ? t("dashboard.table.protected-by-policy", {
+                                          name: boardPolicy.name
+                                        })
+                                      : t("dashboard.table.protected")}
                                   </TooltipContent>
                                 </Tooltip>
                               )}
@@ -3137,9 +3156,14 @@ const OverviewPageContent = () => {
                                   {/* eslint-disable-next-line no-nested-ternary */}
                                   {subscription.pitRecovery
                                     ? isSingleEnvChangesCountLoading
-                                      ? "Loading..."
-                                      : `${singleEnvChangesCount} Commit${singleEnvChangesCount === 1 ? "" : "s"}`
-                                    : "Commit History"}
+                                      ? t("dashboard.table.loading")
+                                      : t(
+                                          singleEnvChangesCount === 1
+                                            ? "dashboard.table.commit-count-one"
+                                            : "dashboard.table.commit-count",
+                                          { count: singleEnvChangesCount }
+                                        )
+                                    : t("dashboard.table.commit-history")}
                                 </button>
                               </Badge>
                               <Tooltip>
@@ -3151,14 +3175,14 @@ const OverviewPageContent = () => {
                                   >
                                     <button type="button" onClick={toggleBatchMode}>
                                       <GroupIcon />
-                                      Batch Edit
+                                      {t("dashboard.table.batch-edit")}
                                     </button>
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   {isOverviewBatchMode
-                                    ? "Changes are batched together into a single commit. Click to switch to single edit mode."
-                                    : "Click to enable batch edit mode. Changes will be grouped into a single commit."}
+                                    ? t("dashboard.table.batch-on")
+                                    : t("dashboard.table.batch-off")}
                                 </TooltipContent>
                               </Tooltip>
                               <SecretSyncStatusBadgeOverview
@@ -3372,8 +3396,11 @@ const OverviewPageContent = () => {
                               });
                               createNotification({
                                 type: "success",
-                                title: "Credentials verified",
-                                text: `Successfully authenticated to ${SECRET_ROTATION_MAP[secretRotation.type].name} with the current rotated credentials for ${secretRotation.name}`
+                                title: t("overview.credentials-verified"),
+                                text: t("overview.credentials-verified-text", {
+                                  provider: SECRET_ROTATION_MAP[secretRotation.type].name,
+                                  name: secretRotation.name
+                                })
                               });
                             }}
                             activityId={getTableRowActivityId(
@@ -3561,7 +3588,7 @@ const OverviewPageContent = () => {
       >
         <SheetContent className="flex h-full min-h-0 flex-col gap-y-0 overflow-hidden sm:max-w-lg">
           <SheetHeader className="border-b">
-            <SheetTitle>Create Secret</SheetTitle>
+            <SheetTitle>{t("overview.create-secret")}</SheetTitle>
           </SheetHeader>
           <CreateSecretForm
             secretPath={secretPath}
@@ -3600,8 +3627,8 @@ const OverviewPageContent = () => {
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add Folder</DialogTitle>
-            <DialogDescription>Add a new folder to organize your secrets.</DialogDescription>
+            <DialogTitle>{t("overview.add-folder")}</DialogTitle>
+            <DialogDescription>{t("overview.add-folder-description")}</DialogDescription>
           </DialogHeader>
           <FolderForm onCreateFolder={handleFolderCreate} />
         </DialogContent>
@@ -3612,8 +3639,8 @@ const OverviewPageContent = () => {
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Folder</DialogTitle>
-            <DialogDescription>Update the folder name and description.</DialogDescription>
+            <DialogTitle>{t("overview.edit-folder")}</DialogTitle>
+            <DialogDescription>{t("overview.edit-folder-description")}</DialogDescription>
           </DialogHeader>
           <FolderForm
             isEdit
@@ -3640,14 +3667,14 @@ const OverviewPageContent = () => {
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex min-w-0 items-center gap-2 pr-6">
-              <span>Dynamic Secret Leases</span>
+              <span>{t("overview.dynamic-secret-leases")}</span>
               {dynamicSecretLeaseData?.name && (
                 <Badge variant="neutral" isTruncatable>
                   {dynamicSecretLeaseData.name}
                 </Badge>
               )}
             </DialogTitle>
-            <DialogDescription>Revoke or renew active leases.</DialogDescription>
+            <DialogDescription>{t("overview.dynamic-secret-leases-description")}</DialogDescription>
           </DialogHeader>
           {dynamicSecretLeaseData && (
             <DynamicSecretLease
@@ -3683,10 +3710,8 @@ const OverviewPageContent = () => {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Provision Lease</DialogTitle>
-            <DialogDescription>
-              Generate temporary credentials from this dynamic secret.
-            </DialogDescription>
+            <DialogTitle>{t("overview.provision-lease")}</DialogTitle>
+            <DialogDescription>{t("overview.provision-lease-description")}</DialogDescription>
           </DialogHeader>
           {dynamicSecretLeaseCreateData && (
             <DialogBody className="flex flex-col overflow-visible">
@@ -3716,19 +3741,23 @@ const OverviewPageContent = () => {
             </AlertDialogMedia>
             <AlertDialogTitle>
               {dynamicSecretDeleteData?.isForced
-                ? `Force Delete ${dynamicSecretDeleteData.name}?`
-                : `Delete ${dynamicSecretDeleteData?.name ?? "Dynamic Secret"}?`}
+                ? t("overview.force-delete-dynamic-secret", { name: dynamicSecretDeleteData.name })
+                : t("overview.delete-dynamic-secret", {
+                    name: dynamicSecretDeleteData?.name ?? t("overview.dynamic-secret")
+                  })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {dynamicSecretDeleteData?.isForced
-                ? "This removes the dynamic secret and its leases from Infisical without revoking them in the external provider. This cannot be undone."
-                : "This deletes the dynamic secret configuration and revokes its active leases. This cannot be undone."}
+                ? t("overview.force-delete-dynamic-secret-description")
+                : t("overview.delete-dynamic-secret-description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogConfirmationField
             inputProps={{
               disabled: deleteDynamicSecret.isPending,
-              placeholder: `Type ${dynamicSecretDeleteData?.name ?? "the dynamic secret name"} here`
+              placeholder: t("overview.type-name-here", {
+                name: dynamicSecretDeleteData?.name ?? t("overview.dynamic-secret-name")
+              })
             }}
             onConfirm={() => {
               if (!deleteDynamicSecret.isPending) {
@@ -3737,7 +3766,9 @@ const OverviewPageContent = () => {
             }}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel isDisabled={deleteDynamicSecret.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel isDisabled={deleteDynamicSecret.isPending}>
+              {t("overview.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="danger"
               isPending={deleteDynamicSecret.isPending}
@@ -3746,7 +3777,9 @@ const OverviewPageContent = () => {
                 handleDynamicSecretDelete().catch(() => undefined);
               }}
             >
-              {dynamicSecretDeleteData?.isForced ? "Force Delete" : "Delete"}
+              {dynamicSecretDeleteData?.isForced
+                ? t("overview.force-delete")
+                : t("overview.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -3760,19 +3793,19 @@ const OverviewPageContent = () => {
             <AlertDialogMedia>
               <TrashIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Remove Secret Import</AlertDialogTitle>
+            <AlertDialogTitle>{t("overview.remove-secret-import")}</AlertDialogTitle>
             <AlertDialogDescription className="max-w-full overflow-hidden">
-              This will unlink secrets imported from{" "}
+              {t("overview.remove-secret-import-before")}{" "}
               <span className="inline-block max-w-full truncate align-bottom text-foreground">
                 {(popUp.deleteSecretImport?.data as TSecretImport)?.importEnv?.name}
               </span>
-              . The source secrets will not be affected.
+              {t("overview.remove-secret-import-after")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("overview.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="danger" onClick={handleSecretImportDelete}>
-              Remove
+              {t("overview.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -3792,7 +3825,7 @@ const OverviewPageContent = () => {
         }}
         onUpgradePlan={() =>
           handlePopUpOpen("upgradePlan", {
-            text: "Secret import replication requires an upgraded plan."
+            text: t("overview.secret-import-replication-upgrade")
           })
         }
       />
@@ -3990,17 +4023,17 @@ const OverviewPageContent = () => {
             <AlertDialogMedia>
               <TrashIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Delete Folder</AlertDialogTitle>
+            <AlertDialogTitle>{t("overview.delete-folder")}</AlertDialogTitle>
             <AlertDialogDescription>
               {subscription?.pitRecovery
-                ? "This folder and all its contents will be removed. You can reverse this action by rolling back to a previous commit."
-                : "This folder and all its contents will be removed. Rolling back to a previous commit isn't available on your current plan. Upgrade to enable this feature."}
+                ? t("overview.delete-folder-reversible")
+                : t("overview.delete-folder-not-reversible")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("overview.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="danger" onClick={handleFolderDelete}>
-              Delete
+              {t("overview.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -4046,15 +4079,10 @@ const OverviewPageContent = () => {
       <DeleteConfirmDialog
         isOpen={popUp.deleteEnv.isOpen}
         onOpenChange={(isOpen) => handlePopUpToggle("deleteEnv", isOpen)}
-        title="Delete Environment"
-        description={
-          <>
-            This will permanently delete the environment and all its secrets. This action cannot be
-            undone.
-          </>
-        }
+        title={t("overview.delete-environment")}
+        description={t("overview.delete-environment-description")}
         confirmKey={(popUp.deleteEnv.data as { name?: string } | undefined)?.name ?? ""}
-        confirmLabel="Delete Environment"
+        confirmLabel={t("overview.delete-environment")}
         isPending={isDeleteEnvironmentPending}
         onConfirm={handleDeleteEnvironment}
       />
@@ -4098,16 +4126,15 @@ const OverviewPageContent = () => {
             <AlertDialogMedia>
               <LayersIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Disable Batch Mode</AlertDialogTitle>
+            <AlertDialogTitle>{t("overview.disable-batch-mode")}</AlertDialogTitle>
             <AlertDialogDescription>
-              You have pending changes that will be discarded. Are you sure you want to disable
-              batch mode?
+              {t("overview.disable-batch-mode-description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("overview.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="danger" onClick={handleConfirmDisableBatchMode}>
-              Discard & Disable
+              {t("overview.discard-and-disable")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

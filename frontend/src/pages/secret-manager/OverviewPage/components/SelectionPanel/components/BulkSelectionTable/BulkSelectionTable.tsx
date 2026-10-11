@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FolderIcon, KeyIcon, TagsIcon, TrashIcon } from "lucide-react";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@app/components/v3";
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export const BulkSelectionTable = ({ action, items, environments, containerClassName }: Props) => {
+  const { t } = useTranslation();
   const ActionIcon = action === "delete" ? TrashIcon : TagsIcon;
   const actionIconClassName = action === "delete" ? "text-danger" : "text-project";
 
@@ -26,10 +28,10 @@ export const BulkSelectionTable = ({ action, items, environments, containerClass
       <TableHeader className="sticky -top-px z-20 bg-container [&_tr]:border-b-0">
         <TableRow>
           <TableHead className="sticky left-0 z-20 w-10 max-w-10 min-w-10 border-b-0 bg-container shadow-[inset_0_-1px_0_var(--color-border)]">
-            Type
+            {t("secret-actions.selection.column-type")}
           </TableHead>
           <TableHead className="sticky left-10 z-20 w-32 max-w-32 min-w-32 border-b-0 bg-container shadow-[inset_-1px_0_0_var(--color-border),inset_0_-1px_0_var(--color-border)] sm:w-72 sm:max-w-72 sm:min-w-72">
-            Name
+            {t("secret-actions.selection.column-name")}
           </TableHead>
           {environments.map((environment) => (
             <TableHead

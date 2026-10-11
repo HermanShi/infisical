@@ -1,4 +1,5 @@
 import { Controller, FormProvider, useForm } from "react-hook-form";
+import { Trans, useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
 import { z } from "zod";
@@ -36,6 +37,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export const SumoLogicProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }: Props) => {
+  const { t } = useTranslation();
   const isUpdate = Boolean(auditLogStream);
 
   const form = useForm<FormData>({
@@ -57,13 +59,13 @@ export const SumoLogicProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }
           render={({ field, fieldState: { error } }) => (
             <Field className="mb-4">
               <FieldLabel htmlFor="sumo-logic-url">
-                HTTP Source Address
+                {t("audit-logs.http-source")}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Info />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-sm">
-                    The HTTP Source Address from your Sumo Logic HTTP Logs and Metrics Source.
+                    {t("audit-logs.http-source-tooltip")}
                   </TooltipContent>
                 </Tooltip>
               </FieldLabel>
@@ -84,15 +86,16 @@ export const SumoLogicProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <Field className="mb-4">
               <FieldLabel htmlFor="sumo-logic-token">
-                Auth Token
+                {t("audit-logs.auth-token")}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Info />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-sm">
-                    The collector token from your HTTP Source&apos;s <code>x-sumo-token</code>{" "}
-                    header (the value after <code>x-sumo-token: </code>
-                    ). Infisical sends it as the <code>x-sumo-token</code> header on each request.
+                    <Trans
+                      i18nKey="audit-logs.auth-token-tooltip"
+                      components={{ code: <code /> }}
+                    />
                   </TooltipContent>
                 </Tooltip>
               </FieldLabel>
@@ -124,7 +127,7 @@ export const SumoLogicProviderAuditLogStreamForm = ({ auditLogStream, onSubmit }
           )}
         />
         <ProductsField />
-        <AuditLogStreamFormFooter submitLabel={isUpdate ? "Update" : "Create Log Stream"} />
+        <AuditLogStreamFormFooter submitLabel={isUpdate ? t("audit-logs.update") : t("audit-logs.create-stream")} />
       </form>
     </FormProvider>
   );

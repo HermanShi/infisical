@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ChevronsLeftRightEllipsisIcon,
   FingerprintIcon,
@@ -26,6 +27,8 @@ export function ResourceCount({
   secretRotationCount = 0,
   proxiedServiceCount = 0
 }: Props) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center divide-x divide-border text-sm text-accent [&>*]:pr-2">
       {importCount > 0 && (
@@ -36,7 +39,7 @@ export function ResourceCount({
               <span>{importCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total import count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.imports")}</TooltipContent>
         </Tooltip>
       )}
       {folderCount > 0 && (
@@ -47,7 +50,7 @@ export function ResourceCount({
               <span>{folderCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total folder count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.folders")}</TooltipContent>
         </Tooltip>
       )}
       {dynamicSecretCount > 0 && (
@@ -58,7 +61,7 @@ export function ResourceCount({
               <span>{dynamicSecretCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total dynamic secret count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.dynamic-secrets")}</TooltipContent>
         </Tooltip>
       )}
       {secretRotationCount > 0 && (
@@ -69,7 +72,7 @@ export function ResourceCount({
               <span>{secretRotationCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total secret rotation count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.rotations")}</TooltipContent>
         </Tooltip>
       )}
       {proxiedServiceCount > 0 && (
@@ -80,7 +83,7 @@ export function ResourceCount({
               <span>{proxiedServiceCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total proxied service count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.proxied-services")}</TooltipContent>
         </Tooltip>
       )}
       {secretCount > 0 && (
@@ -91,7 +94,7 @@ export function ResourceCount({
               <span>{secretCount}</span>
             </div>
           </TooltipTrigger>
-          <TooltipContent>Total secret count matching filters</TooltipContent>
+          <TooltipContent>{t("secret-resources.count.secrets")}</TooltipContent>
         </Tooltip>
       )}
     </div>
